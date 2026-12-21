@@ -1,0 +1,139 @@
+import { WorkerHost, commandsForRuntime, fetchWASIFS } from './vendor/runno/runno.js';
+
+const MAX_SOURCE = 24_000;
+const MAX_INPUT = 7000;
+const MAX_OUT = 32768;
+const text = new TextEncoder();
+const jobs = new Map();
+const pendingBatch = new Set();
+let sysroot;
+const available = () => Boolean(window.crossOriginIsolated && typeof SharedArrayBuffer === 'function');
+const system = () => sysroot ||= fetchWASIFS(new URL('./vendor/runno/langs/clang-fs.tar.gz', import.meta.url).href).catch(error => { sysroot=null; throw error; });
+const clock = () => new Date();
+
+function filesFS(files) {
+  if (!files || typeof files !== 'object' || !Object.hasOwn(files,'main.c')) throw new Error('Provide main.c.');
+  const rows=Object.entries(files);
+  if(rows.length>10) throw new Error('Use up to ten files.');
+  return Object.fromEntries(rows.map(([name,contents])=>{
+    if(!/^[a-zA-Z0-9_-]{1,44}\.[ch]$/.test(name)||typeof contents!=='string'||text.encode(contents).length>MAX_SOURCE) throw new Error('Use short .c and .h filenames and files under 24 KB.');
+    return ['/'+name,{path:name,mode:'string',content:contents,timestamps:{access:clock(),modification:clock(),change:clock()}}];
+  }));
+}
+function createJob() {
+  return {output:'',diagnostic:'',transcript:'',done:false,exit:null,host:null,stopped:false,queue:[],queuedBytes:0,reason:null};
+}
+function stop(job, reason) {
+  job.stopped=true; job.reason=reason;
+  try { job.host?.kill(); } catch {}
+}
+function write(job, key, chunk) {
+  if (job.stopped) return;
+  const room=MAX_OUT-job.transcript.length;
+  const bounded=String(chunk).slice(0,Math.max(0,room));
+  if(key!=='input') job[key]+=bounded;
+  job.transcript+=bounded;
+  if(String(chunk).length>room) stop(job,'Output limit reached.');
+}
+function snapshot(job) {
+  return { output:job.output, diagnostic:job.diagnostic, transcript:job.transcript, done:job.done, exit:job.exit };
+}
+async function consumeInput(job, host, eof) {
+  const view=new DataView(host.stdinBuffer);
+  while(!job.stopped && !job.done && job.host===host) {
+    if (view.getInt32(0)===0) {
+      const line=job.queue.shift();
+      if(line!==undefined) {
+        job.queuedBytes-=text.encode(line).length;
+        await host.pushStdin(line);
+      } else if(eof) { await host.pushEOF(); break; }
+    }
+    await new Promise(resolve=>setTimeout(resolve,40));
+  }
+}
+async function one(job, command, fs, seconds, inputMode) {
+  if(job.stopped) throw new Error(job.reason);
+  let blob;
+  try {
+    const target=command.fsPath
+      ? (blob=URL.createObjectURL(new Blob([fs[command.fsPath].content],{type:'application/wasm'})))
+      : command.binaryURL;
+    const host=job.host=new WorkerHost(target,{
+      args:[command.binaryName,...(command.args||[])],env:{},fs,isTTY:inputMode==='interactive',
+      stdout:chunk=>write(job,inputMode?'output':'diagnostic',chunk),
+      stderr:chunk=>write(job,'diagnostic',chunk)
+    });
+    const run=host.start();
+    const deadline=setTimeout(()=>stop(job, 'Time limit reached.'),seconds*1000);
+    if(inputMode) void consumeInput(job,host,inputMode==='batch').catch(()=>{});
+    try { return await run; }
+    finally { clearTimeout(deadline); if(job.host===host) job.host=null; }
+  } finally { if(blob) URL.revokeObjectURL(blob); }
+}
+async function execute(job, files, inputMode) {
+  try {
+    const sources=filesFS(files);
+    const base=await Promise.race([system(),new Promise((_,reject)=>{
+      job.loadTimer=setTimeout(()=>reject(new Error('The compiler download did not finish. Try again.')),25000);
+    })]).finally(()=>clearTimeout(job.loadTimer));
+    const template=commandsForRuntime('clang','/main.c');
+    const [compile,link]=template.prepare;
+    const entries=Object.keys(sources).filter(name=>name.endsWith('.c'));
+    const objects=[];
+    for(const [index,path] of entries.entries()) {
+      const object='/unit-'+index+'.o';
+      const result=await one(job,{...compile,args:compile.args.slice(0,-2).concat(object,path)}, {...base,...sources}, 12);
+      if(result.exitCode!==0 || !result.fs[object]) {job.exit=result.exitCode||1;return;}
+      objects.push(result.fs[object]);
+    }
+    const filesForLink={...base,...Object.fromEntries(objects.map((f,j)=>['/unit-'+j+'.o',f]))};
+    const linker={...link,args:link.args.flatMap(arg=>arg==='/program.o'?objects.map((_,i)=>'/unit-'+i+'.o'):arg==='-lc'?['-lc','-lm']:[arg])};
+    const built=await one(job,linker,filesForLink,12);
+    if(built.exitCode!==0||!built.fs['/program.wasm']) {job.exit=built.exitCode||1;return;}
+    const run=await one(job,template.run,{'/program.wasm':built.fs['/program.wasm']}, inputMode==='batch'?6:90,inputMode);
+    job.exit=run.exitCode;
+  } catch(error) {
+    job.exit=job.reason?.includes('Time limit')?124:1;
+    const message=job.reason||error?.message||'Compiler failed.';
+    job.diagnostic+=message+'\n'; job.transcript+='\n'+message+'\n';
+  } finally {job.done=true;job.ended=Date.now();}
+}
+async function request(path, body={}) {
+  if(path==='/api/status') return {interactive:available()};
+  if(!available()) throw new Error('This browser cannot start the isolated C runner. Use a current desktop browser.');
+  for(const [id,job] of jobs) if(job.done && Date.now()-job.ended>120000) jobs.delete(id);
+  if(path==='/api/batch'||path==='/api/start') {
+    if(pendingBatch.size || [...jobs.values()].some(job=>!job.done)) throw new Error('Finish your current run first.');
+    const job=createJob();
+    const mode=path==='/api/batch'?'batch':'interactive';
+    if(mode==='batch') {
+      const input=body.input??'';
+      if(typeof input!=='string'||text.encode(input).length>MAX_INPUT) throw new Error('Input is too long.');
+      if(input) {job.queue.push(input);job.queuedBytes=text.encode(input).length;}
+      pendingBatch.add(job);
+      try {await execute(job,body.files,mode);return snapshot(job);}
+      finally {pendingBatch.delete(job);}
+    }
+    const id=crypto.randomUUID(); jobs.set(id,job);
+    void execute(job,body.files,mode);
+    return {id};
+  }
+  const id=path.startsWith('/api/run/')?path.slice('/api/run/'.length):body.id;
+  const job=jobs.get(id);
+  if(!job) throw new Error('That run has expired.');
+  if(path==='/api/stop') {if(!job.done) stop(job,'Stopped.');return {ok:true};}
+  if(path==='/api/input') {
+    if(job.done||job.stopped) throw new Error('The run is no longer accepting input.');
+    const line=body.line;
+    if(typeof line!=='string'||/[\r\n]/.test(line)) throw new Error('Send one input line.');
+    const bytes=text.encode(line+'\n').length;
+    if(bytes+job.queuedBytes>MAX_INPUT) throw new Error('Input buffer is full.');
+    job.queue.push(line+'\n');job.queuedBytes+=bytes;
+    write(job,'input',line+'\n');
+    return {ok:true};
+  }
+  if(path.startsWith('/api/run/')) return snapshot(job);
+  throw new Error('Unknown runner action.');
+}
+export {request,available};
+

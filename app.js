@@ -1,0 +1,1477 @@
+'use strict';
+
+const accountStorageKey = key => 'account:' + window.studyLabAccountId + ':' + key;
+const view = document.querySelector('#view');
+const dialog = document.querySelector('#dialog');
+const dialogForm = document.querySelector('#dialogForm');
+const starter = '#include <stdio.h>\n\nint main(void) {\n    \n    return 0;\n}\n';
+const allItems = modules.flatMap((module, m) => module.items.map((exercise, i) => ({
+  ...exercise,
+  required: exercise.required || ({ 'For Loops': 'for', 'While Loops': 'while',
+    'Do-While Loops': 'do-while', 'Digit Problems': 'while' })[module.name],
+  module: module.name, id: (m + 1) + '-' + (i + 1), m, i
+})));
+const get = id => document.getElementById(id);
+
+function read(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(accountStorageKey(key))) ?? fallback; }
+  catch { return fallback; }
+}
+
+function write(key, value) {
+  try { localStorage.setItem(accountStorageKey(key), JSON.stringify(value)); }
+  catch { get('announcement').textContent = 'Browser storage is unavailable.'; }
+}
+
+function escape(text) {
+  return String(text).replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]);
+}
+
+const saved = read('csit121.study.records.v1', {});
+if (read('csit121.study.outputFormat', 1) !== 2) {
+  for (const [id, data] of Object.entries(saved)) {
+    if (id === 'playground') continue;
+    delete data.results;
+    data.score = null;
+  }
+  write('csit121.study.records.v1', saved);
+  write('csit121.study.outputFormat', 2);
+}
+
+const preferences = { size: 14, wrap: false, tab: 4, editorTheme: 'lab', ...read('csit121.study.editor', {}) };
+const themes = LAB_THEMES.map(([id]) => id);
+const themeGroups = new Map();
+for (const [id, name, group] of LAB_THEMES) {
+  if (!themeGroups.has(group)) {
+    const node = document.createElement('optgroup');
+    node.label = group;
+    themeGroups.set(group, node);
+    get('theme').append(node);
+  }
+  themeGroups.get(group).append(new Option(name, id));
+}
+let currentTheme = localStorage.getItem(accountStorageKey('csit121-theme'));
+if (!themes.includes(currentTheme)) currentTheme = 'pine';
+document.body.dataset.theme = get('theme').value = currentTheme;
+get('theme').onchange = () => {
+  const theme = get('theme').value;
+  document.body.dataset.theme = theme;
+  get('themeSwatch').dataset.swatch = theme;
+  localStorage.setItem(accountStorageKey('csit121-theme'), theme);
+  LabAuth.saveProfile(window.studyLabAccountId, theme, 'c').catch(error => { get('announcement').textContent = error.message; });
+};
+get('themeSwatch').dataset.swatch = currentTheme;
+
+const customItems = read('csit121.study.custom.v1', []);
+allItems.push(...customItems);
+const finalsModule = modules.length + 1;
+allItems.push(...finalsExercises.map((item, index) => ({
+  ...item, id: 'finals-' + (index + 1), module: 'Finals practice', m: finalsModule, custom: true, bundled: true
+})));
+
+allItems.push(...intermediateExercises.map((item, i) => ({
+  ...item, track: '122', custom: true, m: finalsModule + 1, i
+})));
+
+const difficulties = ['Beginner', 'Easy', 'Medium', 'Hard', 'Unrated'];
+const difficultyByModule = [
+  'BBEEE', 'BBEEM', 'BBEEMMM', 'BEEEMMM', 'EEMMMMM', 'EEEEE',
+  'EEEEEMMMMMEEMEEMMMMH', 'BEEME', 'BEEME', 'BEEEE', 'MMMHM'
+];
+const finalsDifficulties = ['Easy', 'Easy', 'Medium', 'Easy', 'Easy', 'Easy', 'Medium', 'Beginner', 'Medium', 'Hard'];
+const catalog = { query: '', filter: 'all', topic: 'all', expanded: new Set(), scroll: 0, track: '121' };
+const sidebarState = { open: Boolean(read('csit121.study.sidebar', false)), query: '' };
+let scratchOpen = Boolean(read('csit121.study.scratchOpen', false));
+const paneSizeKey = 'csit121.study.paneSizes';
+let paneSizes = read(paneSizeKey, {});
+const battleSeen = { '121': new Set(), '122': new Set() };
+let workspace;
+let terminalOwner;
+let terminalPendingRun = false;
+let serverReady = false;
+dialog.addEventListener('close', () => {
+  terminalPendingRun = false;
+  dialog.classList.remove('terminal-fullscreen');
+  if (terminalOwner?.terminal) request('/api/stop', { id: terminalOwner.terminal }).catch(() => {});
+});
+async function refreshRunnerStatus() {
+  if (location.protocol === 'file:') {
+    serverReady = false;
+    return false;
+  }
+  try {
+    const data = await request('/api/status');
+
+    serverReady = data?.interactive === true;
+  } catch {
+    serverReady = false;
+  }
+  return serverReady;
+}
+if (location.protocol !== 'file:') {
+  refreshRunnerStatus();
+  window.setInterval(async () => {
+    const wasReady = serverReady;
+    if (await refreshRunnerStatus() && !wasReady && dialog.open && get('runnerUnavailable') && terminalOwner) {
+      const pending = terminalPendingRun;
+      const owner = terminalOwner;
+      openTerminal(owner, pending);
+      if (pending) interactiveRun(owner);
+    }
+  }, 2500);
+}
+if (window.ace) ace.config.set('basePath', 'vendor');
+
+function record(id) {
+  return saved[id] ??= { score: null, history: [] };
+}
+
+function status(item) {
+  const r = saved[item.id];
+  if (r?.score?.passed === r?.score?.total && r?.score?.total && r.score.requirement !== false &&
+      r.score.total === (item.custom && !item.bundled ? item.cases.length : patternTestRows.length)) return 'Complete';
+  return r?.files || r?.history?.length ? 'In progress' : 'Not started';
+}
+
+function difficulty(item) {
+  if (item.bundled) return finalsDifficulties[Number(item.id.split('-')[1]) - 1] || 'Unrated';
+  if (item.custom) return item.difficulty || 'Unrated';
+  return ({ B: 'Beginner', E: 'Easy', M: 'Medium', H: 'Hard' })[difficultyByModule[item.m]?.[item.i]] || 'Unrated';
+}
+
+function trackItems() {
+  return allItems.filter(item => (item.track || '121') === catalog.track);
+}
+
+function matchingItems() {
+  const query = catalog.query.trim().toLowerCase();
+  return trackItems().filter(item => (
+    (!query || [item.title, item.question, item.module, difficulty(item)].some(value => value.toLowerCase().includes(query))) &&
+    (catalog.filter === 'all' || status(item) === catalog.filter) &&
+    (catalog.topic === 'all' || catalog.topic === item.module)
+  ));
+}
+
+function openExercise(item) {
+  catalog.expanded.add(difficulty(item));
+  if (!workspace) catalog.scroll = window.scrollY;
+  location.hash = '#exercise/' + item.id;
+}
+
+function nextBattle(track, current) {
+  const eligible = allItems.filter(item => (item.track || '121') === track && casesFor(item).length).map(item => item.id);
+  const seen = battleSeen[track];
+  let pool = eligible.filter(id => !seen.has(id) && id !== current);
+  if (!pool.length) {
+    seen.clear();
+    pool = eligible.filter(id => id !== current);
+  }
+  const next = pool[Math.floor(Math.random() * pool.length)] || eligible[0];
+  const base = track === '122' ? '#battle/122' : '#battle';
+  if (!next) {
+    location.replace(track === '122' ? '#csit122' : '#study');
+    return;
+  }
+  const target = base + '/' + next;
+  if (!current) location.replace(target);
+  else location.hash = target;
+}
+
+function renderCatalog() {
+  const items = trackItems();
+  const intermediate = catalog.track === '122';
+  const complete = items.filter(item => status(item) === 'Complete').length;
+  const next = intermediate ? items.find(item => status(item) === 'In progress') ||
+    items.find(item => status(item) === 'Not started') : null;
+  const topics = [...new Set(items.map(item => item.module))];
+  view.innerHTML = '<section class="catalog course-catalog"><div class="course-hero">' +
+    '<div><p class="course-kicker">C STUDY LAB · ' + (intermediate ? 'SEMESTER 2 PREVIEW' : 'SEMESTER 1 REVIEW') + '</p>' +
+    '<h1>' + (intermediate ? 'Intermediate Programming' : 'C Foundations') + '</h1>' +
+    '<p class="muted">' + (intermediate ? 'Write complete C programs and check exact output. This is study-ahead practice, not an official syllabus.' :
+    'Review the first-semester lessons and exercises, from conditions through arrays.') + '</p></div>' +
+    '<div class="course-meter"><strong>' + complete + ' / ' + items.length + '</strong><span>exercises complete</span></div></div>' +
+    '<div class="course-tools-row"><nav class="course-tabs" aria-label="Course tracks">' +
+    '<a href="#study"' + (!intermediate ? ' aria-current="page"' : '') + '>CSIT 121 · Review</a>' +
+    '<a href="#csit122"' + (intermediate ? ' aria-current="page"' : '') + '>CSIT 122 · Practice</a></nav>' +
+    '<div class="catalog-actions course-shortcuts"><a class="quiet" href="' +
+    (intermediate ? '#battle/122' : '#battle') + '">C Battle Royal</a>' +
+    (!intermediate ? '<a class="quiet" href="#lessons">Lessons</a><button class="quiet" id="addProblem">Create exercise</button>' : '') +
+    '</div></div>' +
+    (intermediate ? '<section class="course-next"><div><p class="course-kicker">' + (next ? 'NEXT IN THE TRACK' : 'TRACK COMPLETE') + '</p>' +
+      '<h2>' + (next ? escape(next.title) : 'All starter exercises complete') + '</h2><p class="muted">Strings &amp; functions → pointers → structs &amp; arrays</p></div>' +
+      (next ? '<a class="quiet primary" href="#exercise/' + next.id + '">' + (status(next) === 'In progress' ? 'Continue draft' : 'Start exercise') + '</a>' : '') +
+      '</section>' : '') +
+    '<div class="catalog-tools"><label class="search"><span class="sr-only">Search exercises</span>' +
+    '<input type="search" id="search" placeholder="Search exercises" autocomplete="off"></label>' +
+    '<label class="sr-only" for="topicFilter">Topic</label><select id="topicFilter"><option value="all">All topics</option>' +
+    topics.map(topic => '<option>' + escape(topic) + '</option>').join('') + '</select>' +
+    '<label class="sr-only" for="filter">Exercise status</label><select id="filter">' +
+    '<option value="all">All statuses</option><option>Not started</option><option>In progress</option><option>Complete</option></select>' +
+    '<span class="progress-note">' + complete + ' / ' + items.length + ' complete</span></div><div id="moduleList"></div></section>';
+  get('search').value = catalog.query;
+  get('filter').value = catalog.filter;
+  get('topicFilter').value = catalog.topic;
+  get('search').oninput = e => { catalog.query = e.target.value; renderModules(); };
+  get('filter').onchange = e => { catalog.filter = e.target.value; renderModules(); };
+  get('topicFilter').onchange = e => { catalog.topic = e.target.value; renderModules(); };
+  if (get('addProblem')) get('addProblem').onclick = () => editCustom();
+  renderModules();
+  requestAnimationFrame(() => window.scrollTo(0, catalog.scroll));
+}
+
+function renderModules() {
+  const visible = matchingItems();
+  get('moduleList').innerHTML = difficulties.map(level => {
+    const items = visible.filter(item => difficulty(item) === level);
+    if (!items.length) return '';
+    return '<details class="module difficulty-group" data-level="' + level + '"' +
+      (catalog.track === '122' || catalog.query || catalog.expanded.has(level) ? ' open' : '') +
+      '><summary><strong>' + level + '</strong><span class="module-total">' + items.length +
+      (items.length === 1 ? ' exercise' : ' exercises') + '</span><span class="module-arrow" aria-hidden="true"></span></summary>' +
+      '<div class="item-table" role="table" aria-label="' + level + ' exercises"><div class="table-head" role="row">' +
+      '<span role="columnheader">Exercise</span><span role="columnheader">Status</span><span role="columnheader">Tests</span></div>' +
+      items.map(item => {
+        const label = status(item);
+        const score = saved[item.id]?.score;
+        return '<div class="item-row" role="row"><span role="cell"><a data-open="' + item.id +
+          '" href="#exercise/' + item.id + '">' + escape(item.title) + '</a><small>' + escape(item.module) +
+          '</small></span><span role="cell" class="status ' + (label === 'Complete' ? 'passed' : '') + '">' +
+          label + '</span><span role="cell">' + (score ? score.passed + ' / ' + score.total : '—') + '</span></div>';
+      }).join('') + '</div></details>';
+  }).join('') || '<p class="blank">No exercises match your search.</p>';
+  get('moduleList').querySelectorAll('details').forEach(section => {
+    section.ontoggle = () => {
+      if (!catalog.query && section.isConnected) {
+        if (section.open) catalog.expanded.add(section.dataset.level);
+        else catalog.expanded.delete(section.dataset.level);
+      }
+    };
+  });
+  get('moduleList').querySelectorAll('[data-open]').forEach(link => {
+    link.onclick = () => { catalog.scroll = window.scrollY; };
+  });
+}
+
+const rowPrompt = 'Enter the number of rows: ';
+
+function casesFor(item) {
+  return item.custom && !item.bundled ? item.cases : builtInTestCases(item);
+}
+
+function inlineCode(text) {
+  return text.split(String.fromCharCode(96)).map((part, i) => i % 2
+    ? '<code>' + escape(part) + '</code>' : escape(part)).join('');
+}
+
+function renderQuestion(item, cases) {
+  const samples = item.track === '122' ? cases.slice(0, 3) : item.custom && !item.bundled ? cases : cases.filter(test => test.transcript);
+  if (item.custom) return '<h1>' + escape(item.title) + '</h1><p class="question-task">' + escape(item.question) +
+    '</p>' + (item.skill || item.required ? '<h3>Required technique</h3><p><code>' + escape(item.skill || item.required) + '</code></p>' : '') +
+    '<h3>Input</h3><p class="question-task">' + escape(item.inputNotes) +
+    '</p><h3>What your program should print</h3><p class="question-task">' + escape(item.outputNotes) +
+    '</p><h3>Sample runs</h3>' + samples.map((test, i) => '<figure class="sample-run"><figcaption>Case ' + (i + 1) +
+      '</figcaption>' + (test.transcript ? codeBlock(test.transcript) : '') + '</figure>').join('');
+  const [input, rules] = item.pattern ? [
+    item.pattern === 'diamond' || item.pattern === 'hollowDiamond'
+      ? 'One odd integer N from 3 through 11. N controls the size of the pattern.'
+      : 'One integer N from 3 to 12. N controls the size of the pattern.',
+    [patternOutputRules[item.pattern],
+      'Use one space between positions or values. Preserve leading spaces and omit trailing spaces.']
+  ] : questionFormats[item.id];
+  const prompts = item.pattern ? [rowPrompt] : Object.keys(questionPrompts[item.id]);
+
+  return '<h1>' + escape(item.title) + '</h1><p class="question-task">' + escape(item.question) + '</p>' +
+    '<section class="question-format"><h3>Input</h3><p>' + escape(input) + '</p>' +
+    '<h3>What your program should print</h3><p>Print the prompt before reading input:</p>' +
+    '<ul class="prompt-lines">' + prompts.map(prompt => '<li><code>' + escape(prompt.trimEnd()) + '</code></li>').join('') +
+    '</ul><p>Leave one space after each prompt’s colon.</p><ul>' +
+    rules.map(rule => '<li>' + inlineCode(rule) + '</li>').join('') + '</ul></section>' +
+    '<section class="question-examples"><h3>Sample runs</h3><p>Values you type appear after each prompt.</p>' +
+    samples.map((test, i) => '<figure class="sample-run"><figcaption>Sample run ' + (i + 1) +
+      '</figcaption>' + codeBlock(test.transcript) + '</figure>').join('') + '</section>';
+}
+
+function formatWorkedSolution(code) {
+  const lines = code.replace(/\r\n/g, '\n').split('\n');
+  const formatted = [];
+  for (const line of lines) {
+    const open = line.indexOf('{');
+    const close = line.lastIndexOf('}');
+    if (open < 0 || close <= open || /[{}]/.test(line.slice(open + 1, close)) ||
+        !line.slice(open + 1, close).includes(';')) {
+      formatted.push(line);
+      continue;
+    }
+
+    const prefix = line.slice(0, open).trimEnd();
+    const baseIndent = line.match(/^\s*/)[0];
+    const body = line.slice(open + 1, close);
+    const statements = [];
+    let start = 0;
+    let quote = '';
+    let escaped = false;
+    let parenDepth = 0;
+    for (let i = 0; i < body.length; i++) {
+      const ch = body[i];
+      if (quote) {
+        if (escaped) escaped = false;
+        else if (ch === '\\') escaped = true;
+        else if (ch === quote) quote = '';
+      } else if (ch === '"' || ch === "'") {
+        quote = ch;
+      } else if (ch === '(') {
+        parenDepth++;
+      } else if (ch === ')') {
+        parenDepth--;
+      } else if (ch === ';' && parenDepth === 0) {
+        statements.push(body.slice(start, i + 1).trim());
+        start = i + 1;
+      }
+    }
+    const tail = body.slice(start).trim();
+    if (tail) statements.push(tail);
+    if (statements.length < 2) {
+      formatted.push(line);
+      continue;
+    }
+    formatted.push(prefix + ' {');
+    statements.forEach(statement => formatted.push(baseIndent + '    ' + statement));
+    formatted.push(baseIndent + '}');
+  }
+  const spaced = [];
+  for (let i = 0; i < formatted.length; i++) {
+    const line = formatted[i];
+    const previous = spaced[spaced.length - 1] || '';
+    const next = formatted[i + 1] || '';
+    const controlLine = /^\s*(?:for|while|if|switch)\s*\(/.test(line);
+    const closesBlock = /^\s*}\s*$/.test(line);
+    const startsElseOrDoTail = /^\s*(?:else\b|while\s*\()/.test(next);
+    if (controlLine && previous.trim() && !previous.trim().endsWith('{') && !previous.trim().endsWith('}')) {
+      spaced.push('');
+    }
+    spaced.push(line);
+    if (closesBlock && next.trim() && !startsElseOrDoTail) {
+      const currentIndent = line.match(/^\s*/)[0].length;
+      const nextIndent = next.match(/^\s*/)[0].length;
+      if (nextIndent <= currentIndent && next.trim() !== '}') spaced.push('');
+    }
+  }
+  return spaced.join('\n').replace(/^(#include[^\n]+)\n(?=int main\b)/m, '$1\n\n');
+}
+
+function button(label, id, classes = '') {
+  return '<button type="button" class="' + classes + '" id="' + id + '">' + label + '</button>';
+}
+
+const paneDividers = {
+  'question-width': { label: 'Question width', pane: 'detailsPane', area: 'panes', min: 17, max: 36 },
+  'results-width': { label: 'Results width', pane: 'resultsPane', area: 'panes', min: 17, max: 40, reverse: true },
+  'rail-width': { label: 'Question and Results width', pane: 'detailsPane', area: 'panes', min: 26, max: 63 },
+  'rail-height': { label: 'Question height', pane: 'detailsPane', area: 'panes', min: 28, max: 66, rows: true },
+  'compact-width': { label: 'Question width', pane: 'detailsPane', area: 'panes', min: 34, max: 64 },
+  'compact-height': { label: 'Code height', pane: 'codePane', area: 'panes', min: 42, max: 64, rows: true, reverse: true },
+  'phone-question': { label: 'Question height', pane: 'detailsPane', min: 200, max: 900, rows: true },
+  'phone-code': { label: 'Code height', pane: 'codePane', min: 240, max: 900, rows: true },
+  'phone-results': { label: 'Results height', pane: 'resultsPane', min: 200, max: 900, rows: true },
+  'phone-playground': { label: 'Playground height', pane: 'scratchPane', min: 350, max: 1100, rows: true },
+  'playground-width': { label: 'Playground width', pane: 'scratchPane', area: 'workspacePanes', min: 32, max: 54, reverse: true },
+  'output-height': { label: 'Practice output height', pane: 'scratchNotes', area: 'scratchBody', min: 18, max: 53, rows: true, reverse: true },
+  'sidebar-width': { label: 'Exercises sidebar width', pane: 'workspaceSidebar', min: 180, max: 370 }
+};
+
+function divider(name) {
+  const { label, pane, rows } = paneDividers[name];
+  return '<div class="grip" data-grip="' + name + '" role="separator" tabindex="0" aria-label="Resize ' +
+    label + '" aria-controls="' + pane + '" aria-orientation="' + (rows ? 'horizontal' : 'vertical') +
+    '" title="Drag to resize or double-click to reset"></div>';
+}
+
+function codeBlock(text) {
+  return '<pre class="transcript">' + escape(text) + '</pre>';
+}
+
+function renderWorkspace(item, battle = false) {
+  const isLab = !item;
+  const id = item?.id || 'playground';
+  const data = record(id);
+  const files = { ...(data.files || { 'main.c': starter }) };
+  const w = workspace = {
+    item, battle, id, data, files, file: Object.hasOwn(files, data.file) ? data.file : 'main.c',
+    input: data.input ?? item?.input ?? '', cases: item ? casesFor(item) : [],
+    results: { ...data.results }, requirement: data.score?.requirement, openCases: new Set([0]), subtab: 'tests',
+    job: null, terminal: null, dirty: Boolean(data.files)
+  };
+  const moduleItems = item ? allItems.filter(x => x.m === item.m) : [];
+  const position = moduleItems.findIndex(x => x.id === id);
+  view.innerHTML =
+    '<section class="workbench' + (isLab ? ' stand-alone' : '') + (battle ? ' battle-workspace' : '') + '" aria-label="C workspace">' +
+    '<div class="work-top">' +
+    (isLab ? '<a class="back" href="#study">← Study area</a>' + button('Exercises', 'workspaceSidebarToggle', 'quiet small') +
+      button('Reset layout', 'resetLayout', 'quiet small') :
+      button('Exercises', 'workspaceSidebarToggle', 'quiet small') +
+      '<a class="back" href="' + (item.track === '122' ? '#csit122' : '#study') + '">← Study area</a><span class="crumb">' +
+      escape(battle ? 'C Battle Royal · CSIT ' + (item.track || '121') : item.module + ' / ' + difficulty(item)) + '</span>') +
+    (item ? '<span class="work-progress">' + escape(status(item)) + '</span>' +
+      '<div class="workspace-actions" role="group" aria-label="Layout controls">' +
+      button('Playground', 'tab-playground', 'quiet small') + button('Reset layout', 'resetLayout', 'quiet small') + '</div>' : '') +
+    (battle ? button('Next', 'battleNext', 'primary small') : '') + '</div>' +
+    '<div class="work-layout" id="workLayout"><aside class="workspace-sidebar pane" id="workspaceSidebar" hidden>' +
+    '<div class="pane-bar"><h2>Exercises</h2>' + button('Close', 'closeWorkspaceSidebar', 'small quiet') +
+    '</div><div class="sidebar-controls"><label class="sr-only" for="sidebarSearch">Search workspace exercises</label>' +
+    '<input id="sidebarSearch" type="search" placeholder="Find an exercise">' +
+    '<div class="sidebar-links"><a href="#playground">Blank playground</a><a href="' +
+    (item?.track === '122' ? '#battle/122' : '#battle') + '">C Battle Royal</a></div>' +
+    '</div><nav id="sidebarItems" class="pane-scroll sidebar-items" aria-label="Exercises"></nav></aside>' +
+    divider('sidebar-width') + '<div class="workspace-panes" id="workspacePanes"><div class="panes" id="panes">' +
+    (item ? '<section class="pane details-pane" id="detailsPane"><header class="pane-bar"><h2>Question</h2></header>' +
+      '<div class="pane-scroll question">' + renderQuestion(item, w.cases) +
+      (item.pattern ? '<div class="pattern-control"><label for="patternRows">Pattern rows</label><output id="rowCount">5</output></div>' +
+        '<input id="patternRows" type="range" min="3" max="12" value="5"><pre class="transcript pattern" id="patternPreview">' +
+        escape(renderPattern(item.pattern, 5)) + '</pre>' : '') + '</div>' +
+      '<footer class="pane-actions">' + (item.custom && !item.bundled && !item.track ? button('Edit exercise', 'editProblem', 'quiet') : '') +
+      (item.code ? button('View solution', 'solutionOpen', 'quiet full') : '') + '</footer></section>' +
+      divider('question-width') : '') +
+    '<section class="pane code-pane" id="codePane"><header class="pane-bar editor-bar">' +
+    (isLab ? '<div class="file-tab-strip"><div id="fileTabs" class="file-tabs"></div>' +
+      '<button id="addFile" type="button" class="small quiet file-add" title="Add an empty C source or header" aria-label="Add an empty C source or header">+</button></div>' :
+      '<div id="fileTabs" class="file-tabs"></div>' + button('+ File', 'addFile', 'small quiet')) +
+    '<div class="editor-tools">' + button('Settings', 'settings', 'small quiet') +
+    button('Download', 'download', 'small quiet') + '</div></header>' +
+    '<div id="editor" class="code-surface"></div><footer class="pane-actions editor-actions">' +
+    '<span class="editor-meta">C <span id="draftStatus">' + (w.dirty ? 'Draft saved' : 'Starter code') + '</span></span>' +
+    button('Run code', 'run', isLab ? 'primary' : 'quiet') + (item ? button('Check code', 'check', 'primary') : '') + '</footer></section>' +
+    divider('results-width') +
+    '<section class="pane results-pane" id="resultsPane">' +
+    '<div class="results-tabs" aria-label="Result views">' +
+    (item ? '<button data-result="tests">Tests</button>' : '') +
+    '<button data-result="console">Console</button><button data-result="history">History</button>' +
+    (item ? '<button data-result="help">Help</button>' : '') + '</div><div class="pane-scroll results-body" id="resultsBody"></div>' +
+    (item ? '<div class="result-footer" id="resultFooter"></div>' : '') + '</section>' +
+    (item ? '<dialog id="solutionPane" class="solution-pane" aria-labelledby="solutionTitle">' +
+      '<header class="pane-bar"><h2 id="solutionTitle">Worked solution</h2>' + button('Close', 'solutionClose', 'small quiet') + '</header>' +
+      '<div class="solution-file"><span>main.c</span><span>C · Read only</span></div>' +
+      '<div class="pane-scroll"><div id="solutionEditor" class="solution-code"></div>' +
+      (item.explanation ? '<details class="solution-explanation"><summary>How it works</summary><p>' +
+        escape(item.explanation) + '</p></details>' : '') + '</div><footer class="pane-actions">' +
+      button('Copy code', 'copy', 'quiet') + button('Load into editor', 'loadSolution', 'quiet') +
+      '</footer></dialog>' +
+      ['rail-width', 'rail-height', 'compact-width', 'compact-height', 'phone-question', 'phone-code', 'phone-results'].map(divider).join('') : '') +
+    '</div>' + (item ? divider('playground-width') + renderScratchPane() + divider('phone-playground') : '') + '</div></div>' +
+    (item ? '<footer class="work-bottom"><span>' + (battle ? 'Random practice · ' + difficulty(item) :
+      'Exercise ' + (position + 1) + ' of ' + moduleItems.length) + '</span><div>' +
+      button('Finish practice', 'finish', 'quiet') + (!battle && position > 0 ? '<a class="quiet" href="#exercise/' + moduleItems[position - 1].id + '">Previous</a>' : '') +
+      (!battle && position + 1 < moduleItems.length ? '<a class="quiet" href="#exercise/' + moduleItems[position + 1].id + '">Next</a>' : '') +
+      '</div></footer>' : '') + '</section>';
+
+  w.installEditor = makeEditor(get('editor'), files[w.file], false, () => {
+    w.files[w.file] = w.installEditor.value();
+    draftChanged(w);
+  });
+  get('run').onclick = async () => {
+    if (w.job) return;
+    terminalPendingRun = true;
+    const ready = await refreshRunnerStatus();
+    openTerminal(w, true);
+    if (ready) interactiveRun(w);
+  };
+  get('addFile').onclick = () => addFile(w);
+  get('settings').onclick = () => settings(w);
+  get('download').onclick = () => download(w);
+  renderFiles(w);
+  if (isLab) { w.subtab = 'console'; }
+  else {
+    if (item.code) bindQuestion(w);
+    if (item.custom && !item.bundled && !item.track) get('editProblem').onclick = () => editCustom(item);
+    get('tab-playground').onclick = () => {
+      scratchOpen = !scratchOpen;
+      write('csit121.study.scratchOpen', scratchOpen);
+      showScratchPane(w, scratchOpen);
+      if (scratchOpen && matchMedia('(max-width: 850px)').matches) {
+        get('scratchPane').scrollIntoView({ block: 'start' });
+      }
+    };
+    get('scratchClose').onclick = () => {
+      get('tab-playground').click();
+      get('tab-playground').focus();
+    };
+    showScratchPane(w, scratchOpen);
+    get('check').onclick = () => checkCode(w, w.cases.map((_, n) => n), true);
+    get('finish').onclick = () => finishPractice(w);
+    if (battle) get('battleNext').onclick = () => nextBattle(item.track || '121', item.id);
+  }
+  switchMobile(w, isLab ? 'code' : 'details', false);
+  renderResults(w);
+  enableResizing(w);
+  bindWorkspaceSidebar(w);
+  window.scrollTo(0, 0);
+}
+
+function bindWorkspaceSidebar(w) {
+  const toggle = get('workspaceSidebarToggle');
+  const aside = get('workspaceSidebar');
+  const search = get('sidebarSearch');
+  const paint = () => {
+    const query = sidebarState.query.trim().toLowerCase();
+    const found = allItems.filter(item => [item.title, item.module, difficulty(item)]
+      .some(text => text.toLowerCase().includes(query)));
+    get('sidebarItems').innerHTML = difficulties.map(level => {
+      const group = found.filter(item => difficulty(item) === level);
+      if (!group.length) return '';
+      return '<h3>' + level + '</h3>' + group.map(item => '<a href="#exercise/' + item.id + '"' +
+        (w.id === item.id ? ' aria-current="page"' : '') + '><span>' + escape(item.title) +
+        '</span><small>' + escape(item.module) + '</small></a>').join('');
+    }).join('') || '<p class="muted">No matching exercises.</p>';
+  };
+  const show = (open, focus = false) => {
+    sidebarState.open = open;
+    aside.hidden = !open;
+    get('workLayout').classList.toggle('with-sidebar', open);
+    toggle.setAttribute('aria-expanded', open);
+    write('csit121.study.sidebar', open);
+    if (open && focus) search.focus();
+    if (!open && focus) toggle.focus();
+    resizeWorkspaceEditors(w);
+  };
+  search.value = sidebarState.query;
+  search.oninput = e => { sidebarState.query = e.target.value; paint(); };
+  toggle.setAttribute('aria-controls', aside.id);
+  toggle.onclick = () => show(!sidebarState.open, true);
+  get('closeWorkspaceSidebar').onclick = () => show(false, true);
+  aside.onkeydown = e => { if (e.key === 'Escape') show(false, true); };
+  aside.onclick = e => {
+    if (e.target.closest('a') && matchMedia('(max-width: 850px)').matches) show(false);
+  };
+  paint();
+  show(sidebarState.open);
+}
+
+function makeEditor(element, code, readOnly, changed) {
+  if (!window.ace) {
+    const area = document.createElement('textarea');
+    area.value = code;
+    area.readOnly = readOnly;
+    area.spellcheck = false;
+    area.setAttribute('aria-label', readOnly ? 'Worked C solution' : 'C code editor');
+    element.append(area);
+    area.oninput = changed;
+    return { value: () => area.value, set: value => { area.value = value; }, resize() {}, apply() {}, destroy() {} };
+  }
+  const editor = ace.edit(element);
+  editor.session.setMode('ace/mode/c_cpp');
+  editor.session.setUseWorker(false);
+  editor.setOptions({ readOnly, showPrintMargin: false, highlightActiveLine: !readOnly, useSoftTabs: true });
+  editor.textInput.getElement().setAttribute('aria-label', readOnly ? 'Worked C solution' : 'C code editor');
+  editor.setValue(code, -1);
+  let updating = false;
+  if (changed) editor.on('change', () => { if (!updating) changed(); });
+  const apply = () => {
+    editor.setTheme('ace/theme/' + preferences.editorTheme);
+    editor.setFontSize(preferences.size);
+    editor.session.setUseWrapMode(preferences.wrap);
+    editor.session.setTabSize(preferences.tab);
+  };
+  apply();
+  return {
+    value: () => editor.getValue(),
+    set(value) { updating = true; editor.setValue(value, -1); updating = false; },
+    resize: () => editor.resize(),
+    apply, destroy: () => editor.destroy()
+  };
+}
+
+function saveDraft(w) {
+  w.dirty = true;
+  w.data.files = { ...w.files };
+  w.data.file = w.file;
+  w.data.input = w.input;
+  write('csit121.study.records.v1', saved);
+  if (workspace === w) get('draftStatus').textContent = 'Draft saved';
+  if (w.owner && isActiveRun(w)) refreshRunView(w);
+}
+
+function draftChanged(w) {
+  saveDraft(w);
+  w.requirement = undefined;
+  if (!Object.keys(w.results).length) return;
+  w.results = {};
+  w.data.results = {};
+  write('csit121.study.records.v1', saved);
+  renderResults(w);
+}
+
+function finishPractice(w) {
+  const score = w.data.score;
+  const summary = score ? 'Last full check: ' + score.passed + ' of ' + score.total + ' tests passed.' :
+    'You have not run a full check for this exercise.';
+  showDialog('Finish practice', '<p>' + escape(summary) + '</p><p>Your draft and run history stay in this browser.</p>',
+    'Back to study area', () => { location.hash = w.item?.track === '122' ? '#csit122' : '#study'; });
+}
+
+function renderFiles(w) {
+  const row = get('fileTabs');
+  row.replaceChildren();
+  Object.keys(w.files).forEach(name => {
+    const tab = document.createElement('button');
+    tab.type = 'button';
+    tab.textContent = name;
+    tab.setAttribute('aria-pressed', name === w.file);
+    tab.onclick = () => {
+      w.file = name;
+      w.installEditor.set(w.files[name]);
+      renderFiles(w);
+      if (w.dirty) saveDraft(w);
+    };
+    row.append(tab);
+    if (name !== 'main.c' && name === w.file) {
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.textContent = '×';
+      remove.title = 'Remove ' + name;
+      remove.setAttribute('aria-label', 'Remove ' + name);
+      remove.onclick = () => showDialog('Remove ' + name + '?',
+        '<p>This removes the file from the current draft.</p>', 'Remove file', () => {
+          delete w.files[name];
+          w.file = 'main.c';
+          w.installEditor.set(w.files[w.file]);
+          draftChanged(w);
+          renderFiles(w);
+        });
+      row.append(remove);
+    }
+  });
+}
+
+function bindQuestion(w) {
+  get('solutionOpen').onclick = () => {
+    const pane = get('solutionPane');
+    pane.showModal();
+    if (!w.solutionEditor) w.solutionEditor = makeEditor(get('solutionEditor'), formatWorkedSolution(w.item.code), true);
+    w.solutionEditor.resize();
+    get('solutionClose').focus();
+  };
+  get('solutionClose').onclick = () => {
+    get('solutionPane').close();
+  };
+  get('copy').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(formatWorkedSolution(w.item.code));
+      get('copy').textContent = 'Copied';
+      setTimeout(() => { if (workspace === w) get('copy').textContent = 'Copy code'; }, 1200);
+    } catch {
+      get('announcement').textContent = 'Copy is unavailable. Select the solution text to copy it.';
+    }
+  };
+  get('loadSolution').onclick = () => showDialog('Load the worked solution?', '<p>This replaces the current main.c. Other files stay in your draft.</p>', 'Load solution', () => {
+    w.files['main.c'] = formatWorkedSolution(w.item.code);
+    w.file = 'main.c';
+    w.installEditor.set(w.files[w.file]);
+    draftChanged(w);
+    renderFiles(w);
+    get('solutionPane').close();
+    switchMobile(w, 'code');
+  });
+  if (w.item.pattern) {
+    get('patternRows').oninput = e => {
+      const n = Number(e.target.value);
+      get('rowCount').textContent = n;
+      get('patternPreview').textContent = renderPattern(w.item.pattern, n);
+    };
+  }
+}
+
+function switchMobile(w, name, reveal = true) {
+  resizeWorkspaceEditors(w);
+  if (reveal && (scratchOpen || matchMedia('(max-width: 850px)').matches)) {
+    get(name + 'Pane')?.scrollIntoView({ block: 'nearest' });
+  }
+}
+
+function showScratchPane(w, open) {
+  const pane = get('scratchPane');
+  const toggle = get('tab-playground');
+  pane.hidden = !open;
+  toggle.setAttribute('aria-expanded', open);
+  toggle.setAttribute('aria-controls', pane.id);
+  get('workspacePanes').classList.toggle('with-scratch', open);
+  if (open) initScratch(w);
+  resizeWorkspaceEditors(w);
+}
+
+function resizeWorkspaceEditors(w) {
+  if (w.resizeFrame) return;
+  w.resizeFrame = requestAnimationFrame(() => {
+    w.resizeFrame = null;
+    if (workspace !== w) return;
+    w.installEditor.resize();
+    w.solutionEditor?.resize();
+    w.scratch?.installEditor.resize();
+  });
+}
+
+function renderScratchPane() {
+  return '<section class="pane scratch-pane" id="scratchPane" aria-label="Exercise playground" hidden>' +
+    '<header class="pane-bar scratch-bar"><div class="scratch-title"><h2>Playground</h2><span class="scratch-filename">scratch.c</span></div>' +
+    '<span class="editor-meta" id="scratchStatus" hidden></span>' +
+    button('Close', 'scratchClose', 'small quiet') + '</header>' +
+    '<div class="scratch-body" id="scratchBody"><div class="scratch-editor-area">' +
+    '<div id="scratchEditor" class="code-surface"></div></div>' +
+    divider('output-height') +
+    '<aside class="scratch-notes" id="scratchNotes"><h3>Practice output</h3><pre class="transcript" id="scratchOutput" role="log" data-empty>Run scratch to see output here.</pre>' +
+    '<button type="button" id="scratchReopen" class="quiet small" hidden>Reopen terminal</button>' +
+    '<div class="scratch-test" id="scratchTest"></div></aside></div>' +
+    '<footer class="pane-actions scratch-actions">' +
+    button('Run scratch', 'scratchRun', 'quiet') + button('Test sample', 'scratchSample', 'quiet') +
+    button('Ask for help', 'scratchHelp', 'quiet') + button('Use in Code', 'scratchTransfer', 'quiet') +
+    '</footer></section>';
+}
+
+function initScratch(w) {
+  if (w.scratch) return;
+  const id = 'scratch:' + w.id;
+  const data = record(id);
+  const scratch = w.scratch = {
+    owner: w, id, data, item: w.item, files: { 'main.c': data.files?.['main.c'] ?? starter },
+    file: 'main.c', input: data.input ?? w.cases[0]?.input ?? '',
+    consoleOutput: data.history[0]?.output || '',
+    job: null, terminal: null
+  };
+  scratch.installEditor = makeEditor(get('scratchEditor'), scratch.files['main.c'], false, () => {
+    scratch.files['main.c'] = scratch.installEditor.value();
+    get('scratchTest').replaceChildren();
+    saveDraft(scratch);
+  });
+  get('scratchRun').onclick = async () => {
+    if (scratch.job) return;
+    terminalPendingRun = true;
+    const ready = await refreshRunnerStatus();
+    openTerminal(scratch, true);
+    if (ready) interactiveRun(scratch);
+  };
+  get('scratchSample').onclick = () => testScratchSample(scratch);
+  get('scratchReopen').onclick = () => openTerminal(scratch);
+  get('scratchHelp').onclick = () => showScratchHelp(scratch);
+  get('scratchTransfer').onclick = () => showDialog('Use scratch code in your answer?',
+    '<p>This replaces the exercise’s main.c with your scratch code. Your scratch draft and any other answer files stay available.</p>',
+    'Replace main.c', () => {
+      w.files['main.c'] = scratch.installEditor.value();
+      w.file = 'main.c';
+      w.installEditor.set(w.files['main.c']);
+      draftChanged(w);
+      renderFiles(w);
+      switchMobile(w, 'code');
+      get('tab-code')?.focus();
+    });
+  refreshRunView(scratch);
+}
+
+function showScratchHelp(scratch) {
+  const hint = scratch.item.explanation?.split(/(?<=[.!?])\s/)[0] ||
+    'Trace each input and compare the printed result with the sample before changing your code.';
+  showDialog('Ask for help with your scratch code',
+    '<details><summary>Show a hint for this exercise</summary><p>' + escape(hint) + '</p></details>' +
+    '<label>Your question<textarea id="scratchQuestion" rows="3" placeholder="What part are you stuck on?"></textarea></label>' +
+    '<p class="muted">Copy your question, scratch code, and sample to ask in ChatGPT. This page does not send it anywhere.</p>' +
+    button('Copy question and code', 'copyScratchQuestion', 'quiet') + '<p id="scratchCopyStatus" role="status"></p>', '', null);
+  get('copyScratchQuestion').onclick = async () => {
+    const question = get('scratchQuestion').value.trim();
+    const status = get('scratchCopyStatus');
+    if (!question) { status.textContent = 'Enter a question first.'; return; }
+    const sample = scratch.owner.cases[0];
+    const context = [
+      'Help me understand my C scratch code. Explain the smallest change I should try.',
+      'Exercise: ' + scratch.item.title,
+      scratch.item.question,
+      scratch.item.inputNotes || '',
+      scratch.item.outputNotes || '',
+      'Sample input:\n' + (sample?.input ?? ''),
+      'Expected program output:\n' + (sample?.expected ?? ''),
+      'My question: ' + question,
+      'My C code:\n' + scratch.installEditor.value()
+    ].filter(Boolean).join('\n\n');
+    try {
+      await navigator.clipboard.writeText(context);
+      status.textContent = 'Copied. Paste it into ChatGPT.';
+    } catch {
+      status.textContent = 'Clipboard unavailable in this browser.';
+    }
+  };
+}
+
+function isActiveRun(w) {
+  return workspace === (w.owner || w);
+}
+
+function refreshRunView(w) {
+  if (!isActiveRun(w)) return;
+  if (!w.owner) { renderResults(w); return; }
+  get('scratchRun').disabled = Boolean(w.job);
+  get('scratchSample').disabled = Boolean(w.job) || !w.owner.cases.length;
+  get('scratchReopen').hidden = !w.terminal;
+  const status = get('scratchStatus');
+  const currentStatus = w.job || (w.data.files ? 'Draft saved' : '');
+  const output = get('scratchOutput');
+  const text = w.consoleOutput || 'Run scratch to see output here.';
+  status.hidden = !currentStatus;
+  if (status.textContent !== currentStatus) status.textContent = currentStatus;
+  output.toggleAttribute('data-empty', !w.consoleOutput);
+  if (output.textContent !== text) output.textContent = text;
+}
+
+function testScratchSample(w) {
+  const sample = w.owner.cases[0];
+  if (w.job || !sample) return;
+  approveOnline(w, async () => {
+    if (!isActiveRun(w)) return;
+    w.job = 'Testing sample…';
+    const files = { ...w.files };
+    const panel = get('scratchTest');
+    panel.replaceChildren();
+    refreshRunView(w);
+    try {
+      const input = sample.input && !sample.input.endsWith('\n') ? sample.input + '\n' : sample.input;
+      const result = await batch(files, input);
+      if (!isActiveRun(w)) return;
+      const passed = result.exit === 0 && normalizeOutput(result.output) === normalizeOutput(sample.expected);
+      const label = passed ? 'Scratch sample passed' : 'Scratch sample did not pass';
+      paintTerminal(w, [result.output, result.diagnostic].filter(Boolean).join('\n') || '(empty output)');
+      panel.innerHTML = '<p class="' + (passed ? 'passed' : 'failed') + '">' + label + '</p>' +
+        (passed ? '' : '<details><summary>Compare with expected output</summary>' +
+          outputDiff(sample.expected, result.output || '') + '</details>');
+      addHistory(w, { label: 'Scratch sample', summary: label, output: w.consoleOutput, files });
+    } catch (error) {
+      paintTerminal(w, error.message);
+    } finally {
+      w.job = null;
+      refreshRunView(w);
+    }
+  });
+}
+
+function showDialog(title, content, submitLabel, handle) {
+  if (dialog.open) dialog.close();
+  const terminal = dialog.classList.contains('terminal-fullscreen');
+  dialogForm.innerHTML = terminal ?
+    '<header class="terminal-titlebar"><div class="terminal-title"><span class="terminal-mark" aria-hidden="true">&lt; &gt;</span>' +
+    '<h2 id="dialogTitle">C Terminal</h2></div><div class="terminal-title-actions">' +
+    '<button type="button" class="terminal-close" id="cancelDialog" aria-label="Close terminal" title="Close terminal">×</button></div></header>' +
+    content :
+    '<h2 id="dialogTitle">' + escape(title) + '</h2>' + content +
+    '<p id="formError" role="alert"></p><div class="dialog-actions">' + button(submitLabel ? 'Cancel' : 'Close', 'cancelDialog', 'quiet') +
+    (submitLabel ? '<button type="submit" class="primary">' + escape(submitLabel) + '</button>' : '') + '</div>';
+  get('cancelDialog').onclick = () => dialog.close();
+  dialogForm.onsubmit = e => {
+    e.preventDefault();
+    if (!handle) return;
+    const error = handle(new FormData(dialogForm));
+    if (error) get('formError').textContent = error;
+    else dialog.close();
+  };
+  dialog.showModal();
+}
+
+function editCustom(item) {
+  let rows = item?.cases.map(test => ({ ...test })) || [{ input: '', expected: '' }];
+  const fields = '<label>Title<input name="title" maxlength="100" required value="' + escape(item?.title || '') +
+    '"></label><label>Difficulty<select name="difficulty">' + difficulties.map(level =>
+      '<option' + (level === (item?.difficulty || 'Unrated') ? ' selected' : '') + '>' + level + '</option>'
+    ).join('') + '</select></label><label>Question<textarea name="question" rows="3" required>' + escape(item?.question || '') +
+    '</textarea></label><label>Input instructions<textarea name="inputNotes" rows="2">' + escape(item?.inputNotes || '') +
+    '</textarea></label><label>Output instructions<textarea name="outputNotes" rows="2">' + escape(item?.outputNotes || '') +
+    '</textarea></label><label>Required construct or function<input name="required" maxlength="250" value="' +
+    escape(item?.required || '') + '"></label><h3>Test cases</h3><p class="muted">Expected stdout includes text printed by printf, including prompts. Put anything you type in Input.</p>' +
+    '<div id="caseFields"></div>' + button('Add test case', 'addCustomCase', 'quiet') +
+    '<details class="optional-answer"><summary>Optional worked solution</summary><label>C code<textarea name="code" rows="4">' +
+    escape(item?.code || '') + '</textarea></label><label>Explanation<textarea name="explanation" rows="2">' +
+    escape(item?.explanation || '') + '</textarea></label></details>';
+  const readCases = () => Array.from(get('caseFields').querySelectorAll('fieldset'), field => ({
+    input: field.querySelector('[data-input]').value,
+    expected: field.querySelector('[data-expected]').value
+  }));
+  const drawCases = () => {
+    get('caseFields').innerHTML = rows.map((test, index) => '<fieldset><legend>Case ' + (index + 1) +
+      '</legend><label>Input<textarea rows="2" data-input>' + escape(test.input) +
+      '</textarea></label><label>Expected stdout<textarea rows="2" data-expected>' + escape(test.expected) +
+      '</textarea></label>' + (rows.length > 1 ? '<button class="quiet small" type="button" data-remove="' + index +
+      '">Remove case</button>' : '') + '</fieldset>').join('');
+    get('caseFields').querySelectorAll('[data-remove]').forEach(el => el.onclick = () => {
+      rows = readCases();
+      rows.splice(Number(el.dataset.remove), 1);
+      drawCases();
+    });
+    get('addCustomCase').disabled = rows.length >= 12;
+  };
+  showDialog(item ? 'Edit exercise' : 'Create your own C exercise', fields, 'Save exercise', form => {
+    const value = name => String(form.get(name) || '').trim();
+    const cases = readCases();
+    if (!value('title') || !value('question')) return 'Enter a title and a question.';
+    if (cases.some(test => new TextEncoder().encode(test.input).length > 8192 ||
+      new TextEncoder().encode(test.expected).length > 32768)) return 'Shorten the test input or expected output.';
+    const entry = {
+      id: item?.id || 'my-' + (globalThis.crypto?.randomUUID?.() || Date.now().toString(36)),
+      title: value('title'), question: value('question'), inputNotes: value('inputNotes') || 'Use the inputs in the sample cases.',
+      outputNotes: value('outputNotes') || 'Print the output shown for the sample cases.',
+      code: value('code'), explanation: value('explanation'), required: value('required'), cases, custom: true,
+      difficulty: value('difficulty'),
+      module: 'My exercises', m: modules.length
+    };
+    if (item) {
+      customItems[customItems.indexOf(item)] = entry;
+      allItems[allItems.indexOf(item)] = entry;
+      const data = record(item.id);
+      data.score = null;
+      data.results = {};
+      write('csit121.study.records.v1', saved);
+    } else {
+      customItems.push(entry);
+      allItems.push(entry);
+    }
+    write('csit121.study.custom.v1', customItems);
+    catalog.expanded.add(difficulty(entry));
+    if (item) queueMicrotask(route);
+    else openExercise(entry);
+  });
+  drawCases();
+  get('addCustomCase').onclick = () => {
+    rows = readCases();
+    rows.push({ input: '', expected: '' });
+    drawCases();
+  };
+}
+
+function addFile(w) {
+  showDialog('Add a C source or header', '<label>Filename<input name="filename" required placeholder="helpers.c" maxlength="48"></label>', 'Add file', fields => {
+    const name = String(fields.get('filename')).trim();
+    if (!/^[a-zA-Z0-9_-]+\.(?:c|h)$/.test(name)) return 'Use a filename ending in .c or .h, without spaces.';
+    if (Object.hasOwn(w.files, name)) return 'That file already exists.';
+    if (Object.keys(w.files).length >= 10) return 'This workspace supports up to ten files.';
+    w.files[name] = '';
+    w.file = name;
+    w.installEditor.set('');
+    renderFiles(w);
+    draftChanged(w);
+  });
+}
+
+function settings(w) {
+  showDialog('Editor settings',
+    '<label>Font size<input type="number" name="size" min="12" max="24" value="' + preferences.size + '" required></label>' +
+    '<label>Indent width<select name="tab"><option value="2"' + (preferences.tab === 2 ? ' selected' : '') +
+    '>2 spaces</option><option value="4"' + (preferences.tab === 4 ? ' selected' : '') + '>4 spaces</option></select></label>' +
+    '<label>Editor colors<select name="editorTheme"><option value="lab"' + (preferences.editorTheme === 'lab' ? ' selected' : '') +
+    '>Match site theme</option><option value="tomorrow_night"' + (preferences.editorTheme === 'tomorrow_night' ? ' selected' : '') +
+    '>Tomorrow Night</option><option value="monokai"' + (preferences.editorTheme === 'monokai' ? ' selected' : '') +
+    '>Monokai</option></select></label>' +
+    '<label class="check-label"><input type="checkbox" name="wrap" ' + (preferences.wrap ? 'checked' : '') + '> Wrap long lines</label>',
+    'Apply', fields => {
+      preferences.size = Number(fields.get('size'));
+      preferences.tab = Number(fields.get('tab'));
+      preferences.wrap = fields.has('wrap');
+      preferences.editorTheme = fields.get('editorTheme');
+      write('csit121.study.editor', preferences);
+      w.installEditor.apply();
+      w.solutionEditor?.apply();
+    });
+}
+
+function download(w) {
+  const url = URL.createObjectURL(new Blob([w.files[w.file]], { type: 'text/plain' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = w.file;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function enableResizing(w) {
+  const workbench = get('workLayout').closest('.workbench');
+  const saveSizes = () => write(paneSizeKey, paneSizes);
+  const updateEditors = () => resizeWorkspaceEditors(w);
+  const sizeObserver = w.sizeObserver = new ResizeObserver(updateEditors);
+
+  for (const grip of workbench.querySelectorAll('[data-grip]')) {
+    const name = grip.dataset.grip;
+    const { pane, area, min, max, rows, reverse } = paneDividers[name];
+    const panel = get(pane);
+    const container = area ? get(area) : null;
+    const axis = rows ? 'height' : 'width';
+    const coordinate = rows ? 'clientY' : 'clientX';
+    const direction = reverse ? -1 : 1;
+    const unit = container ? '%' : 'px';
+    const property = '--size-' + name;
+    const measure = () => panel.getBoundingClientRect()[axis];
+    const scale = () => container ? 100 / Math.max(1, container.getBoundingClientRect()[axis]) : 1;
+    const clamp = value => Math.min(max, Math.max(min, Math.round(value * 10) / 10));
+    const apply = () => {
+      if (Number.isFinite(paneSizes[name])) workbench.style.setProperty(property, clamp(paneSizes[name]) + unit);
+      else workbench.style.removeProperty(property);
+    };
+    const announceSize = () => {
+      if (!grip.getClientRects().length) return;
+      const value = Math.round(measure() * scale());
+      grip.setAttribute('aria-valuemin', Math.min(min, value));
+      grip.setAttribute('aria-valuemax', Math.max(max, value));
+      grip.setAttribute('aria-valuenow', value);
+      grip.setAttribute('aria-valuetext', value + (container ? ' percent' : ' pixels'));
+    };
+    const set = value => {
+      paneSizes[name] = clamp(value);
+      apply();
+    };
+    const observer = new ResizeObserver(announceSize);
+    observer.observe(panel);
+    if (container) observer.observe(container);
+    w.dividerObservers ??= [];
+    w.dividerObservers.push(observer);
+    apply();
+
+    let drag;
+    grip.onpointerdown = event => {
+      if (event.button !== 0 || !event.isPrimary) return;
+      event.preventDefault();
+      grip.focus({ preventScroll: true });
+      grip.setPointerCapture(event.pointerId);
+      drag = { start: event[coordinate], size: measure(), moved: false };
+      grip.classList.add('dragging');
+    };
+    grip.onpointermove = event => {
+      if (!drag || !grip.hasPointerCapture(event.pointerId)) return;
+      const delta = event[coordinate] - drag.start;
+      if (!delta && !drag.moved) return;
+      drag.moved = true;
+      set((drag.size + delta * direction) * scale());
+    };
+    grip.onlostpointercapture = () => {
+      if (drag?.moved) saveSizes();
+      drag = null;
+      grip.classList.remove('dragging');
+    };
+    grip.ondblclick = () => {
+      delete paneSizes[name];
+      apply();
+      saveSizes();
+    };
+    grip.onkeydown = event => {
+      const [back, forward] = rows ? ['ArrowUp', 'ArrowDown'] : ['ArrowLeft', 'ArrowRight'];
+      if (![back, forward, 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      const step = (event.key === forward ? 1 : -1) * direction * (event.shiftKey ? 40 : 16);
+      set(event.key === 'Home' ? min : event.key === 'End' ? max : (measure() + step) * scale());
+      saveSizes();
+    };
+  }
+  for (const id of ['editor', 'scratchEditor', 'solutionEditor']) {
+    const editor = get(id);
+    if (editor) sizeObserver.observe(editor);
+  }
+  get('resetLayout').onclick = () => {
+    paneSizes = {};
+    for (const name of Object.keys(paneDividers)) workbench.style.removeProperty('--size-' + name);
+    saveSizes();
+    get('announcement').textContent = 'Panel sizes reset.';
+  };
+}
+
+function renderResults(w) {
+  if (workspace !== w) return;
+  for (const tab of view.querySelectorAll('[data-result]')) {
+    tab.setAttribute('aria-pressed', tab.dataset.result === w.subtab);
+    tab.onclick = () => { w.subtab = tab.dataset.result; renderResults(w); };
+  }
+  const body = get('resultsBody');
+  if (w.subtab === 'tests') {
+    const requiredName = w.item.skill || ({ while: 'While Loop', 'do-while': 'Do-While Loop', for: 'For Loop',
+      switch: 'Switch Statement', break: 'Break Statement', continue: 'Continue Statement' })[w.item.required] || w.item.required;
+    const requirement = (w.item.skill || w.item.required) ? '<section class="minimum-requirements" aria-label="Minimum Requirements">' +
+      '<h3>Minimum Requirements <span class="requirement-info" title="The checker looks for this required construct in your C source." aria-label="The checker looks for this required construct in your C source.">?</span></h3>' +
+      '<div class="requirement-card"><span class="requirement-status ' +
+      (w.requirement === true ? 'is-passed' : w.requirement === false ? 'is-missing' : 'is-pending') + '" aria-hidden="true">' +
+      (w.requirement === true ? '✓' : w.requirement === false ? '!' : '›') + '</span><span><strong>Should use:</strong> ' +
+      escape(requiredName) + '</span>' + (w.requirement === undefined ? '<small>Not checked</small>' :
+        '<small>' + (w.requirement ? 'Found' : 'Missing') + '</small>') + '</div></section>' : '';
+    const passed = Object.values(w.results).filter(testResult => testResult.passed).length;
+    body.innerHTML = requirement + '<div class="test-heading"><h3>Test cases</h3><span class="muted">' +
+      passed + ' / ' + w.cases.length + ' passed</span></div>' +
+      w.cases.map((test, i) => renderTestCase(w, test, i)).join('');
+    for (const control of body.querySelectorAll('[data-case]')) {
+      control.querySelector('summary').onclick = () => {
+        const index = Number(control.dataset.case);
+        if (control.open) w.openCases.delete(index);
+        else w.openCases.add(index);
+      };
+    }
+    for (const control of body.querySelectorAll('[data-run-case]')) {
+      control.onclick = () => {
+        const index = Number(control.dataset.runCase);
+        w.openCases.add(index);
+        checkCode(w, [index], false);
+      };
+    }
+  } else if (w.subtab === 'history') {
+    body.innerHTML = w.data.history.length ? w.data.history.map((entry, i) =>
+      '<article class="history-entry"><strong>' + escape(entry.label) + '</strong><time datetime="' +
+      escape(entry.date) + '">' + escape(new Date(entry.date).toLocaleString()) + '</time><p>' +
+      escape(entry.summary) + '</p><button class="quiet small" type="button" data-history="' + i + '">View run</button></article>'
+    ).join('') : '<p class="blank">Runs and checks will appear here.</p>';
+    body.querySelectorAll('[data-history]').forEach(node => node.onclick = () => historyDetail(w, Number(node.dataset.history)));
+  } else if (w.subtab === 'help') {
+    const hints = w.item.hints || [(w.item.explanation || 'Read the input and output rules, then trace your code with a sample.').split(/(?<=[.!?])\s/)[0]];
+    body.innerHTML = '<h3>Hints for this exercise</h3><p class="muted">Use the sample to trace what the program should read and print.</p>' +
+      hints.map((hint, i) => '<details class="test-case"><summary>Reveal hint ' + (i + 1) +
+        '</summary><p class="test-content">' + escape(hint) + '</p></details>').join('') +
+      '<p class="muted">The worked answer includes a full explanation.</p>' +
+      (w.item.code ? '<button type="button" class="quiet full" id="helpSolution">Open worked solution</button>' : '');
+    if (get('helpSolution')) get('helpSolution').onclick = () => {
+      switchMobile(w, 'details');
+      get('solutionOpen').click();
+    };
+  } else {
+    body.innerHTML = '<h3>Latest run</h3>' + codeBlock(w.consoleOutput || 'Run code to open the terminal.') +
+      (w.consoleOutput ? '<button type="button" class="quiet full" id="reopenTerminal">Open terminal</button>' : '');
+    if (get('reopenTerminal')) get('reopenTerminal').onclick = () => openTerminal(w, true);
+  }
+  if (w.item) get('resultFooter').textContent = w.job ? w.job :
+    w.data.score ? 'Last full check: ' + w.data.score.passed + ' / ' + w.data.score.total + ' passed' +
+      (w.data.score.total !== w.cases.length ? ' · previous case set' : '') +
+      (w.data.score.requirement === false ? ' · construct missing' : '') : 'No full check yet';
+  get('run').disabled = Boolean(w.job);
+  if (get('check')) get('check').disabled = Boolean(w.job);
+}
+
+function renderTestCase(w, test, index) {
+  const result = w.results[index];
+  const actual = result?.output ? formatCaseTranscript(w.item, test, result.output) : '';
+  const expected = formatCaseTranscript(w.item, test, test.expected);
+  const title = test.label || 'Test case ' + (index + 1);
+  const label = result ? result.passed ? 'Passed' : result.error ? 'Error' : 'Mismatch' : 'Ready';
+  return '<article class="case-card"><details data-case="' + index + '"' + (w.openCases.has(index) ? ' open' : '') +
+    '><summary><span>' + title + '</span><small class="' + (result ? result.passed ? 'passed' : 'failed' : 'muted') +
+    '">' + label + '</small></summary><div class="case-inspector">' +
+    (test.label ? '<h3>Input</h3>' + codeBlock(test.input) : '') +
+    '<h3>Your output</h3>' + (actual ? codeBlock(actual) : '<p class="muted">No output</p>') +
+    '<h3>Expected output</h3>' + codeBlock(expected) +
+    (result?.diagnostic ? '<h3>Diagnostics</h3>' + codeBlock(result.diagnostic) : '') +
+    (result && !result.passed && !result.error && test.tip ? '<p class="case-tip">' + escape(test.tip) + '</p>' : '') +
+    (result && !result.passed && !result.error ? '<details class="difference"><summary>See output differences</summary>' +
+      outputDiff(test.expected, result.output) + '</details>' : '') +
+    '</div></details>' +
+    '<button class="quiet small case-run" type="button" data-run-case="' + index + '" aria-label="Run ' +
+    title.toLowerCase() + '"' + (w.job ? ' disabled' : '') + '>Run</button></article>';
+}
+
+function normalizeOutput(value) {
+  return value.replace(/\r\n/g, '\n').replace(/\n$/, '');
+}
+
+function outputDiff(expected, actual) {
+  const want = normalizeOutput(expected).split('\n');
+  const got = normalizeOutput(actual).split('\n');
+  const visible = value => escape(value.replace(/ /g, '·').replace(/\t/g, '→'));
+  function renderLine(line, other, className) {
+    if (line === undefined) return '<code>—</code>';
+    if (line === other) return '<code>' + visible(line) + '</code>';
+    const comparison = other ?? '';
+    const shared = Math.min(line.length, comparison.length);
+    let start = 0;
+    let end = 0;
+    while (start < shared && line[start] === comparison[start]) start++;
+    while (end < shared - start && line.at(-end - 1) === comparison.at(-end - 1)) end++;
+    const changed = line.slice(start, line.length - end);
+    return '<code>' + visible(line.slice(0, start)) +
+      (changed || other === undefined ? '<mark class="' + className + '">' + (visible(changed) || '↵') + '</mark>' : '') +
+      visible(line.slice(line.length - end)) + '</code>';
+  }
+  return '<p class="muted">· space · → tab · ↵ blank line</p>' +
+    '<div class="diff-legend"><span class="diff-extra">Extra output</span><span class="diff-missing">Missing output</span></div>' +
+    '<div class="diff-grid"><strong>Your output</strong><strong>Expected output</strong>' +
+    Array.from({ length: Math.min(100, Math.max(want.length, got.length)) }, (_, i) => {
+      return renderLine(got[i], want[i], 'diff-extra') + renderLine(want[i], got[i], 'diff-missing');
+    }).join('') + '</div>';
+}
+
+function addHistory(w, entry) {
+  w.data.history.unshift({ date: new Date().toISOString(), files: { ...w.files }, ...entry });
+  w.data.history = w.data.history.slice(0, 12);
+  write('csit121.study.records.v1', saved);
+}
+
+function historyDetail(w, index) {
+  const entry = w.data.history[index];
+  const files = Object.entries(entry.files).map(([filename, text]) =>
+    '<details><summary>' + escape(filename) + '</summary>' + codeBlock(text) + '</details>').join('');
+  showDialog(entry.label, '<p>' + escape(entry.summary) + '</p>' + codeBlock(entry.output ?? '') +
+    '<h3>Code snapshot</h3>' + files, 'Restore files', () => {
+      w.files = { ...entry.files };
+      w.file = 'main.c';
+      w.installEditor.set(w.files[w.file]);
+      draftChanged(w);
+      renderFiles(w);
+    });
+}
+
+async function request(path, body) {
+  const runner = await window.studyLabBrowserRunner;
+  return runner.request(path, body);
+}
+
+const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+async function batch(files, input) {
+  return request('/api/batch', { files, input });
+}
+
+function approveOnline(w, next) {
+  if (serverReady) { next(); return; }
+  showDialog('Browser runner unavailable',
+    '<p>Use an up-to-date desktop browser and reload this tab. Your code has not been sent anywhere.</p>',
+    '', null);
+}
+
+async function checkCode(w, indexes, full) {
+  if (w.job) return;
+  approveOnline(w, async () => {
+    const files = { ...w.files };
+    if (w.item.required || w.item.skill) w.requirement = studyTechniqueCheck(files, w.item);
+    w.subtab = 'tests';
+    w.job = 'Checking ' + indexes.length + (indexes.length === 1 ? ' case…' : ' cases…');
+    renderResults(w);
+    if (full) switchMobile(w, 'results');
+    let passed = 0;
+    let errors = 0;
+    const checked = {};
+    for (const index of indexes) {
+      if (workspace !== w) break;
+      const test = w.cases[index];
+      try {
+        const result = await batch(files, test.input + (test.input && !test.input.endsWith('\n') ? '\n' : ''));
+        const matches = result.exit === 0 && normalizeOutput(result.output) === normalizeOutput(test.expected);
+        checked[index] = { ...result, error: result.exit !== 0, passed: matches };
+        if (matches) passed++;
+      } catch (error) {
+        errors++;
+        checked[index] = { passed: false, error: true, output: '', diagnostic: error.message };
+      }
+      if (JSON.stringify(files) === JSON.stringify(w.files)) w.results[index] = checked[index];
+      renderResults(w);
+    }
+    if (workspace !== w) return;
+    w.job = null;
+    const summary = passed + ' / ' + indexes.length + ' passed' + (errors ? ' · ' + errors + ' unavailable' : '');
+    const unchanged = JSON.stringify(files) === JSON.stringify(w.files);
+    if (full && !errors && unchanged) w.data.score = { passed, total: indexes.length, requirement: w.requirement };
+    if (unchanged) w.data.results = { ...w.results };
+    addHistory(w, { label: full ? 'Full check' : 'Case ' + (indexes[0] + 1), summary, files,
+      output: indexes.map(i => 'Case ' + (i + 1) + '\n' + (checked[i].output || checked[i].diagnostic || '(empty)')).join('\n\n') });
+    const badge = view.querySelector('.work-progress');
+    if (badge) badge.textContent = status(w.item);
+    renderResults(w);
+    if (full && unchanged && !dialog.open) showCheckSummary(w, passed, errors);
+  });
+}
+
+function showCheckSummary(w, passed, errors) {
+  const total = w.cases.length;
+  const title = errors ? 'Check incomplete' : passed === total && w.requirement !== false ?
+    'All checks passed' : 'Review your results';
+  const construct = (w.item.required || w.item.skill) ?
+    '<div><dt>Required technique</dt><dd>' + (w.requirement === true ? 'Passed' : w.requirement === false ? 'Missing' : 'Review manually') + '</dd></div>' : '';
+  showDialog(title, '<p class="muted">' + escape(w.item.title) + '</p><dl class="check-summary">' +
+    '<div><dt>Test cases</dt><dd>' + passed + ' / ' + total + ' passed</dd></div>' + construct +
+    (errors ? '<div><dt>Unavailable</dt><dd>' + errors + '</dd></div>' : '') + '</dl>', '', null);
+}
+
+function openTerminal(w, runWhenReady = false) {
+  terminalOwner = w;
+  if (dialog.open) dialog.close();
+  dialog.classList.add('terminal-fullscreen');
+  const unavailable = !serverReady;
+  const content = unavailable ?
+    '<div id="runnerUnavailable" class="terminal-console terminal-unavailable"><p>Live terminal unavailable.</p>' +
+      '<p>The browser C runner needs an isolated page. Use an up-to-date desktop browser and reload this tab.</p>' +
+      button('Check runner', 'runnerRetry', 'primary') + '</div>' :
+    '<div class="terminal-console"><pre id="terminalOutput" class="terminal-output" aria-live="polite">' +
+      '<span id="terminalTranscript">' + escape(w.consoleOutput || 'Ready to run.') + '</span>' +
+      '<span id="terminalEntry" class="terminal-entry" hidden><input id="terminalInput" type="text" aria-label="Type input in the terminal"' +
+      ' autocomplete="off" autocapitalize="off" spellcheck="false" disabled></span></pre></div>';
+  showDialog(w.owner ? 'Playground terminal' : 'C terminal', content, '', null);
+  if (unavailable) {
+    get('runnerRetry').onclick = async () => {
+      get('runnerRetry').disabled = true;
+      const ready = await refreshRunnerStatus();
+      if (ready) {
+        const start = runWhenReady || terminalPendingRun;
+        terminalPendingRun = false;
+        openTerminal(w, start);
+        if (start) interactiveRun(w);
+      }
+      else {
+        const retry = get('runnerRetry');
+        if (retry) retry.disabled = false;
+      }
+    };
+    return;
+  }
+  if (get('terminalInput')) get('terminalInput').onkeydown = async e => {
+    if (e.key !== 'Enter' || !w.terminal) return;
+    e.preventDefault();
+    const line = e.target.value;
+    const input = e.target;
+    input.disabled = true;
+    try {
+      await request('/api/input', { id: w.terminal, line });
+      input.value = '';
+      input.style.width = '1ch';
+    } catch (error) {
+      paintTerminal(w, w.consoleOutput + '\n' + error.message);
+    } finally {
+      if (w.terminal && isActiveRun(w) && !input.closest('[hidden]')) {
+        input.disabled = false;
+        input.focus();
+      }
+    }
+  };
+  get('terminalInput').oninput = e => {
+    e.target.style.width = Math.max(1, e.target.value.length + 1) + 'ch';
+  };
+}
+
+function paintTerminal(w, text) {
+  w.consoleOutput = text;
+  const out = get('terminalOutput');
+  const transcript = get('terminalTranscript');
+  if (w.owner && isActiveRun(w)) refreshRunView(w);
+  if (isActiveRun(w) && terminalOwner === w && dialog.open && out) {
+    if (transcript) transcript.textContent = text;
+    else out.textContent = text;
+    out.scrollTop = out.scrollHeight;
+  }
+}
+
+async function interactiveRun(w) {
+  terminalPendingRun = false;
+  const files = filesForRun(w);
+  if (!files) {
+    paintTerminal(w, 'Header files cannot run by themselves. Select a .c tab to run that source file.');
+    return;
+  }
+  const input = terminalOwner === w && dialog.open ? get('terminalInput') : null;
+  const entry = terminalOwner === w && dialog.open ? get('terminalEntry') : null;
+  if (input) {
+    input.value = '';
+    input.style.width = '1ch';
+    input.disabled = true;
+  }
+  if (entry) entry.hidden = true;
+  w.job = 'Program running…';
+  if (!w.owner) w.subtab = 'console';
+  refreshRunView(w);
+  paintTerminal(w, 'Compiling…');
+  try {
+    const handle = await request('/api/start', { files });
+    if (!isActiveRun(w) || terminalOwner !== w || !dialog.open) {
+      request('/api/stop', { id: handle.id }).catch(() => {});
+      return;
+    }
+    w.terminal = handle.id;
+    let entered = false;
+    for (;;) {
+      if (!isActiveRun(w)) return;
+      const state = await request('/api/run/' + handle.id);
+      const line = terminalOwner === w && dialog.open ? get('terminalInput') : null;
+      const entry = terminalOwner === w && dialog.open ? get('terminalEntry') : null;
+      if (line) line.disabled = state.done;
+      if (entry) entry.hidden = state.done;
+      if (line && !entered && !state.done) { line.focus(); entered = true; }
+      paintTerminal(w, state.transcript + (state.done ? '\n[Program exited: ' + state.exit + ']' : '') || 'Running…');
+      if (state.done) {
+        addHistory(w, { label: 'Terminal run', summary: 'Exit status ' + state.exit, output: w.consoleOutput, files });
+        break;
+      }
+      await delay(130);
+    }
+  } catch (error) {
+    paintTerminal(w, error.message);
+  } finally {
+    w.terminal = null;
+    w.job = null;
+    const input = terminalOwner === w && dialog.open ? get('terminalInput') : null;
+    const entry = terminalOwner === w && dialog.open ? get('terminalEntry') : null;
+    if (input && isActiveRun(w)) input.disabled = true;
+    if (entry) entry.hidden = true;
+    refreshRunView(w);
+  }
+}
+
+function renderFinals() {
+  const exercises = allItems.filter(item => item.bundled);
+  view.innerHTML = '<section class="catalog"><div class="catalog-head"><div><a class="back" href="#study">← Study area</a>' +
+    '<h1>Finals practice</h1><p class="muted">Original questions that review core C programming skills.</p></div>' +
+    '</div>' +
+    (exercises.length ? '<ol class="finals-list">' + exercises.map(item =>
+      '<li><a href="#exercise/' + item.id + '">' + escape(item.title) + '</a><span class="muted">' +
+      escape(item.required || 'C') + ' · ' + item.cases.length + ' cases</span></li>').join('') + '</ol>'
+      : '<p class="blank">' + 'No finals exercises are available.' + '</p>') +
+    '<h2>What to check before submitting</h2><p class="muted">Use the specified construct, match prompts and labels, and check spaces and line breaks.</p></section>';
+  window.scrollTo(0, 0);
+}
+
+function renderLessons() {
+  view.innerHTML = '<section class="catalog"><div class="catalog-head"><div><a class="back" href="#study">← Study area</a>' +
+    '<h1>C lesson notes</h1><p class="muted">Read a concept, then try a linked exercise.</p></div></div>' +
+    studyLessons.map((lesson, index) => '<details class="module lesson"' + (index === 0 ? ' open' : '') +
+      '><summary><span class="module-index">' + String(index + 1).padStart(2, '0') + '</span><strong>' +
+      escape(lesson.title) + '</strong><span class="module-total">' + lesson.topics.length +
+      ' topics</span><span class="module-arrow" aria-hidden="true"></span></summary><div class="lesson-body">' +
+      '<p>' + escape(lesson.overview) + '</p>' + lesson.topics.map(([title, text]) =>
+        '<h3>' + escape(title) + '</h3><p>' + escape(text) + '</p>').join('') +
+      '<h3>Practice</h3><ul>' + lesson.practice.map(id => {
+        const exercise = allItems.find(candidate => candidate.id === id);
+        return '<li><a href="#exercise/' + id + '">' + escape(exercise.title) + '</a></li>';
+      }).join('') + '</ul></div></details>').join('') + '</section>';
+  window.scrollTo(0, 0);
+}
+
+function route() {
+  if (workspace) {
+    workspace.sizeObserver?.disconnect();
+    workspace.dividerObservers?.forEach(observer => observer.disconnect());
+    for (const runner of [workspace, workspace.scratch]) {
+      if (runner?.terminal) request('/api/stop', { id: runner.terminal }).catch(() => {});
+    }
+    workspace.scratch?.installEditor.destroy();
+    workspace.installEditor.destroy();
+    workspace.solutionEditor?.destroy();
+    workspace = null;
+  }
+  if (dialog.open) dialog.close();
+  const path = location.hash.slice(1);
+  const parts = path.split('/');
+  const battle = parts[0] === 'battle';
+  const battleTrack = battle && parts[1] === '122' ? '122' : '121';
+  const id = battleTrack === '122' ? parts[2] : parts[1];
+  const item = parts[0] === 'exercise' || battle ? allItems.find(x =>
+    x.id === id && (!battle || ((x.track || '121') === battleTrack && casesFor(x).length))) : null;
+  if (battle && !item) {
+    nextBattle(battleTrack);
+    return;
+  }
+  if (battle) battleSeen[battleTrack].add(item.id);
+  get('studyLink').href = path === 'csit122' || item?.track === '122' ? '#csit122' : '#study';
+  get('studyLink').setAttribute('aria-current', path !== 'playground' ? 'page' : 'false');
+  get('playgroundLink').setAttribute('aria-current', path === 'playground' ? 'page' : 'false');
+  document.body.classList.toggle('in-workspace', Boolean(item || path === 'playground'));
+  if (item || path === 'playground') renderWorkspace(item, battle);
+  else if (path === 'lessons') renderLessons();
+  else if (path === 'finals') renderFinals();
+  else {
+    const nextTrack = path === 'csit122' ? '122' : '121';
+    if (catalog.track !== nextTrack) {
+      Object.assign(catalog, { track: nextTrack, query: '', filter: 'all', topic: 'all', scroll: 0 });
+    }
+    renderCatalog();
+  }
+}
+
+window.addEventListener('hashchange', route);
+route();

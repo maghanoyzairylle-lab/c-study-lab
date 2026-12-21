@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0a0c10">
+  <meta name="description" content="Practice C with separate CSIT 121 review and CSIT 122 study-ahead tracks, worked solutions, and local program runs.">
+  <title>C Study Lab</title>
+  <link rel="stylesheet" href="study.css?v=setup-v1">
+  <link rel="stylesheet" href="welcome.css?v=1">
+  <script defer src="vendor/ace.js"></script>
+  <script defer src="vendor/mode-c_cpp.js"></script>
+  <script defer src="vendor/theme-tomorrow_night.js"></script>
+  <script defer src="vendor/theme-monokai.js"></script>
+  <script defer src="lab-editor-theme.js"></script>
+  <script defer src="exercises.js"></script>
+  <script defer src="constructs.js"></script>
+  <script defer src="finals.js"></script>
+  <script defer src="test-cases.js?v=case-transcripts"></script>
+  <script defer src="csit122.js?v=tracks-v2"></script>
+  <script defer src="run-files.js?v=playground-run-isolation-v16"></script>
+  <script defer src="theme-catalog.js"></script>
+  <script defer src="vendor/supabase.js"></script>
+  <script defer src="auth-config.js"></script>
+  <script defer src="lab-auth.js"></script>
+  <script defer src="pages-isolation.js"></script>
+  <script defer src="release-gate.js"></script>
+</head>
+<body data-theme="pine">
+  <p id="launchStatus" class="setup-shell" role="status">Checking your Study Lab session…</p>
+  <div id="protectedLab" hidden>
+  <header class="header">
+    <a class="brand" href="#study"><span class="brand-mark">C</span><span><strong>C Study Lab</strong></span></a>
+    <nav aria-label="Main navigation">
+      <a id="studyLink" href="#study">Study area</a>
+      <a id="playgroundLink" href="#playground">Playground</a>
+      <a href="welcome.html">Setup</a><button class="quiet small" id="accountExit" type="button">Sign out</button>
+    </nav>
+    <label class="theme-choice"><span id="themeSwatch" aria-hidden="true"></span><span class="sr-only">Site theme</span><select id="theme"></select></label>
+  </header>
+  <main id="view"></main>
+  <dialog id="dialog" aria-labelledby="dialogTitle"><form id="dialogForm"></form></dialog>
+  <div id="announcement" class="sr-only" aria-live="polite"></div>
+  </div>
+</body>
+</html>
