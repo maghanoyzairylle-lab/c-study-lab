@@ -898,12 +898,16 @@ function settings(w) {
 }
 
 function download(w) {
-  const url = URL.createObjectURL(new Blob([w.files[w.file]], { type: 'text/plain' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = w.file;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const filename=w.file;
+  showDialog('Download code?', '<p>Download <strong>'+escape(filename)+'</strong> to your device?</p><p class="muted">Your saved draft will stay in CodeZario.</p>', 'Download file', () => {
+    if(workspace!==w || !Object.hasOwn(w.files,filename))return 'The selected file is no longer available.';
+    const url = URL.createObjectURL(new Blob([w.files[filename]], { type: 'text/plain' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
 }
 
 function enableResizing(w) {

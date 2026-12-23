@@ -64,7 +64,7 @@
     window.studyLabBrowserRunner=import('./study-c-runner.mjs?v=check-feedback-v1');
     await window.studyLabBrowserRunner;
     const app=document.createElement('script');
-    app.src='app.js?v=guided-tour-v1';
+    app.src='app.js?v=guided-tour-v2';
     app.onerror=()=>{hold.hidden=false;fail('CodeZario could not load. Please reload.');};
     // The workspace needs a visible editor container before Ace measures it.
     content.hidden=false;
