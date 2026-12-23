@@ -258,7 +258,7 @@ const finalsExercises = [
         "transcript": "Enter row count: 5\n1\n1 1\n1 2 1\n1 3 3 1\n1 4 6 4 1"
       }
     ],
-    "code": "#include <stdio.h>\n\nint main(void) {\n    int n, triangle[10][10];\n    printf(\"Enter row count: \");\n    scanf(\"%d\", &n);\n\n    for (int row = 0; row < n; row++) {\n        for (int col = 0; col <= row; col++) {\n            if (col == 0 || col == row) {\n                triangle[row][col] = 1;\n            } else {\n                triangle[row][col] = triangle[row - 1][col - 1]\n                                   + triangle[row - 1][col];\n            }\n\n            if (col > 0) {\n                printf(\" \");\n            }\n            printf(\"%d\", triangle[row][col]);\n        }\n        printf(\"\\n\");\n    }\n    return 0;\n}",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int n, triangle[10][10];\n    printf(\"Enter row count: \");\n    scanf(\"%d\", &n);\n\n    for (int row = 0; row < n; row++) {\n        for (int col = 0; col <= row; col++) {\n            if (col == 0 || col == row) {\n                triangle[row][col] = 1;\n            } else {\n                triangle[row][col] = triangle[row - 1][col - 1] + triangle[row - 1][col];\n            }\n\n            if (col > 0) {\n                printf(\" \");\n            }\n            printf(\"%d\", triangle[row][col]);\n        }\n        printf(\"\\n\");\n    }\n    return 0;\n}",
     "required": "for",
     "question": "Read a row count N and use nested for loops to print the first N rows of Pascal's triangle. The first row is 1. Every later row begins and ends with 1; each interior value equals the sum of the two values above it. Keep the rows left aligned.",
     "inputNotes": "One integer N from 1 through 10.",

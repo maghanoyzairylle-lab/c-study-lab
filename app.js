@@ -313,71 +313,7 @@ function renderQuestion(item, cases) {
 }
 
 function formatWorkedSolution(code) {
-  const lines = code.replace(/\r\n/g, '\n').split('\n');
-  const formatted = [];
-  for (const line of lines) {
-    const open = line.indexOf('{');
-    const close = line.lastIndexOf('}');
-    if (open < 0 || close <= open || /[{}]/.test(line.slice(open + 1, close)) ||
-        !line.slice(open + 1, close).includes(';')) {
-      formatted.push(line);
-      continue;
-    }
-
-    const prefix = line.slice(0, open).trimEnd();
-    const baseIndent = line.match(/^\s*/)[0];
-    const body = line.slice(open + 1, close);
-    const statements = [];
-    let start = 0;
-    let quote = '';
-    let escaped = false;
-    let parenDepth = 0;
-    for (let i = 0; i < body.length; i++) {
-      const ch = body[i];
-      if (quote) {
-        if (escaped) escaped = false;
-        else if (ch === '\\') escaped = true;
-        else if (ch === quote) quote = '';
-      } else if (ch === '"' || ch === "'") {
-        quote = ch;
-      } else if (ch === '(') {
-        parenDepth++;
-      } else if (ch === ')') {
-        parenDepth--;
-      } else if (ch === ';' && parenDepth === 0) {
-        statements.push(body.slice(start, i + 1).trim());
-        start = i + 1;
-      }
-    }
-    const tail = body.slice(start).trim();
-    if (tail) statements.push(tail);
-    if (statements.length < 2) {
-      formatted.push(line);
-      continue;
-    }
-    formatted.push(prefix + ' {');
-    statements.forEach(statement => formatted.push(baseIndent + '    ' + statement));
-    formatted.push(baseIndent + '}');
-  }
-  const spaced = [];
-  for (let i = 0; i < formatted.length; i++) {
-    const line = formatted[i];
-    const previous = spaced[spaced.length - 1] || '';
-    const next = formatted[i + 1] || '';
-    const controlLine = /^\s*(?:for|while|if|switch)\s*\(/.test(line);
-    const closesBlock = /^\s*}\s*$/.test(line);
-    const startsElseOrDoTail = /^\s*(?:else\b|while\s*\()/.test(next);
-    if (controlLine && previous.trim() && !previous.trim().endsWith('{') && !previous.trim().endsWith('}')) {
-      spaced.push('');
-    }
-    spaced.push(line);
-    if (closesBlock && next.trim() && !startsElseOrDoTail) {
-      const currentIndent = line.match(/^\s*/)[0].length;
-      const nextIndent = next.match(/^\s*/)[0].length;
-      if (nextIndent <= currentIndent && next.trim() !== '}') spaced.push('');
-    }
-  }
-  return spaced.join('\n').replace(/^(#include[^\n]+)\n(?=int main\b)/m, '$1\n\n');
+  return String(code).replace(/\r\n/g, '\n').trimEnd() + '\n';
 }
 
 function button(label, id, classes = '') {
@@ -476,8 +412,8 @@ function renderWorkspace(item, battle = false, lessonOrigin = null) {
       '<header class="pane-bar"><h2 id="solutionTitle">Worked solution</h2>' + button('Close', 'solutionClose', 'small quiet') + '</header>' +
       '<div class="solution-file"><span>main.c</span><span>C · Read only</span></div>' +
       '<div class="pane-scroll"><div id="solutionEditor" class="solution-code"></div>' +
-      (item.explanation ? '<details class="solution-explanation"><summary>How it works</summary><p>' +
-        escape(item.explanation) + '</p></details>' : '') + '</div><footer class="pane-actions">' +
+      (item.explanation ? '<section class="solution-explanation"><h3>How it works</h3><p>' +
+        escape(item.explanation) + '</p></section>' : '') + '</div><footer class="pane-actions">' +
       button('Copy code', 'copy', 'quiet') + button('Load into editor', 'loadSolution', 'quiet') +
       '</footer></dialog>' +
       ['rail-width', 'rail-height', 'compact-width', 'compact-height', 'phone-question', 'phone-code', 'phone-results'].map(divider).join('') : '') +

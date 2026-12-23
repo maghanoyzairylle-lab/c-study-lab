@@ -19,7 +19,7 @@ const lessonPracticeExercises = [
         "transcript": "Hello, C!\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "printf displays the text inside its quotes. The \\n moves the cursor to the next line; return 0 ends the program successfully."
   },
   {
     "id": "lp-22-2",
@@ -32,7 +32,7 @@ const lessonPracticeExercises = [
     "difficulty": "Beginner",
     "inputNotes": "No input.",
     "outputNotes": "Print exactly the requested output, ending with a newline. Do not print extra prompts.",
-    "code": "#include <stdio.h>\n\nint main(void) {\n    printf(\"Hello\\n\"); printf(\"World\\n\");\n    return 0;\n}\n",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    printf(\"Hello\\n\");\n    printf(\"World\\n\");\n    return 0;\n}\n",
     "cases": [
       {
         "input": "",
@@ -40,7 +40,7 @@ const lessonPracticeExercises = [
         "transcript": "Hello\nWorld\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "The first printf displays Hello and a newline. The second printf starts on the next line, displays World, and adds another newline."
   },
   {
     "id": "lp-22-3",
@@ -53,7 +53,7 @@ const lessonPracticeExercises = [
     "difficulty": "Beginner",
     "inputNotes": "No input.",
     "outputNotes": "Print exactly the requested output, ending with a newline. Do not print extra prompts.",
-    "code": "#include <stdio.h>\n\nint main(void) {\n    printf(\"Learn \"); printf(\"C\\n\");\n    return 0;\n}\n",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    printf(\"Learn \");\n    printf(\"C\\n\");\n    return 0;\n}\n",
     "cases": [
       {
         "input": "",
@@ -61,7 +61,7 @@ const lessonPracticeExercises = [
         "transcript": "Learn C\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "The first printf displays Learn followed by a space, but no newline. The second printf continues on the same line and then ends it."
   },
   {
     "id": "lp-22-4",
@@ -82,7 +82,7 @@ const lessonPracticeExercises = [
         "transcript": "100%\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "In a printf format string, %% prints one literal percent sign. The \\n ends the output line."
   },
   {
     "id": "lp-22-5",
@@ -95,7 +95,7 @@ const lessonPracticeExercises = [
     "difficulty": "Beginner",
     "inputNotes": "No input.",
     "outputNotes": "Print exactly the requested output, ending with a newline. Do not print extra prompts.",
-    "code": "#include <stdio.h>\n\nint main(void) {\n    printf(\"Name: Alex\\n\"); printf(\"Course: C\\n\"); printf(\"Level: Beginner\\n\");\n    return 0;\n}\n",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    printf(\"Name: Alex\\n\");\n    printf(\"Course: C\\n\");\n    printf(\"Level: Beginner\\n\");\n    return 0;\n}\n",
     "cases": [
       {
         "input": "",
@@ -103,7 +103,7 @@ const lessonPracticeExercises = [
         "transcript": "Name: Alex\nCourse: C\nLevel: Beginner\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "Each printf writes one of the required profile lines. Putting \\n at the end of each makes the three lines separate."
   },
   {
     "id": "lp-1-1",
@@ -116,7 +116,7 @@ const lessonPracticeExercises = [
     "difficulty": "Beginner",
     "inputNotes": "No input.",
     "outputNotes": "Print exactly the requested output, ending with a newline. Do not print extra prompts.",
-    "code": "#include <stdio.h>\n\nint main(void) {\n    int score = 10; printf(\"%d\\n\", score);\n    return 0;\n}\n",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int score = 10;\n    printf(\"%d\\n\", score);\n    return 0;\n}\n",
     "cases": [
       {
         "input": "",
@@ -124,7 +124,7 @@ const lessonPracticeExercises = [
         "transcript": "10\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "int score = 10 declares a whole-number variable. The %d placeholder in printf displays its stored value."
   },
   {
     "id": "lp-1-2",
@@ -137,7 +137,7 @@ const lessonPracticeExercises = [
     "difficulty": "Beginner",
     "inputNotes": "No input.",
     "outputNotes": "Print exactly the requested output, ending with a newline. Do not print extra prompts.",
-    "code": "#include <stdio.h>\n\nint main(void) {\n    int score = 7; score = 12; printf(\"%d\\n\", score);\n    return 0;\n}\n",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int score = 7;\n    score = 12;\n    printf(\"%d\\n\", score);\n    return 0;\n}\n",
     "cases": [
       {
         "input": "",
@@ -145,7 +145,7 @@ const lessonPracticeExercises = [
         "transcript": "12\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "The declaration gives score an initial value of 7. The assignment score = 12 replaces it; printf reads the new value."
   },
   {
     "id": "lp-1-3",
@@ -158,7 +158,7 @@ const lessonPracticeExercises = [
     "difficulty": "Beginner",
     "inputNotes": "No input.",
     "outputNotes": "Print exactly the requested output, ending with a newline. Do not print extra prompts.",
-    "code": "#include <stdio.h>\n\nint main(void) {\n    int x = 3, y = 8; printf(\"%d %d\\n\", x,y);\n    return 0;\n}\n",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int x = 3, y = 8;\n    printf(\"%d %d\\n\", x, y);\n    return 0;\n}\n",
     "cases": [
       {
         "input": "",
@@ -166,7 +166,7 @@ const lessonPracticeExercises = [
         "transcript": "3 8\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "The two int variables store 3 and 8. The two %d placeholders print them in order, with a space between."
   },
   {
     "id": "lp-1-4",
@@ -179,7 +179,7 @@ const lessonPracticeExercises = [
     "difficulty": "Beginner",
     "inputNotes": "No input.",
     "outputNotes": "Print exactly the requested output, ending with a newline. Do not print extra prompts.",
-    "code": "#include <stdio.h>\n\nint main(void) {\n    const int limit = 100; printf(\"%d\\n\", limit);\n    return 0;\n}\n",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    const int limit = 100;\n    printf(\"%d\\n\", limit);\n    return 0;\n}\n",
     "cases": [
       {
         "input": "",
@@ -187,7 +187,7 @@ const lessonPracticeExercises = [
         "transcript": "100\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "const int limit declares a fixed whole-number value. printf can read it, but later assignments to limit are not allowed."
   },
   {
     "id": "lp-1-5",
@@ -208,7 +208,7 @@ const lessonPracticeExercises = [
         "transcript": "Ready\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "The // comment is a note for people reading the source; it is ignored by the compiler. Only the printf statement appears in the output."
   },
   {
     "id": "lp-2-1",
@@ -221,7 +221,7 @@ const lessonPracticeExercises = [
     "difficulty": "Beginner",
     "inputNotes": "One integer.",
     "outputNotes": "Print exactly the requested output, ending with a newline. Do not print extra prompts.",
-    "code": "#include <stdio.h>\n\nint main(void) {\n    int n; scanf(\"%d\", &n); printf(\"%d\\n\", n);\n    return 0;\n}\n",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    printf(\"%d\\n\", n);\n    return 0;\n}\n",
     "cases": [
       {
         "input": "7\n",
@@ -239,7 +239,7 @@ const lessonPracticeExercises = [
         "transcript": "0\n0\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "scanf stores the typed integer in n using &n. printf displays the same integer without changing it."
   },
   {
     "id": "lp-2-2",
@@ -252,7 +252,7 @@ const lessonPracticeExercises = [
     "difficulty": "Beginner",
     "inputNotes": "Two integers separated by whitespace.",
     "outputNotes": "Print exactly the requested output, ending with a newline. Do not print extra prompts.",
-    "code": "#include <stdio.h>\n\nint main(void) {\n    int a,b; scanf(\"%d%d\",&a,&b); printf(\"%d %d\\n\",a,b);\n    return 0;\n}\n",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int a, b;\n    scanf(\"%d%d\", &a, &b);\n    printf(\"%d %d\\n\", a, b);\n    return 0;\n}\n",
     "cases": [
       {
         "input": "2 7\n",
@@ -270,7 +270,7 @@ const lessonPracticeExercises = [
         "transcript": "9 -8\n9 -8\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "scanf reads the two integers into separate variables. printf uses two %d placeholders with a space."
   },
   {
     "id": "lp-2-3",
@@ -283,7 +283,7 @@ const lessonPracticeExercises = [
     "difficulty": "Beginner",
     "inputNotes": "One character.",
     "outputNotes": "Print exactly the requested output, ending with a newline. Do not print extra prompts.",
-    "code": "#include <stdio.h>\n\nint main(void) {\n    char c; scanf(\" %c\",&c); printf(\"%c\\n\",c);\n    return 0;\n}\n",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    char c;\n    scanf(\" %c\", &c);\n    printf(\"%c\\n\", c);\n    return 0;\n}\n",
     "cases": [
       {
         "input": "A\n",
@@ -301,7 +301,7 @@ const lessonPracticeExercises = [
         "transcript": "7\n7\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "The leading space in \" %c\" skips whitespace, so scanf reads the requested character. printf uses %c to display that character."
   },
   {
     "id": "lp-2-4",
@@ -314,7 +314,7 @@ const lessonPracticeExercises = [
     "difficulty": "Beginner",
     "inputNotes": "One decimal number.",
     "outputNotes": "Print exactly the requested output, ending with a newline. Do not print extra prompts.",
-    "code": "#include <stdio.h>\n\nint main(void) {\n    double n; scanf(\"%lf\",&n); printf(\"%.2f\\n\",n);\n    return 0;\n}\n",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    double n;\n    scanf(\"%lf\", &n);\n    printf(\"%.2f\\n\", n);\n    return 0;\n}\n",
     "cases": [
       {
         "input": "3.5\n",
@@ -332,7 +332,7 @@ const lessonPracticeExercises = [
         "transcript": "0\n0.00\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "scanf uses %lf to read a double. printf uses %.2f to display exactly two digits after the decimal point."
   },
   {
     "id": "lp-2-5",
@@ -345,7 +345,7 @@ const lessonPracticeExercises = [
     "difficulty": "Beginner",
     "inputNotes": "Two integers separated by whitespace.",
     "outputNotes": "Print exactly the requested output, ending with a newline. Do not print extra prompts.",
-    "code": "#include <stdio.h>\n\nint main(void) {\n    int a,b; scanf(\"%d%d\",&a,&b); printf(\"%d\\n\",a+b);\n    return 0;\n}\n",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int a, b;\n    scanf(\"%d%d\", &a, &b);\n    printf(\"%d\\n\", a + b);\n    return 0;\n}\n",
     "cases": [
       {
         "input": "3 4\n",
@@ -363,7 +363,7 @@ const lessonPracticeExercises = [
         "transcript": "0 0\n0\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "Read both values into a and b, add them with +, then print the resulting whole number."
   },
   {
     "id": "lp-6-1",
@@ -376,7 +376,7 @@ const lessonPracticeExercises = [
     "difficulty": "Beginner",
     "inputNotes": "Two integers separated by whitespace.",
     "outputNotes": "Print exactly the requested output, ending with a newline. Do not print extra prompts.",
-    "code": "#include <stdio.h>\n\nint main(void) {\n    int a,b; scanf(\"%d%d\",&a,&b); printf(\"%.2f\\n\",(double)a/b);\n    return 0;\n}\n",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int a, b;\n    scanf(\"%d%d\", &a, &b);\n    printf(\"%.2f\\n\", (double)a / b);\n    return 0;\n}\n",
     "cases": [
       {
         "input": "5 2\n",
@@ -394,7 +394,7 @@ const lessonPracticeExercises = [
         "transcript": "7 5\n1.40\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "Casting a to double before dividing tells C to calculate a fractional quotient instead of using integer division. %.2f prints two decimal places."
   },
   {
     "id": "lp-6-2",
@@ -407,7 +407,7 @@ const lessonPracticeExercises = [
     "difficulty": "Beginner",
     "inputNotes": "Two integers separated by whitespace.",
     "outputNotes": "Print exactly the requested output, ending with a newline. Do not print extra prompts.",
-    "code": "#include <stdio.h>\n\nint main(void) {\n    long long a,b; scanf(\"%lld%lld\",&a,&b); printf(\"%lld\\n\",a*b);\n    return 0;\n}\n",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    long long a, b;\n    scanf(\"%lld%lld\", &a, &b);\n    printf(\"%lld\\n\", a * b);\n    return 0;\n}\n",
     "cases": [
       {
         "input": "1000000 1000000\n",
@@ -425,7 +425,7 @@ const lessonPracticeExercises = [
         "transcript": "50000 50000\n2500000000\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "Using long long for both inputs lets the multiplication retain a larger result. %lld is the matching input and output format."
   },
   {
     "id": "lp-6-3",
@@ -438,7 +438,7 @@ const lessonPracticeExercises = [
     "difficulty": "Beginner",
     "inputNotes": "Two integers separated by whitespace.",
     "outputNotes": "Print exactly the requested output, ending with a newline. Do not print extra prompts.",
-    "code": "#include <stdio.h>\n\nint main(void) {\n    int a,b; scanf(\"%d%d\",&a,&b); printf(\"%d\\n\",a/b);\n    return 0;\n}\n",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int a, b;\n    scanf(\"%d%d\", &a, &b);\n    printf(\"%d\\n\", a / b);\n    return 0;\n}\n",
     "cases": [
       {
         "input": "5 2\n",
@@ -456,7 +456,7 @@ const lessonPracticeExercises = [
         "transcript": "7 5\n1\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "Because both operands are int, division discards the fractional part of a positive quotient. The result is printed as an integer."
   },
   {
     "id": "lp-3-1",
@@ -469,7 +469,7 @@ const lessonPracticeExercises = [
     "difficulty": "Beginner",
     "inputNotes": "Two integers separated by whitespace.",
     "outputNotes": "Print exactly the requested output, ending with a newline. Do not print extra prompts.",
-    "code": "#include <stdio.h>\n\nint main(void) {\n    int a,b; scanf(\"%d%d\",&a,&b); printf(\"%d\\n\",a + b);\n    return 0;\n}\n",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int a, b;\n    scanf(\"%d%d\", &a, &b);\n    printf(\"%d\\n\", a + b);\n    return 0;\n}\n",
     "cases": [
       {
         "input": "9 4\n",
@@ -487,7 +487,7 @@ const lessonPracticeExercises = [
         "transcript": "8 8\n16\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "The + operator combines the two input values. printf displays the result."
   },
   {
     "id": "lp-3-2",
@@ -500,7 +500,7 @@ const lessonPracticeExercises = [
     "difficulty": "Beginner",
     "inputNotes": "Two integers separated by whitespace.",
     "outputNotes": "Print exactly the requested output, ending with a newline. Do not print extra prompts.",
-    "code": "#include <stdio.h>\n\nint main(void) {\n    int a,b; scanf(\"%d%d\",&a,&b); printf(\"%d\\n\",a - b);\n    return 0;\n}\n",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int a, b;\n    scanf(\"%d%d\", &a, &b);\n    printf(\"%d\\n\", a - b);\n    return 0;\n}\n",
     "cases": [
       {
         "input": "9 4\n",
@@ -518,7 +518,7 @@ const lessonPracticeExercises = [
         "transcript": "8 8\n0\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "The - operator subtracts the second integer from the first. The result may be negative."
   },
   {
     "id": "lp-3-3",
@@ -531,7 +531,7 @@ const lessonPracticeExercises = [
     "difficulty": "Beginner",
     "inputNotes": "Two integers separated by whitespace.",
     "outputNotes": "Print exactly the requested output, ending with a newline. Do not print extra prompts.",
-    "code": "#include <stdio.h>\n\nint main(void) {\n    int a,b; scanf(\"%d%d\",&a,&b); printf(\"%d\\n\",a * b);\n    return 0;\n}\n",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int a, b;\n    scanf(\"%d%d\", &a, &b);\n    printf(\"%d\\n\", a * b);\n    return 0;\n}\n",
     "cases": [
       {
         "input": "9 4\n",
@@ -549,7 +549,7 @@ const lessonPracticeExercises = [
         "transcript": "8 8\n64\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "The * operator multiplies the two integers. printf displays the product."
   },
   {
     "id": "lp-3-4",
@@ -562,7 +562,7 @@ const lessonPracticeExercises = [
     "difficulty": "Beginner",
     "inputNotes": "Two integers separated by whitespace.",
     "outputNotes": "Print exactly the requested output, ending with a newline. Do not print extra prompts.",
-    "code": "#include <stdio.h>\n\nint main(void) {\n    int a,b; scanf(\"%d%d\",&a,&b); printf(\"%d\\n\",a % b);\n    return 0;\n}\n",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int a, b;\n    scanf(\"%d%d\", &a, &b);\n    printf(\"%d\\n\", a % b);\n    return 0;\n}\n",
     "cases": [
       {
         "input": "9 4\n",
@@ -580,7 +580,7 @@ const lessonPracticeExercises = [
         "transcript": "8 8\n0\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "The % operator gives the integer remainder left after division, not the quotient. The divisor is positive for this task."
   },
   {
     "id": "lp-3-5",
@@ -593,7 +593,7 @@ const lessonPracticeExercises = [
     "difficulty": "Beginner",
     "inputNotes": "Two integers separated by whitespace.",
     "outputNotes": "Print exactly the requested output, ending with a newline. Do not print extra prompts.",
-    "code": "#include <stdio.h>\n\nint main(void) {\n    int a,b; scanf(\"%d%d\",&a,&b); printf(\"%d\\n\",a > b);\n    return 0;\n}\n",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int a, b;\n    scanf(\"%d%d\", &a, &b);\n    printf(\"%d\\n\", a > b);\n    return 0;\n}\n",
     "cases": [
       {
         "input": "9 4\n",
@@ -611,7 +611,7 @@ const lessonPracticeExercises = [
         "transcript": "8 8\n0\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "The comparison a > b evaluates to 1 when true and 0 when false. printf displays that integer result."
   },
   {
     "id": "lp-0-1",
@@ -624,7 +624,7 @@ const lessonPracticeExercises = [
     "difficulty": "Beginner",
     "inputNotes": "Two integers separated by whitespace.",
     "outputNotes": "Print exactly the requested output, ending with a newline. Do not print extra prompts.",
-    "code": "#include <stdio.h>\n\nint main(void) {\n    int l,w; scanf(\"%d%d\",&l,&w); printf(\"%d\\n\",l*w);\n    return 0;\n}\n",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int l, w;\n    scanf(\"%d%d\", &l, &w);\n    printf(\"%d\\n\", l * w);\n    return 0;\n}\n",
     "cases": [
       {
         "input": "3 5\n",
@@ -642,7 +642,7 @@ const lessonPracticeExercises = [
         "transcript": "0 2\n0\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "The algorithm reads the length and width, multiplies them to calculate area, and prints the result."
   },
   {
     "id": "lp-0-2",
@@ -655,7 +655,7 @@ const lessonPracticeExercises = [
     "difficulty": "Beginner",
     "inputNotes": "Two integers separated by whitespace.",
     "outputNotes": "Print exactly the requested output, ending with a newline. Do not print extra prompts.",
-    "code": "#include <stdio.h>\n\nint main(void) {\n    int a,b; scanf(\"%d%d\",&a,&b); int total=a; total+=b; total+=5; printf(\"%d\\n\",total);\n    return 0;\n}\n",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int a, b;\n    scanf(\"%d%d\", &a, &b);\n    int total = a;\n    total += b;\n    total += 5;\n    printf(\"%d\\n\", total);\n    return 0;\n}\n",
     "cases": [
       {
         "input": "3 5\n",
@@ -673,7 +673,7 @@ const lessonPracticeExercises = [
         "transcript": "0 2\n7\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "Start total with the first input, use += to add the second, and then add 5. The final printf displays the updated total."
   },
   {
     "id": "lp-5-1",
@@ -686,7 +686,7 @@ const lessonPracticeExercises = [
     "difficulty": "Easy",
     "inputNotes": "One integer.",
     "outputNotes": "Print exactly the requested output, ending with a newline. Do not print extra prompts.",
-    "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int n; scanf(\"%d\",&n); printf(\"%d\\n\",abs(n));\n    return 0;\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    printf(\"%d\\n\", abs(n));\n    return 0;\n}\n",
     "cases": [
       {
         "input": "-7\n",
@@ -704,7 +704,7 @@ const lessonPracticeExercises = [
         "transcript": "0\n0\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "The stdlib.h header declares abs. Calling abs(n) returns the nonnegative magnitude of the input."
   },
   {
     "id": "lp-11-1",
@@ -717,7 +717,7 @@ const lessonPracticeExercises = [
     "difficulty": "Easy",
     "inputNotes": "One integer.",
     "outputNotes": "Print exactly the requested output, ending with a newline. Do not print extra prompts.",
-    "code": "#include <stdio.h>\n\nint main(void) {\n    int n; scanf(\"%d\",&n); int *p=&n; *p+=5; printf(\"%d\\n\",n);\n    return 0;\n}\n",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    int *p = &n;\n    *p += 5;\n    printf(\"%d\\n\", n);\n    return 0;\n}\n",
     "cases": [
       {
         "input": "3\n",
@@ -735,7 +735,7 @@ const lessonPracticeExercises = [
         "transcript": "0\n5\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "The pointer p stores the address of n. *p accesses n itself, so *p += 5 modifies the original variable."
   },
   {
     "id": "lp-11-2",
@@ -748,7 +748,7 @@ const lessonPracticeExercises = [
     "difficulty": "Easy",
     "inputNotes": "Two integers separated by whitespace.",
     "outputNotes": "Print exactly the requested output, ending with a newline. Do not print extra prompts.",
-    "code": "#include <stdio.h>\n\nint main(void) {\n    int a,b; scanf(\"%d%d\",&a,&b); int *p=&a,*q=&b; printf(\"%d\\n\",*p+*q);\n    return 0;\n}\n",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int a, b;\n    scanf(\"%d%d\", &a, &b);\n    int *p = &a, *q = &b;\n    printf(\"%d\\n\", *p + *q);\n    return 0;\n}\n",
     "cases": [
       {
         "input": "3 8\n",
@@ -766,7 +766,7 @@ const lessonPracticeExercises = [
         "transcript": "0 0\n0\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "Each pointer stores the address of one input. Dereferencing with * gives the values that the addition uses."
   },
   {
     "id": "lp-12-1",
@@ -779,7 +779,7 @@ const lessonPracticeExercises = [
     "difficulty": "Medium",
     "inputNotes": "Two integers separated by whitespace.",
     "outputNotes": "Print exactly the requested output, ending with a newline. Do not print extra prompts.",
-    "code": "#include <stdio.h>\n\nint main(void) {\n    struct Rectangle { int width,height; } r; scanf(\"%d%d\",&r.width,&r.height); printf(\"%d\\n\",r.width*r.height);\n    return 0;\n}\n",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    struct Rectangle {\n        int width, height;\n    } r;\n    scanf(\"%d%d\", &r.width, &r.height);\n    printf(\"%d\\n\", r.width * r.height);\n    return 0;\n}\n",
     "cases": [
       {
         "input": "3 8\n",
@@ -797,7 +797,7 @@ const lessonPracticeExercises = [
         "transcript": "0 0\n0\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "The struct groups width and height into one record. scanf stores values in its fields, and the multiplication uses those fields."
   },
   {
     "id": "lp-12-2",
@@ -810,7 +810,7 @@ const lessonPracticeExercises = [
     "difficulty": "Easy",
     "inputNotes": "No input.",
     "outputNotes": "Print exactly the requested output, ending with a newline. Do not print extra prompts.",
-    "code": "#include <stdio.h>\n\nint main(void) {\n    enum Status{OFF,ON}; enum Status s=ON; printf(\"%d\\n\",s);\n    return 0;\n}\n",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    enum Status { OFF, ON };\n    enum Status s = ON;\n    printf(\"%d\\n\", s);\n    return 0;\n}\n",
     "cases": [
       {
         "input": "",
@@ -818,7 +818,7 @@ const lessonPracticeExercises = [
         "transcript": "1\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "The enum gives short names to integer values; OFF is 0 and ON is 1. The program prints the integer value of the ON state."
   },
   {
     "id": "lp-13-1",
@@ -831,7 +831,7 @@ const lessonPracticeExercises = [
     "difficulty": "Medium",
     "inputNotes": "One integer, 0–20.",
     "outputNotes": "Print exactly the requested output, ending with a newline. Do not print extra prompts.",
-    "code": "#include <stdio.h>\n\nint sum(int n){return n==0?0:n+sum(n-1);}\nint main(void) {\n    int n; scanf(\"%d\",&n); printf(\"%d\\n\",sum(n));\n    return 0;\n}\n",
+    "code": "#include <stdio.h>\n\nint sum(int n) {\n    return n == 0 ? 0 : n + sum(n - 1);\n}\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    printf(\"%d\\n\", sum(n));\n    return 0;\n}\n",
     "cases": [
       {
         "input": "0\n",
@@ -849,7 +849,7 @@ const lessonPracticeExercises = [
         "transcript": "20\n210\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "The base case returns 0 when n reaches zero. Otherwise the function adds n to the sum of all smaller integers."
   },
   {
     "id": "lp-13-2",
@@ -862,7 +862,7 @@ const lessonPracticeExercises = [
     "difficulty": "Medium",
     "inputNotes": "One integer, 0–10.",
     "outputNotes": "Print exactly the requested output, ending with a newline. Do not print extra prompts.",
-    "code": "#include <stdio.h>\n\nint fact(int n){return n<=1?1:n*fact(n-1);}\nint main(void) {\n    int n; scanf(\"%d\",&n); printf(\"%d\\n\",fact(n));\n    return 0;\n}\n",
+    "code": "#include <stdio.h>\n\nint fact(int n) {\n    return n <= 1 ? 1 : n * fact(n - 1);\n}\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    printf(\"%d\\n\", fact(n));\n    return 0;\n}\n",
     "cases": [
       {
         "input": "0\n",
@@ -880,7 +880,7 @@ const lessonPracticeExercises = [
         "transcript": "10\n3628800\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "The base case returns 1 for 0 and 1. Each recursive call multiplies n by the factorial of n - 1."
   },
   {
     "id": "lp-14-1",
@@ -893,7 +893,7 @@ const lessonPracticeExercises = [
     "difficulty": "Medium",
     "inputNotes": "Two integers separated by whitespace.",
     "outputNotes": "Print exactly the requested output, ending with a newline. Do not print extra prompts.",
-    "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int *p=malloc(2*sizeof *p); if(!p)return 1; scanf(\"%d%d\",p,p+1); printf(\"%d\\n\",p[0]+p[1]); free(p);\n    return 0;\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int *p = malloc(2 * sizeof *p);\n    if (!p)\n        return 1;\n    scanf(\"%d%d\", p, p + 1);\n    printf(\"%d\\n\", p[0] + p[1]);\n    free(p);\n    return 0;\n}\n",
     "cases": [
       {
         "input": "3 8\n",
@@ -911,7 +911,7 @@ const lessonPracticeExercises = [
         "transcript": "0 0\n0\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "malloc requests enough memory for two ints. The pointer addresses the allocated elements, which are read, added and freed after use."
   },
   {
     "id": "lp-14-2",
@@ -924,7 +924,7 @@ const lessonPracticeExercises = [
     "difficulty": "Medium",
     "inputNotes": "No input.",
     "outputNotes": "Print exactly the requested output, ending with a newline. Do not print extra prompts.",
-    "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int *p=calloc(3,sizeof *p); if(!p)return 1; printf(\"%d %d %d\\n\",p[0],p[1],p[2]); free(p);\n    return 0;\n}\n",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int *p = calloc(3, sizeof *p);\n    if (!p)\n        return 1;\n    printf(\"%d %d %d\\n\", p[0], p[1], p[2]);\n    free(p);\n    return 0;\n}\n",
     "cases": [
       {
         "input": "",
@@ -932,7 +932,7 @@ const lessonPracticeExercises = [
         "transcript": "0 0 0\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "calloc allocates three int elements and initializes their storage to zero. The program displays the elements, then releases the allocation."
   },
   {
     "id": "lp-15-1",
@@ -945,7 +945,7 @@ const lessonPracticeExercises = [
     "difficulty": "Medium",
     "inputNotes": "No input.",
     "outputNotes": "Print exactly the requested output, ending with a newline. Do not print extra prompts.",
-    "code": "#include <stdio.h>\n\nint main(void) {\n    FILE *f=fopen(\"lesson.txt\",\"w\"); if(!f)return 1; fputs(\"Hello\",f); fclose(f); f=fopen(\"lesson.txt\",\"r\"); if(!f)return 1; char word[16]; if(fscanf(f,\"%15s\",word)==1)printf(\"%s\\n\",word); fclose(f);\n    return 0;\n}\n",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    FILE *f = fopen(\"lesson.txt\", \"w\");\n    if (!f)\n        return 1;\n    fputs(\"Hello\", f);\n    fclose(f);\n    f = fopen(\"lesson.txt\", \"r\");\n    if (!f)\n        return 1;\n    char word[16];\n    if (fscanf(f, \"%15s\", word) == 1)\n        printf(\"%s\\n\", word);\n    fclose(f);\n    return 0;\n}\n",
     "cases": [
       {
         "input": "",
@@ -953,7 +953,7 @@ const lessonPracticeExercises = [
         "transcript": "Hello\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "fopen opens the file for writing; fputs writes Hello and fclose closes it. Reopening it for reading lets fscanf recover the word, which printf displays."
   },
   {
     "id": "lp-17-1",
@@ -966,7 +966,7 @@ const lessonPracticeExercises = [
     "difficulty": "Easy",
     "inputNotes": "One integer.",
     "outputNotes": "Print exactly the requested output, ending with a newline. Do not print extra prompts.",
-    "code": "#include <stdio.h>\n#define RATE 5\n\nint main(void) {\n    int n; scanf(\"%d\",&n); printf(\"%d\\n\",n*RATE);\n    return 0;\n}\n",
+    "code": "#include <stdio.h>\n#define RATE 5\n\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    printf(\"%d\\n\", n * RATE);\n    return 0;\n}\n",
     "cases": [
       {
         "input": "2\n",
@@ -984,7 +984,7 @@ const lessonPracticeExercises = [
         "transcript": "-4\n-20\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "#define RATE 5 makes RATE expand to 5 during preprocessing. The program multiplies the entered value by that constant."
   },
   {
     "id": "lp-18-1",
@@ -997,7 +997,7 @@ const lessonPracticeExercises = [
     "difficulty": "Medium",
     "inputNotes": "Two integers separated by whitespace.",
     "outputNotes": "Print exactly the requested output, ending with a newline. Do not print extra prompts.",
-    "code": "#include <stdio.h>\n\nint main(void) {\n    unsigned a,b; scanf(\"%u%u\",&a,&b); printf(\"%u\\n\",a & b);\n    return 0;\n}\n",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    unsigned a, b;\n    scanf(\"%u%u\", &a, &b);\n    printf(\"%u\\n\", a & b);\n    return 0;\n}\n",
     "cases": [
       {
         "input": "5 2\n",
@@ -1015,7 +1015,7 @@ const lessonPracticeExercises = [
         "transcript": "0 0\n0\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "& compares the corresponding bits of both unsigned values. A result bit is 1 only when both input bits are 1."
   },
   {
     "id": "lp-18-2",
@@ -1028,7 +1028,7 @@ const lessonPracticeExercises = [
     "difficulty": "Medium",
     "inputNotes": "Two integers separated by whitespace.",
     "outputNotes": "Print exactly the requested output, ending with a newline. Do not print extra prompts.",
-    "code": "#include <stdio.h>\n\nint main(void) {\n    unsigned a,b; scanf(\"%u%u\",&a,&b); printf(\"%u\\n\",a | b);\n    return 0;\n}\n",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    unsigned a, b;\n    scanf(\"%u%u\", &a, &b);\n    printf(\"%u\\n\", a | b);\n    return 0;\n}\n",
     "cases": [
       {
         "input": "5 2\n",
@@ -1046,7 +1046,7 @@ const lessonPracticeExercises = [
         "transcript": "0 0\n0\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "| combines corresponding bits: a result bit is 1 when either input bit is 1."
   },
   {
     "id": "lp-18-3",
@@ -1059,7 +1059,7 @@ const lessonPracticeExercises = [
     "difficulty": "Medium",
     "inputNotes": "Two integers separated by whitespace.",
     "outputNotes": "Print exactly the requested output, ending with a newline. Do not print extra prompts.",
-    "code": "#include <stdio.h>\n\nint main(void) {\n    unsigned a,b; scanf(\"%u%u\",&a,&b); printf(\"%u\\n\",a ^ b);\n    return 0;\n}\n",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    unsigned a, b;\n    scanf(\"%u%u\", &a, &b);\n    printf(\"%u\\n\", a ^ b);\n    return 0;\n}\n",
     "cases": [
       {
         "input": "5 2\n",
@@ -1077,7 +1077,7 @@ const lessonPracticeExercises = [
         "transcript": "0 0\n0\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "^ compares corresponding bits: a result bit is 1 when exactly one input bit is 1."
   },
   {
     "id": "lp-18-4",
@@ -1090,7 +1090,7 @@ const lessonPracticeExercises = [
     "difficulty": "Medium",
     "inputNotes": "Two integers separated by whitespace.",
     "outputNotes": "Print exactly the requested output, ending with a newline. Do not print extra prompts.",
-    "code": "#include <stdio.h>\n\nint main(void) {\n    unsigned a,b; scanf(\"%u%u\",&a,&b); printf(\"%u\\n\",a << b);\n    return 0;\n}\n",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    unsigned a, b;\n    scanf(\"%u%u\", &a, &b);\n    printf(\"%u\\n\", a << b);\n    return 0;\n}\n",
     "cases": [
       {
         "input": "5 2\n",
@@ -1108,7 +1108,7 @@ const lessonPracticeExercises = [
         "transcript": "0 0\n0\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "<< shifts the first unsigned value left by the number of positions given by the second input. Bits move to higher positions."
   },
   {
     "id": "lp-18-5",
@@ -1121,7 +1121,7 @@ const lessonPracticeExercises = [
     "difficulty": "Medium",
     "inputNotes": "Two integers separated by whitespace.",
     "outputNotes": "Print exactly the requested output, ending with a newline. Do not print extra prompts.",
-    "code": "#include <stdio.h>\n\nint main(void) {\n    unsigned a,b; scanf(\"%u%u\",&a,&b); printf(\"%u\\n\",a >> b);\n    return 0;\n}\n",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    unsigned a, b;\n    scanf(\"%u%u\", &a, &b);\n    printf(\"%u\\n\", a >> b);\n    return 0;\n}\n",
     "cases": [
       {
         "input": "5 2\n",
@@ -1139,7 +1139,7 @@ const lessonPracticeExercises = [
         "transcript": "0 0\n0\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": ">> shifts the first unsigned value right by the number of positions given by the second input. Unsigned right shift fills the highest positions with zeros."
   },
   {
     "id": "lp-19-1",
@@ -1152,7 +1152,7 @@ const lessonPracticeExercises = [
     "difficulty": "Medium",
     "inputNotes": "Five integers followed by a target.",
     "outputNotes": "Print exactly the requested output, ending with a newline. Do not print extra prompts.",
-    "code": "#include <stdio.h>\n\nint main(void) {\n    int a[5],v,found=-1; for(int i=0;i<5;i++)scanf(\"%d\",&a[i]); scanf(\"%d\",&v); for(int i=0;i<5;i++)if(a[i]==v){found=i;break;} printf(\"%d\\n\",found);\n    return 0;\n}\n",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int a[5], v, found = -1;\n    for (int i = 0; i < 5; i++)\n        scanf(\"%d\", &a[i]);\n    scanf(\"%d\", &v);\n    for (int i = 0; i < 5; i++)\n        if (a[i] == v) {\n            found = i;\n            break;\n        }\n    printf(\"%d\\n\", found);\n    return 0;\n}\n",
     "cases": [
       {
         "input": "2 7 8 7 9 7\n",
@@ -1170,7 +1170,7 @@ const lessonPracticeExercises = [
         "transcript": "5 4 3 2 1 5\n0\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "Check the array from index 0 upward. Stop at the first matching element and print its index, or print -1 if none was found."
   },
   {
     "id": "lp-19-2",
@@ -1183,7 +1183,7 @@ const lessonPracticeExercises = [
     "difficulty": "Medium",
     "inputNotes": "Five integers.",
     "outputNotes": "Print exactly the requested output, ending with a newline. Do not print extra prompts.",
-    "code": "#include <stdio.h>\n\nint main(void) {\n    int a[5]; for(int i=0;i<5;i++)scanf(\"%d\",&a[i]); for(int i=0;i<4;i++){int m=i;for(int j=i+1;j<5;j++)if(a[j]<a[m])m=j;int t=a[i];a[i]=a[m];a[m]=t;} for(int i=0;i<5;i++)printf(\"%d%s\",a[i],i==4?\"\\n\":\" \");\n    return 0;\n}\n",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int a[5];\n    for (int i = 0; i < 5; i++)\n        scanf(\"%d\", &a[i]);\n    for (int i = 0; i < 4; i++) {\n        int m = i;\n        for (int j = i + 1; j < 5; j++)\n            if (a[j] < a[m])\n                m = j;\n        int t = a[i];\n        a[i] = a[m];\n        a[m] = t;\n    }\n    for (int i = 0; i < 5; i++)\n        printf(\"%d%s\", a[i], i == 4 ? \"\\n\" : \" \");\n    return 0;\n}\n",
     "cases": [
       {
         "input": "5 4 3 2 1\n",
@@ -1201,7 +1201,7 @@ const lessonPracticeExercises = [
         "transcript": "1 2 3 4 5\n1 2 3 4 5\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "Selection sort repeatedly locates the smallest remaining element and swaps it into the next position. The finished array is printed in ascending order."
   },
   {
     "id": "lp-20-1",
@@ -1214,7 +1214,7 @@ const lessonPracticeExercises = [
     "difficulty": "Hard",
     "inputNotes": "Three integers.",
     "outputNotes": "Print exactly the requested output, ending with a newline. Do not print extra prompts.",
-    "code": "#include <stdio.h>\n\nint main(void) {\n    int stack[3],top=0,v; for(int i=0;i<3;i++){scanf(\"%d\",&v);stack[top++]=v;} while(top>0){--top;printf(\"%d%s\",stack[top],top?\" \":\"\\n\");}\n    return 0;\n}\n",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int stack[3], top = 0, v;\n    for (int i = 0; i < 3; i++) {\n        scanf(\"%d\", &v);\n        stack[top++] = v;\n    }\n    while (top > 0) {\n        --top;\n        printf(\"%d%s\", stack[top], top ? \" \" : \"\\n\");\n    }\n    return 0;\n}\n",
     "cases": [
       {
         "input": "1 2 3\n",
@@ -1232,7 +1232,7 @@ const lessonPracticeExercises = [
         "transcript": "5 5 5\n5 5 5\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "Push each input onto the stack by increasing top. Pop by decreasing top before reading the element; the last input leaves first."
   },
   {
     "id": "lp-20-2",
@@ -1245,7 +1245,7 @@ const lessonPracticeExercises = [
     "difficulty": "Hard",
     "inputNotes": "Three integers.",
     "outputNotes": "Print exactly the requested output, ending with a newline. Do not print extra prompts.",
-    "code": "#include <stdio.h>\n\nint main(void) {\n    int queue[3],head=0,tail=0; while(tail<3){scanf(\"%d\",&queue[tail]);tail++;} while(head<tail){printf(\"%d%s\",queue[head],head==tail-1?\"\\n\":\" \");head++;}\n    return 0;\n}\n",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int queue[3], head = 0, tail = 0;\n    while (tail < 3) {\n        scanf(\"%d\", &queue[tail]);\n        tail++;\n    }\n    while (head < tail) {\n        printf(\"%d%s\", queue[head], head == tail - 1 ? \"\\n\" : \" \");\n        head++;\n    }\n    return 0;\n}\n",
     "cases": [
       {
         "input": "1 2 3\n",
@@ -1263,7 +1263,7 @@ const lessonPracticeExercises = [
         "transcript": "5 5 5\n5 5 5\n"
       }
     ],
-    "explanation": "The worked solution uses the technique from this lesson. Compare each statement with the example in the lesson."
+    "explanation": "Enqueue each number at the tail, then dequeue in order from head. Advancing head removes the oldest item first."
   }
 ];
 const lessonPracticeLinks = {"22": ["lp-22-1", "lp-22-2", "lp-22-3", "lp-22-4", "lp-22-5"], "1": ["lp-1-1", "lp-1-2", "lp-1-3", "lp-1-4", "lp-1-5"], "2": ["lp-2-1", "lp-2-2", "lp-2-3", "lp-2-4", "lp-2-5"], "6": ["lp-6-1", "lp-6-2", "lp-6-3"], "3": ["lp-3-1", "lp-3-2", "lp-3-3", "lp-3-4", "lp-3-5"], "0": ["lp-0-1", "lp-0-2"], "5": ["lp-5-1", "10-3", "10-4"], "11": ["lp-11-1", "lp-11-2", "csit122-swap"], "12": ["lp-12-1", "lp-12-2", "csit122-roster"], "13": ["lp-13-1", "lp-13-2"], "14": ["lp-14-1", "lp-14-2"], "15": ["lp-15-1"], "17": ["lp-17-1"], "18": ["lp-18-1", "lp-18-2", "lp-18-3", "lp-18-4", "lp-18-5"], "19": ["lp-19-1", "lp-19-2", "finals-5"], "20": ["lp-20-1", "lp-20-2"], "4": ["10-1", "10-2", "10-3", "10-4", "10-5", "csit122-shift"], "7": ["8-1", "8-2", "8-3", "8-4", "8-5", "finals-9"], "8": ["1-1", "1-2", "1-3", "1-4", "1-5", "finals-8"], "9": ["2-1", "2-2", "3-3", "4-3", "7-1", "7-5", "finals-6"], "10": ["9-1", "9-2", "9-3", "9-4", "9-5", "finals-7"], "16": ["4-2", "4-3", "3-6", "finals-3"]};

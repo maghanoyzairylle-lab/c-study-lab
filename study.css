@@ -785,3 +785,10 @@ dialog .cz-select{display:block;width:100%;margin-top:4px}
 :is(.optional-answer,.solution-explanation,.test-case,.difference)[open]>summary::after{transform:rotate(225deg)}
 @media(max-width:600px){.catalog-tools .cz-select[data-select-id="topicFilter"]{flex:1 1 175px}.catalog-tools .cz-select[data-select-id="filter"]{flex:1 1 125px}}
 @media(prefers-reduced-motion:reduce){.cz-chevron,.module-arrow,.sidebar-chevron,.case-card > details > summary::before,:is(.optional-answer,.solution-explanation,.test-case,.difference)>summary::after{transition:none}}
+
+/* Code areas use a darker shade of the selected site theme; surrounding panes remain unchanged. */
+.code-surface,.solution-code,.lesson-code,.ace_editor.ace-study{background:var(--bg);background:color-mix(in srgb,var(--surface) 82%,#000 18%);color:var(--text)}
+.code-surface>textarea,.solution-code>textarea{background:var(--bg);background:color-mix(in srgb,var(--surface) 82%,#000 18%);color:var(--text)}
+.solution-explanation{border-top:1px solid var(--line);padding:14px 16px;background:var(--surface)}
+.solution-explanation h3{margin:0 0 8px;font-size:15px;font-weight:650;color:var(--text)}
+.solution-explanation p{margin:0;line-height:1.55;color:var(--muted)}
