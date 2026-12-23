@@ -481,7 +481,7 @@ function renderWorkspace(item, battle = false) {
     '</div>' + (item ? divider('playground-width') + renderScratchPane() + divider('phone-playground') : '') + '</div></div>' +
     (item ? '<footer class="work-bottom"><span>' + (battle ? 'Random practice · ' + difficulty(item) :
       'Exercise ' + (position + 1) + ' of ' + moduleItems.length) + '</span><div>' +
-      button('Finish practice', 'finish', 'quiet') + (!battle && position > 0 ? '<a class="quiet" href="#exercise/' + moduleItems[position - 1].id + '">Previous</a>' : '') +
+      button('Finish practice', 'finish', 'primary') + (!battle && position > 0 ? '<a class="quiet" href="#exercise/' + moduleItems[position - 1].id + '">Previous</a>' : '') +
       (!battle && position + 1 < moduleItems.length ? '<a class="quiet" href="#exercise/' + moduleItems[position + 1].id + '">Next</a>' : '') +
       '</div></footer>' : '') + '</section>';
 
@@ -1332,13 +1332,33 @@ async function checkCode(w, indexes, full) {
 
 function showCheckSummary(w, passed, errors) {
   const total = w.cases.length;
-  const title = errors ? 'Check incomplete' : passed === total && w.requirement !== false ?
-    'All checks passed' : 'Review your results';
-  const construct = (w.item.required || w.item.skill) ?
-    '<div><dt>Required technique</dt><dd>' + (w.requirement === true ? 'Passed' : w.requirement === false ? 'Missing' : 'Review manually') + '</dd></div>' : '';
-  showDialog(title, '<p class="muted">' + escape(w.item.title) + '</p><dl class="check-summary">' +
-    '<div><dt>Test cases</dt><dd>' + passed + ' / ' + total + ' passed</dd></div>' + construct +
-    (errors ? '<div><dt>Unavailable</dt><dd>' + errors + '</dd></div>' : '') + '</dl>', '', null);
+  const hasTechnique = Boolean(w.item.required || w.item.skill);
+  const techniqueStatus = w.requirement === true ? 'Passed' : w.requirement === false ? 'Missing' : 'Review manually';
+  const allPassed = !errors && passed === total && w.requirement !== false;
+  const needsManual = allPassed && hasTechnique && w.requirement !== true;
+  const title = errors ? 'Check incomplete' : allPassed ? (needsManual ? 'All test cases passed' : 'All checks passed') : 'Review your results';
+  const state = allPassed ? 'success' : errors ? 'warning' : 'retry';
+  const percentage = total ? Math.round(passed / total * 100) : 0;
+  const failed = Math.max(0, total - passed - errors);
+  const techniqueClass = w.requirement === true ? 'success' : w.requirement === false ? 'retry' : 'warning';
+  const message = allPassed ? (needsManual ? 'Your output matches every test. Review the required technique before moving on.' : 'Your program meets all requirements. You’re ready for the next exercise.') :
+    errors ? 'Some checks could not run. Review the diagnostics and try again.' :
+    'You’re making progress. Review the remaining tests and required technique, then check your code again.';
+  const content = '<section class="check-result-card ' + state + '"><div class="check-result-hero">' +
+    '<span class="check-result-icon" aria-hidden="true">' + (allPassed ? '✓' : errors ? '!' : '↻') + '</span>' +
+    '<div><p class="check-result-topic">' + escape(w.item.title) + '</p><p class="check-result-message">' + escape(message) + '</p></div></div>' +
+    '<div class="check-result-score"><span><strong>' + passed + '</strong><span class="check-result-total"> / ' + total + '</span></span><span class="muted">Tests passed</span></div>' +
+    '<div class="check-result-meter" role="progressbar" aria-label="Test cases passed" aria-valuemin="0" aria-valuemax="' + total + '" aria-valuenow="' + passed + '"><span style="width:' + percentage + '%"></span></div>' +
+    '<div class="check-result-counts"><span class="passed">✓ ' + passed + ' passed</span>' +
+    (failed ? '<span class="failed">' + failed + ' not passed</span>' : '') +
+    (errors ? '<span class="muted">' + errors + ' unavailable</span>' : '') + '</div>' +
+    (hasTechnique ? '<div class="check-result-technique"><span>Required technique</span><span class="check-result-pill ' + techniqueClass + '">' + escape(techniqueStatus) + '</span></div>' : '') +
+    '</section>';
+  showDialog(title, content, '', null);
+  const close = get('cancelDialog');
+  close.textContent = allPassed ? 'Continue practice' : 'Review code';
+  close.classList.remove('quiet');
+  close.classList.add('primary');
 }
 
 function openTerminal(w, runWhenReady = false) {
