@@ -66,7 +66,7 @@ function renderLanguagePath(id,mode='',topicParam='') {
  const course=languageCourses.find(x=>x.id===id);
  if(!course)return renderLanguageLounge();
  const courseBack='<nav class="lounge-crumb course-backbar" aria-label="Course navigation"><a class="quiet" href="#study">← Back</a></nav>';
- const intro='<div class="lounge-heading language-heading"><div class="language-title">'+courseBadge(course)+'<div>'+(course.available?'':'<p class="course-kicker">PLANNED ROADMAP</p>')+'<h1>'+escape(course.name)+(course.available?' programming':'')+'</h1><p class="muted">'+escape(course.description)+'</p></div></div></div>';
+ const intro='<div class="lounge-heading language-heading"><div class="language-title">'+courseBadge(course)+'<div>'+(course.available?'':'<p class="course-kicker">PLANNED ROADMAP</p>')+'<h1>'+escape(course.name)+(course.available?' Programming Language':'')+'</h1><p class="muted">'+escape(course.description+(course.available?' Build your skills one lesson at a time, then reinforce them through hands-on coding exercises and challenges.':''))+'</p></div></div></div>';
  if(!course.available){
   view.innerHTML=courseBack+'<section class="catalog lounge course-path">'+intro+'<p class="roadmap-notice">This course is planned. Lessons, exercises and a code runner are not yet available.</p><div class="stage-list">'+course.levels.map((level,i)=>'<article class="stage-card stage-planned"><div class="stage-number">'+String(i+1).padStart(2,'0')+'</div><div class="stage-copy"><h2>'+escape(level[0])+'</h2><p class="muted">'+escape(level[1])+'</p></div><span class="language-status">Planned</span></article>').join('')+'</div></section>';
  }else{
