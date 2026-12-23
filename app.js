@@ -186,7 +186,7 @@ function renderCatalog() {
   const next = intermediate ? items.find(item => status(item) === 'In progress') ||
     items.find(item => status(item) === 'Not started') : null;
   const topics = [...new Set(items.map(item => item.module))];
-  view.innerHTML = '<section class="catalog course-catalog"><nav class="lounge-crumb" aria-label="Breadcrumb"><a href="#study">Study area</a><span>/</span><a href="#language/c">C programming</a></nav><div class="course-hero">' +
+  view.innerHTML = '<section class="catalog course-catalog"><nav class="lounge-crumb" aria-label="Breadcrumb"><a href="#study">All languages</a><span>/</span><a href="#language/c">C programming</a></nav><div class="course-hero">' +
     '<div><p class="course-kicker">CODEZARIO · ' + (intermediate ? 'SEMESTER 2 PREVIEW' : 'SEMESTER 1 REVIEW') + '</p>' +
     '<h1>' + (intermediate ? 'Intermediate Programming' : 'C Foundations') + '</h1>' +
     '<p class="muted">' + (intermediate ? 'Start with a focused set of intermediate C programs and check exact output. This is a practice preview, not an official syllabus.' :
@@ -412,7 +412,7 @@ function renderWorkspace(item, battle = false) {
     (isLab ? '<a class="back" href="#playground">← Playground languages</a><span class="crumb">C Playground</span>' + button('Exercises', 'workspaceSidebarToggle', 'quiet small') +
       button('Reset layout', 'resetLayout', 'quiet small') :
       button('Exercises', 'workspaceSidebarToggle', 'quiet small') +
-      '<a class="back" href="' + (item.track === '122' ? '#csit122' : '#c-foundations') + '">← Study area</a><span class="crumb">' +
+      '<a class="back" href="' + (item.track === '122' ? '#csit122' : '#c-foundations') + '">← Exercises</a><span class="crumb">' +
       escape(battle ? 'C Battle Royal · CSIT ' + (item.track || '121') : item.module + ' / ' + difficulty(item)) + '</span>') +
     (item ? '<span class="work-progress">' + escape(status(item)) + '</span>' +
       '<div class="workspace-actions" role="group" aria-label="Layout controls">' +
@@ -1406,7 +1406,7 @@ async function interactiveRun(w) {
 
 function renderFinals() {
   const exercises = allItems.filter(item => item.bundled);
-  view.innerHTML = '<section class="catalog"><div class="catalog-head"><div><a class="back" href="#c-foundations">← Study area</a>' +
+  view.innerHTML = '<section class="catalog"><div class="catalog-head"><div><a class="back" href="#c-foundations">← C exercises</a>' +
     '<h1>Finals practice</h1><p class="muted">Original questions that review core C programming skills.</p></div>' +
     '</div>' +
     (exercises.length ? '<ol class="finals-list">' + exercises.map(item =>
@@ -1431,6 +1431,45 @@ function renderLessons() {
         return '<li><a href="#exercise/' + id + '">' + escape(exercise.title) + '</a></li>';
       }).join('') + '</ul></div></details>').join('') + '</section>';
   window.scrollTo(0, 0);
+}
+
+
+// Keep the last visited destination of the two main areas independent per account.
+function validStudyDestination(hash) {
+  if(typeof hash !== 'string'||!hash.startsWith('#'))return '#study';
+  const path=hash.slice(1),parts=path.split('/');
+  if(path==='study'||path==='lessons'||path==='finals')return hash;
+  if(parts[0]==='language'&&parts.length===2&&languageCourses.some(course=>course.id===parts[1]))return hash;
+  if(parts[0]==='lesson'&&parts.length===2&&/^\d+$/.test(parts[1])&&studyLessons[Number(parts[1])])return hash;
+  if(parts[0]==='exercise'&&parts.length===2&&allItems.some(item=>item.id===parts[1]))return hash;
+  if(parts[0]==='battle'){
+    const track=parts[1]==='122'?'122':'121',id=track==='122'?parts[2]:parts[1];
+    if(id&&allItems.some(item=>item.id===id&&(item.track||'121')===track))return hash;
+  }
+  if(parts[0]==='c-foundations'||parts[0]==='csit122'){
+    if(parts.length===1)return hash;
+    try{
+      const target=decodeURIComponent(parts.slice(1).join('/'));
+      const track=parts[0]==='csit122'?'122':'121';
+      if(allItems.some(item=>(item.track||'121')===track&&item.module===target))return hash;
+    }catch{}
+  }
+  return '#study';
+}
+function validPlaygroundDestination(hash) {
+  return hash==='#playground/c'||hash==='#playground'?hash:'#playground';
+}
+const navigationState={
+  study:validStudyDestination(read('codezario.navigation.study.v1','#study')),
+  playground:validPlaygroundDestination(read('codezario.navigation.playground.v1','#playground'))
+};
+function rememberAreaNavigation(path,playgroundRoute) {
+  const area=playgroundRoute?'playground':'study';
+  const destination=playgroundRoute?validPlaygroundDestination('#'+path):validStudyDestination('#'+path);
+  navigationState[area]=destination;
+  write('codezario.navigation.'+area+'.v1',destination);
+  get('studyLink').href=navigationState.study;
+  get('playgroundLink').href=navigationState.playground;
 }
 
 function route() {
@@ -1458,9 +1497,9 @@ function route() {
     return;
   }
   if (battle) battleSeen[battleTrack].add(item.id);
-  get('studyLink').href = '#study';
   const playgroundRoute = parts[0] === 'playground';
   const cPlayground = path === 'playground/c';
+  rememberAreaNavigation(path,playgroundRoute);
   get('studyLink').setAttribute('aria-current', playgroundRoute ? 'false' : 'page');
   get('playgroundLink').setAttribute('aria-current', playgroundRoute ? 'page' : 'false');
   document.body.classList.toggle('in-workspace', Boolean(item || cPlayground));

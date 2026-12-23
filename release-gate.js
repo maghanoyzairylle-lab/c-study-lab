@@ -56,7 +56,7 @@
     window.studyLabBrowserRunner=import('./study-c-runner.mjs');
     await window.studyLabBrowserRunner;
     const app=document.createElement('script');
-    app.src='app.js?v=play-v1';
+    app.src='app.js?v=nav-v1';
     app.onerror=()=>{hold.hidden=false;fail('CodeZario could not load. Please reload.');};
     // The workspace needs a visible editor container before Ace measures it.
     content.hidden=false;
