@@ -850,6 +850,7 @@ function showDialog(title, content, submitLabel, handle) {
     else dialog.close();
   };
   dialog.showModal();
+  enhanceCodeZarioSelects(dialogForm);
 }
 
 function editCustom(item) {
@@ -1473,6 +1474,7 @@ function rememberAreaNavigation(path,playgroundRoute) {
 }
 
 function route() {
+  closeCodeZarioSelect();
   if (workspace) {
     workspace.sizeObserver?.disconnect();
     workspace.dividerObservers?.forEach(observer => observer.disconnect());
@@ -1519,6 +1521,7 @@ function route() {
     }
     renderCatalog();
   } else renderLanguageLounge();
+  enhanceCodeZarioSelects(document);
 }
 
 window.addEventListener('hashchange', route);

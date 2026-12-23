@@ -755,3 +755,33 @@ body .brand-mark { color:var(--blue); }
 .workbench.stand-alone .work-top .playground-title{font-weight:600;text-align:center;color:var(--text);justify-self:center}
 .workbench.stand-alone .work-top #resetLayout{justify-self:end;margin-left:0}
 @media(max-width:560px){.workbench.stand-alone .work-top{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:8px 0}.workbench.stand-alone .work-top .playground-title{grid-column:1/-1;grid-row:1}.workbench.stand-alone .work-top .back{grid-column:1;grid-row:2;white-space:normal}.workbench.stand-alone .work-top #resetLayout{grid-column:2;grid-row:2}}
+
+/* Anchored menus do not use OS popups; arrows follow the expanded state. */
+select[data-codezario-native]{display:none!important}
+.cz-select{position:relative;min-width:0;max-width:100%}
+.cz-select-trigger{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text);font-size:13px;text-align:left}
+.cz-select-trigger:hover,.cz-select-trigger[aria-expanded="true"]{border-color:var(--blue);background:var(--raised)}
+.cz-select-trigger:focus-visible,.cz-select-option:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.cz-select-value{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cz-chevron{width:7px;height:7px;flex:none;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin-right:3px;transition:transform 160ms ease}
+.cz-select-trigger[aria-expanded="true"] .cz-chevron{transform:rotate(225deg)}
+.cz-select-menu{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:35;max-height:320px;overflow:auto;overscroll-behavior:contain;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 25px #0004}
+.cz-select-menu[hidden]{display:none!important}
+.cz-select-option{display:block;width:100%;border:0;border-radius:5px;padding:8px 10px;text-align:left;font-size:13px;background:transparent;color:var(--text);white-space:normal}
+.cz-select-option:hover,.cz-select-option:focus-visible{background:var(--raised)}
+.cz-select-option[aria-selected="true"]{color:var(--blue);background:var(--tint);font-weight:650}
+.cz-select-group{padding:8px 10px 4px;font-size:11px;font-weight:650;color:var(--muted)}
+.catalog-tools .cz-select[data-select-id="topicFilter"]{flex:0 1 300px;min-width:175px}
+.catalog-tools .cz-select[data-select-id="filter"]{flex:0 1 155px;min-width:125px}
+.theme-choice .cz-select{flex:1;min-width:0;width:100%}
+dialog .cz-select{display:block;width:100%;margin-top:4px}
+.module-arrow,.sidebar-chevron{transition:transform 160ms ease}
+.sidebar-chevron{transform:rotate(45deg)}
+.sidebar-group-toggle[aria-expanded="true"] .sidebar-chevron{transform:rotate(225deg)}
+.case-card > details > summary::before{content:"";width:7px;height:7px;display:inline-block;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg);transition:transform 160ms ease;flex:none}
+.case-card > details[open] > summary::before{content:"";transform:rotate(225deg)}
+:is(.optional-answer,.solution-explanation,.test-case,.difference)>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none}
+:is(.optional-answer,.solution-explanation,.test-case,.difference)>summary::after{content:"";width:7px;height:7px;flex:none;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);transition:transform 160ms ease}
+:is(.optional-answer,.solution-explanation,.test-case,.difference)[open]>summary::after{transform:rotate(225deg)}
+@media(max-width:600px){.catalog-tools .cz-select[data-select-id="topicFilter"]{flex:1 1 175px}.catalog-tools .cz-select[data-select-id="filter"]{flex:1 1 125px}}
+@media(prefers-reduced-motion:reduce){.cz-chevron,.module-arrow,.sidebar-chevron,.case-card > details > summary::before,:is(.optional-answer,.solution-explanation,.test-case,.difference)>summary::after{transition:none}}
