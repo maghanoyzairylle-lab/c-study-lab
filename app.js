@@ -436,17 +436,17 @@ function renderWorkspace(item, battle = false) {
       '<div class="battle-right"><div class="workspace-actions" role="group" aria-label="Layout controls">' +
       button('Scratch Playground', 'tab-playground', 'quiet small') + button('Reset layout', 'resetLayout', 'quiet small') + '</div>' +
       button('Next', 'battleNext', 'primary small') + '</div>' :
-      (isLab ? '<a class="back" href="#playground">← Playground languages</a><span class="crumb">C Playground</span>' + button('Show exercises', 'workspaceSidebarToggle', 'quiet small') +
+      (isLab ? '<a class="back" href="#playground">← Playground languages</a><span class="crumb playground-title">C Playground</span>' +
         button('Reset layout', 'resetLayout', 'quiet small') :
         '<div class="exercise-left"><a class="back" href="#language/c/exercises">← Back</a>' + button('Show exercises', 'workspaceSidebarToggle', 'quiet small') + '</div><span class="crumb exercise-title">' +
         (linkedLesson(item)?'<a href="#lesson/'+linkedLessonIndex(item)+'">'+escape(linkedLesson(item))+'</a>':escape(item.module)) + '</span>' +
         '<div class="workspace-actions" role="group" aria-label="Layout controls">' + button('Scratch Playground', 'tab-playground', 'quiet small') + button('Reset layout', 'resetLayout', 'quiet small') + '</div>')) + '</div>' +
-    '<div class="work-layout" id="workLayout"><aside class="workspace-sidebar pane" id="workspaceSidebar" hidden>' +
+    '<div class="work-layout" id="workLayout">' + (item ? '<aside class="workspace-sidebar pane" id="workspaceSidebar" hidden>' +
     '<div class="pane-bar"><h2>Exercises</h2>' + button('Close', 'closeWorkspaceSidebar', 'small quiet') +
     '</div><div class="sidebar-controls"><label class="sr-only" for="sidebarSearch">Search workspace exercises</label>' +
     '<input id="sidebarSearch" type="search" placeholder="Find an exercise">' +
     '</div><nav id="sidebarItems" class="pane-scroll sidebar-items" aria-label="Exercises"></nav></aside>' +
-    divider('sidebar-width') + '<div class="workspace-panes" id="workspacePanes"><div class="panes" id="panes">' +
+    divider('sidebar-width') : '') + '<div class="workspace-panes" id="workspacePanes"><div class="panes" id="panes">' +
     (item ? '<section class="pane details-pane" id="detailsPane"><header class="pane-bar"><h2>Question</h2></header>' +
       '<div class="pane-scroll question">' + renderQuestion(item, w.cases) +
       (item.pattern ? '<div class="pattern-control"><label for="patternRows">Pattern rows</label><output id="rowCount">5</output></div>' +
@@ -526,7 +526,7 @@ function renderWorkspace(item, battle = false) {
   switchMobile(w, isLab ? 'code' : 'details', false);
   renderResults(w);
   enableResizing(w);
-  bindWorkspaceSidebar(w);
+  if (item) bindWorkspaceSidebar(w);
   window.scrollTo(0, 0);
 }
 
