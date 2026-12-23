@@ -9,7 +9,8 @@
     const exercise = lessonExerciseItems(practiceLesson)[0];
     const exercisePath = exercise ? lessonExerciseHref(exercise, practiceLesson) : '#language/c/exercises';
     return [
-      {path:'#study',selector:'#studyLink',title:'Welcome to CodeZario',body:'Study area is your learning hub. Pick a language, follow its lessons and come back whenever you want.'},
+      {path:'#study',selector:null,next:'Start tour →',title:'Welcome to CodeZario',body:'CodeZario is built to help students learn programming from the ground up. Explore guided lessons, practise writing real code, and build confidence at your own pace. Let’s take a quick look around.'},
+      {path:'#study',selector:'#studyLink',title:'Study area',body:'Study area is your learning hub. Find programming courses, follow lessons in order, and return to practise whenever you want.'},
       {path:'#study',selector:'#view > .catalog.lounge',whole:true,next:'See C example →',title:'Choose a language',body:'Explore the language cards here and choose any available course. The next steps use C as an example only; you can pick your own language after the tour.'},
       {path:'#language/c',selector:'#view a[href="#lesson/'+courseLessonOrder[0]+'"]',title:'Learn in order',body:'The numbered lessons take you from the basics to more advanced concepts. Each lesson explains a topic before asking you to practice.'},
       {path:'#lesson/'+practiceLesson,selector:'#lessonPracticeToggle',title:'Practice beside your lesson',body:'Open Practice to write and experiment with C while keeping the lesson visible.'},
@@ -70,7 +71,7 @@
       const toggle = document.getElementById('lessonPracticeToggle');
       if(toggle?.getAttribute('aria-expanded')==='false') toggle.click();
     }
-    target=document.querySelector(step.selector);
+    target=step.selector?document.querySelector(step.selector):null;
     target?.scrollIntoView({block:step.whole?'start':'center',inline:'nearest',behavior:'instant'});
     card.querySelector('[data-tour-count]').textContent='STEP '+(index+1)+' OF '+steps.length;
     card.querySelector('h2').textContent=step.title;
