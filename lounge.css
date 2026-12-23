@@ -162,3 +162,8 @@
  .course-path{padding-top:16px}
 }
 @media(max-width:570px){#view:has(>.course-path)>.course-backbar{padding:8px 12px 0}.course-path{padding-top:5px}}
+
+/* Align the course title with the course tabs and lesson cards. */
+.course-path .language-heading{justify-content:flex-start;align-items:flex-start}
+.course-path .language-title{margin-inline:0;width:fit-content;max-width:100%}
+.course-path .language-title > div:last-child{min-width:0}
