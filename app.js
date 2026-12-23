@@ -1425,7 +1425,7 @@ function renderFinals() {
 }
 
 function renderLessons() {
-  view.innerHTML = '<nav class="lounge-crumb course-backbar" aria-label="Course navigation"><a class="quiet" href="#language/c">← Back to C course</a></nav><section class="catalog lounge lesson-focus"><div class="lounge-heading"><div><h1>C lessons</h1><p class="muted">Explore '+studyLessons.length+' lessons, from programming foundations to advanced C.</p></div></div><div class="stage-list lesson-index">'+studyLessons.map((lesson,index)=>'<article class="stage-card"><span class="stage-number">'+String(index+1).padStart(2,'0')+'</span><div class="stage-copy"><h2><a href="#lesson/'+index+'">'+escape(lesson.title)+'</a></h2><p class="muted">'+escape(lesson.overview)+'</p></div><a class="quiet" href="#lesson/'+index+'">Open lesson →</a></article>').join('')+'</div></section>';
+  view.innerHTML = '<nav class="lounge-crumb course-backbar" aria-label="Course navigation"><a class="quiet" href="#language/c">← Back to C course</a></nav><section class="catalog lounge lesson-focus"><div class="lounge-heading"><div><h1>C lessons</h1><p class="muted">Explore '+studyLessons.length+' lessons, from programming foundations to advanced C.</p></div></div><div class="stage-list lesson-index">'+courseLessonOrder.map((index,position)=>{const lesson=studyLessons[index];return '<article class="stage-card"><span class="stage-number">'+String(position+1).padStart(2,'0')+'</span><div class="stage-copy"><h2><a href="#lesson/'+index+'">'+escape(lesson.title)+'</a></h2><p class="muted">'+escape(lesson.overview)+'</p></div><a class="quiet" href="#lesson/'+index+'">Lesson '+String(position+1)+' →</a></article>'}).join('')+'</div></section>';
   window.scrollTo(0,0);
 }
 

@@ -729,3 +729,14 @@ body .brand-mark { color:var(--blue); }
   .battle-workspace .battle-left > .back,
   .battle-workspace .battle-right > #battleNext { min-inline-size: 88px; }
 }
+
+/* Consistent difficulty colors across all ten themes. */
+.difficulty-group[data-level="Beginner"],.sidebar-group-toggle[data-sidebar-level="Beginner"]{--difficulty-ink:#14532d;--difficulty-bg:#dcfce7;--difficulty-accent:#22c55e}
+.difficulty-group[data-level="Easy"],.sidebar-group-toggle[data-sidebar-level="Easy"]{--difficulty-ink:#1e40af;--difficulty-bg:#dbeafe;--difficulty-accent:#3b82f6}
+.difficulty-group[data-level="Medium"],.sidebar-group-toggle[data-sidebar-level="Medium"]{--difficulty-ink:#854d0e;--difficulty-bg:#fef3c7;--difficulty-accent:#eab308}
+.difficulty-group[data-level="Hard"],.sidebar-group-toggle[data-sidebar-level="Hard"]{--difficulty-ink:#991b1b;--difficulty-bg:#fee2e2;--difficulty-accent:#ef4444}
+.difficulty-group[data-level="Unrated"],.sidebar-group-toggle[data-sidebar-level="Unrated"]{--difficulty-ink:#374151;--difficulty-bg:#e5e7eb;--difficulty-accent:#9ca3af}
+.difficulty-group>summary{border-inline-start:3px solid var(--difficulty-accent);border-radius:6px 6px 0 0;background:color-mix(in srgb, var(--difficulty-accent) 6%, var(--surface))}
+.difficulty-group>summary>strong{display:inline-flex;justify-self:start;padding:4px 10px;border-radius:6px;background:var(--difficulty-bg);color:var(--difficulty-ink);font-weight:700}
+.sidebar-group-toggle>span:first-child{padding:3px 7px;border-radius:5px;background:var(--difficulty-bg);color:var(--difficulty-ink);font-weight:650}
+.sidebar-group-toggle{border-inline-start:3px solid var(--difficulty-accent)}

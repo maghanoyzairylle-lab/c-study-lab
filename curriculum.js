@@ -41,7 +41,7 @@ studyLessons.splice(0, studyLessons.length, ...[
     ]
   },
   {
-    "title": "C program structure",
+    "title": "C syntax and program structure",
     "overview": "A C program uses declarations, expressions, statements and functions. The compiler translates source into runnable instructions. Start with a small correct structure and build from there.",
     "goals": [
       "Write a complete C program",
@@ -1028,5 +1028,91 @@ studyLessons.splice(0, studyLessons.length, ...[
       "11-3",
       "finals-5"
     ]
+  }
+]);
+
+// New beginner lessons append to preserve every existing deep link.
+studyLessons.push(...[
+  {
+    "title": "Introduction to C programming",
+    "overview": "You do not need to know any code yet. In this first lesson, you'll learn what a program is, why we use C, and how to move from an idea to a running program.",
+    "goals": [
+      "Understand code, programs, and output",
+      "Know where to write and run C in CodeZario",
+      "Recognize source code and compiler messages"
+    ],
+    "topics": [
+      {
+        "title": "What is a program?",
+        "body": "A computer follows instructions. A program is a set of instructions written so that a computer can complete a task, such as calculating a total, deciding whether a number is even, or displaying a message. Programming means expressing an idea clearly enough that a computer can carry it out."
+      },
+      {
+        "title": "What is the C language?",
+        "body": "C is a general-purpose programming language. You write readable instructions in a source file, usually ending in .c. C is widely used for systems, embedded devices and programs where control of memory and performance matters. You do not need to understand those advanced uses before writing your first program."
+      },
+      {
+        "title": "Source, compiler and program",
+        "body": "A source file is text that a person writes. A compiler checks and translates C into a form the computer can run. If it detects invalid C, it reports errors. Running the program executes its instructions and displays output. CodeZario provides the editor and compiler in your browser."
+      },
+      {
+        "title": "Open the C editor",
+        "body": "Select Playground in the main navigation, choose C, and open the editor. The main.c tab is where your C instructions go. Press Run code to compile and execute. A terminal shows the program's output; when a program asks for input, type the value and press Enter. You do not need to install anything for this introduction."
+      },
+      {
+        "title": "Input, processing and output",
+        "body": "A calculator receives numbers (input), adds them (processing), and displays the result (output). Some programs only print a message and require no input. We will begin with a message, then introduce variables and calculations, reading input, decisions, and repetition in that order."
+      }
+    ],
+    "mistakes": [
+      "Treating a compiler error as a personal failure. It tells you what the computer couldn't understand.",
+      "Confusing what you type into the editor with text printed in the terminal.",
+      "Trying to memorize advanced syntax before running a simple program."
+    ],
+    "challenge": "Open the C Playground and locate main.c and Run code.",
+    "practice": []
+  },
+  {
+    "title": "Get started: your first C program",
+    "overview": "Start with a program that only displays a message. Learn what each line means, run it, and change one thing at a time before learning variables or algorithms.",
+    "goals": [
+      "Run a complete first program",
+      "Understand the role of each line",
+      "Print multiple lines and test a small change"
+    ],
+    "topics": [
+      {
+        "title": "Write and run your first program",
+        "body": "Copy the complete program below into main.c in the C Playground and select Run code. You should see CodeZario ready! in the terminal. The text inside the quotation marks is what the computer prints.",
+        "code": "#include <stdio.h>\n\nint main(void) {\n    printf(\"CodeZario ready!\\n\");\n    return 0;\n}",
+        "output": "CodeZario ready!"
+      },
+      {
+        "title": "Understand the parts",
+        "body": "#include <stdio.h> makes the declarations of printf and other input/output functions available. int main(void) is where this program starts. The opening and closing braces contain the instructions. printf displays text, and the semicolon ends the statement. return 0 indicates that the program finished successfully."
+      },
+      {
+        "title": "Change the printed message",
+        "body": "The quotation marks define the text to display; they are not printed. You may replace the message with your own text. The \\n escape sequence tells the terminal to move to a new line.",
+        "code": "#include <stdio.h>\nint main(void) {\n    printf(\"I am learning C!\\n\");\n    printf(\"This is my second line.\\n\");\n    return 0;\n}",
+        "output": "I am learning C!\nThis is my second line."
+      },
+      {
+        "title": "What happens without a newline?",
+        "body": "The next printf begins where the previous output stopped. A newline separates output lines. Read the code and predict where each word will appear before you run it.",
+        "code": "#include <stdio.h>\nint main(void) {\n    printf(\"Hello \");\n    printf(\"student!\\n\");\n    printf(\"Welcome to C.\\n\");\n    return 0;\n}",
+        "output": "Hello student!\nWelcome to C."
+      },
+      {
+        "title": "If the program fails to compile",
+        "body": "Check that the opening and closing quotes match, each printf statement ends with a semicolon, and the braces pair correctly. A useful first test is to deliberately remove one semicolon, read the compiler message, then restore it. Errors are normal; fixing them is part of learning."
+      }
+    ],
+    "mistakes": [
+      "Leaving out the quotes around text.",
+      "Forgetting a semicolon after printf.",
+      "Expecting the editor's code itself to appear as terminal output."
+    ],
+    "challenge": "Change the two output messages to your name and a course you want to learn.",
+    "practice": []
   }
 ]);
