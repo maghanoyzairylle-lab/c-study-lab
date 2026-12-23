@@ -14,3 +14,8 @@
 .tour-card footer button{min-width:90px}
 .tour-card button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 @media(max-width:420px){.tour-card{padding:15px}.tour-card h2{font-size:18px}.tour-card p{margin-bottom:14px}}
+
+/* During language selection, real course controls are clickable beneath the spotlight. */
+.codezario-tour.tour-language-choice,.tour-language-choice .tour-blocker{pointer-events:none;touch-action:auto}
+.tour-language-choice .tour-card{pointer-events:auto}
+.tour-card [hidden]{display:none!important}
