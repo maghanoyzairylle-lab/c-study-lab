@@ -44,11 +44,11 @@ function renderLanguageLounge() {
  const items=allItems.filter(x=>!x.custom||x.bundled||x.track==='122');
  const p=courseProgress(items);
  const resume=allItems.find(x=>status(x)==='In progress');
- view.innerHTML='<section class="catalog lounge"><div class="lounge-heading"><div><p class="course-kicker">STUDY AREA</p><h1>Choose your language.</h1><p class="muted">Learn step by step, practise real code, and build confidence.</p></div>'+
+ view.innerHTML='<section class="catalog lounge"><div class="lounge-heading"><div><h1>Choose your language.</h1><p class="muted">Learn step by step, practise real code, and build confidence.</p></div>'+
  (resume?'<a class="quiet" href="#exercise/'+escape(resume.id)+'">Continue an unfinished exercise</a>':'')+'</div>'+
  '<div class="lounge-grid">'+languageCourses.map(course=>'<article class="language-card'+(course.available?' language-card-active':'')+'"><div class="language-card-top">'+courseBadge(course)+'<span class="language-status'+(course.available?' language-status-live':'')+'">'+(course.available?'Available now':'Planned')+'</span></div><h2>'+escape(course.name)+'</h2><p>'+escape(course.description)+'</p>'+
  (course.available?'<div class="language-progress"><div class="language-progress-label"><span>'+p.done+' / '+p.total+' exercises complete</span><strong>'+p.percent+'%</strong></div><progress value="'+p.done+'" max="'+Math.max(1,p.total)+'" aria-label="C exercise progress"></progress></div>':'<p class="language-plan-note">Explore the proposed learning path.</p>')+
- '<a class="'+(course.available?'primary ':'quiet ')+'language-open" href="#language/'+course.id+'">'+(course.available?'Open C course':'View roadmap')+' <span aria-hidden="true">→</span></a></article>').join('')+'</div><section class="lounge-shortcuts"><div><h2>Ready to practise?</h2><p class="muted">Use your existing C workspace, challenge yourself, or review a lesson.</p></div><div><a class="quiet" href="#playground/c">C Playground</a><a class="quiet" href="#battle">C Battle Royal</a><a class="quiet" href="#lessons">C lesson notes</a></div></section></section>';
+ '<a class="'+(course.available?'primary ':'quiet ')+'language-open" href="#language/'+course.id+'">'+(course.available?'Open C course':'View roadmap')+' <span aria-hidden="true">→</span></a></article>').join('')+'</div></section>';
  window.scrollTo(0,0);
 }
 function cStageTopics(stage) {
@@ -86,9 +86,9 @@ function renderPlaygroundLounge() {
   cpp:'Compile C++ programs when its runner is available.',
   java:'Run Java programs when its runner is available.'
  };
- view.innerHTML='<section class="catalog lounge playground-lounge"><div class="lounge-heading"><div><p class="course-kicker">PLAYGROUND</p><h1>Choose your language.</h1><p class="muted">Open a scratch workspace to experiment with code without changing your exercise answers.</p></div></div>'+
+ view.innerHTML='<section class="catalog lounge playground-lounge"><div class="lounge-heading"><div><h1>Choose your language.</h1><p class="muted">Open a scratch workspace to experiment with code without changing your exercise answers.</p></div></div>'+
  '<div class="lounge-grid">'+languageCourses.map(course=>'<article class="language-card'+(course.available?' language-card-active':'')+'"><div class="language-card-top">'+courseBadge(course)+'<span class="language-status'+(course.available?' language-status-live':'')+'">'+(course.available?'Ready to run':'Coming soon')+'</span></div><h2>'+escape(course.name)+'</h2><p>'+escape(descriptions[course.id])+'</p>'+
  (course.available?'<a class="primary language-open playground-open" href="#playground/c">Open C Playground <span aria-hidden="true">→</span></a>':'<span class="language-open playground-unavailable" aria-disabled="true">Runner not available yet</span>')+'</article>').join('')+'</div>'+
- '<section class="lounge-shortcuts"><div><h2>Prefer a guided exercise?</h2><p class="muted">Explore the study paths and practise with test cases.</p></div><a class="quiet" href="#study">Study area →</a></section></section>';
+ '</section>';
  window.scrollTo(0,0);
 }
