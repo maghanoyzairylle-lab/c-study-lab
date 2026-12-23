@@ -1470,4 +1470,45 @@ function route() {
 }
 
 window.addEventListener('hashchange', route);
+
+// First-time appearance selection overlays the actual Study area.
+function showFirstThemePicker(){
+ if(!window.studyLabNeedsThemePicker)return;
+ const modal=document.createElement('dialog');
+ modal.id='firstThemePicker';modal.className='first-theme-picker';
+ modal.setAttribute('aria-labelledby','firstThemeTitle');
+ modal.innerHTML='<header class="first-theme-head"><div><h2 id="firstThemeTitle">Choose your workspace colors</h2><p class="muted">Preview each theme on your Study area. You can change it anytime from your profile.</p></div><button type="button" class="quiet small" id="firstThemeClose" aria-label="Save theme and close">×</button></header><fieldset class="theme-picks"><legend class="sr-only">Workspace theme</legend><div class="first-theme-grid" id="firstThemeOptions"></div></fieldset><p id="firstThemeError" class="first-theme-error" role="alert"></p><footer class="first-theme-actions"><button type="button" class="primary" id="firstThemeDone">Done</button></footer>';
+ document.body.append(modal);
+ const picker=modal.querySelector('#firstThemeOptions'),done=modal.querySelector('#firstThemeDone'),close=modal.querySelector('#firstThemeClose'),error=modal.querySelector('#firstThemeError');
+ let chosen=get('theme').value||'pine',saving=false;
+ function preview(id){
+  if(!themes.includes(id))return;
+  chosen=id;currentTheme=id;document.body.dataset.theme=id;get('theme').value=id;get('themeSwatch').dataset.swatch=id;get('theme').codeZarioSync?.();
+ }
+ for(const [id,name,group] of LAB_THEMES){
+  const label=document.createElement('label');label.className='theme-tile';
+  const input=document.createElement('input');input.type='radio';input.name='first-workspace-theme';input.value=id;input.checked=id===chosen;
+  input.addEventListener('change',()=>preview(id));
+  const card=document.createElement('span');card.className='theme-tile-body';
+  const sample=document.createElement('span');sample.className='theme-sample';sample.dataset.theme=id;sample.setAttribute('aria-hidden','true');sample.innerHTML='<i></i><i></i><i></i>';
+  const nameLabel=document.createElement('strong');nameLabel.textContent=name;
+  const groupLabel=document.createElement('small');groupLabel.textContent=group;
+  card.append(sample,nameLabel,groupLabel);label.append(input,card);picker.append(label);
+ }
+ const save=async()=>{
+  if(saving)return;saving=true;done.disabled=true;close.disabled=true;error.textContent='';done.textContent='Saving…';
+  const inputs=[...picker.querySelectorAll('input')];inputs.forEach(input=>input.disabled=true);
+  try{
+   await LabAuth.saveProfile(window.studyLabAccountId,chosen,'c');
+   try{localStorage.setItem(accountStorageKey('csit121-theme'),chosen);}catch {}
+   window.studyLabNeedsThemePicker=false;modal.close();modal.remove();
+   get('studyLink')?.focus({preventScroll:true});
+  }catch(e){error.textContent=e.message||'Could not save theme. Please retry.';saving=false;done.disabled=false;close.disabled=false;done.textContent='Done';inputs.forEach(input=>input.disabled=false);}
+ };
+ done.onclick=save;close.onclick=save;
+ modal.addEventListener('cancel',event=>{event.preventDefault();save();});
+ modal.showModal();picker.querySelector('input:checked')?.focus({preventScroll:true});
+}
+
 route();
+showFirstThemePicker();

@@ -39,24 +39,32 @@
   if (!LabAuth.configured) return fail('CodeZario accounts are not connected yet. This release is not available.');
   try {
     const account=await LabAuth.user();
-    if (!account) return location.replace(new URL('welcome.html?v=play-v1',location.href));
+    if (!account) return location.replace(new URL('welcome.html?v=first-theme-v1',location.href));
     const profile=await LabAuth.profile(account.id);
-    if (!profile || !LAB_THEMES.some(([id])=>id===profile.theme) || profile.language!=='c') return location.replace(new URL('welcome.html?v=play-v1',location.href));
+    const hasTheme=Boolean(profile&&LAB_THEMES.some(([id])=>id===profile.theme));
+    const savedSetup=hasTheme&&profile.language==='c';
+    const selectedTheme=hasTheme?profile.theme:'pine';
+    window.studyLabNeedsThemePicker=!savedSetup;
+    if (!savedSetup) {
+      // A verified first-time account lands in the real language lounge.
+      const target=new URL(location.href);target.hash='study';
+      history.replaceState(null,'',target.href);
+    }
     window.studyLabAccountId = account.id;
     renderAccount(account);
     const prefix='account:'+account.id+':';
-    try { localStorage.setItem(prefix+'csit121-theme',profile.theme); } catch {}
+    try { localStorage.setItem(prefix+'csit121-theme',selectedTheme); } catch {}
     document.querySelector('#accountExit').onclick=async ()=>{
-      try { await LabAuth.signOut(); location.replace(new URL('welcome.html?v=play-v1',location.href)); }
+      try { await LabAuth.signOut(); location.replace(new URL('welcome.html?v=first-theme-v1',location.href)); }
       catch(error) { document.querySelector('#announcement').textContent=error.message; }
     };
-    document.body.dataset.theme=profile.theme;
+    document.body.dataset.theme=selectedTheme;
     hold.textContent='Loading your workspace…';
     await window.studyLabIsolation;
     window.studyLabBrowserRunner=import('./study-c-runner.mjs?v=check-feedback-v1');
     await window.studyLabBrowserRunner;
     const app=document.createElement('script');
-    app.src='app.js?v=readable-code-v1';
+    app.src='app.js?v=first-theme-v1';
     app.onerror=()=>{hold.hidden=false;fail('CodeZario could not load. Please reload.');};
     // The workspace needs a visible editor container before Ace measures it.
     content.hidden=false;

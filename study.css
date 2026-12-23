@@ -792,3 +792,20 @@ dialog .cz-select{display:block;width:100%;margin-top:4px}
 .solution-explanation{border-top:1px solid var(--line);padding:14px 16px;background:var(--surface)}
 .solution-explanation h3{margin:0 0 8px;font-size:15px;font-weight:650;color:var(--text)}
 .solution-explanation p{margin:0;line-height:1.55;color:var(--muted)}
+
+/* First-time setup stays inside the genuine signed-in Study area. */
+.first-theme-picker{width:min(720px,calc(100vw - 24px));padding:22px;max-height:calc(100dvh - 28px);overflow:auto;border-radius:14px}
+.first-theme-picker::backdrop{background:#0005}
+.first-theme-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+.first-theme-head h2{font-size:24px;margin-bottom:6px}
+.first-theme-head .muted{font-size:14px;line-height:1.5}
+.first-theme-head #firstThemeClose{font-size:20px;line-height:1;min-width:36px;padding:6px 10px;flex:none}
+.first-theme-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.first-theme-picker .theme-tile{margin:0}
+.first-theme-picker .theme-tile>input{position:absolute;width:1px;height:1px;opacity:0;margin:0}
+.first-theme-picker .theme-tile-body{padding:10px;min-height:76px;gap:4px}
+.first-theme-picker .theme-tile-body strong{font-size:13px}
+.first-theme-actions{display:flex;justify-content:flex-end;margin-top:16px}
+.first-theme-error{color:var(--fail);font-size:13px;line-height:1.4;margin-top:8px}
+.first-theme-error:empty{display:none}
+@media(max-width:540px){.first-theme-picker{padding:16px}.first-theme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.first-theme-head h2{font-size:20px}}
