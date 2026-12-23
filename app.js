@@ -431,14 +431,14 @@ function renderWorkspace(item, battle = false) {
     (battle ?
       '<div class="battle-left"><a class="back" href="#language/c">← Back</a>' + button('Show exercises', 'workspaceSidebarToggle', 'quiet small') + '</div>' +
       '<span class="crumb battle-title">C Battle Royal</span>' +
-      '<div class="battle-right"><span class="work-progress">' + escape(status(item)) + '</span><div class="workspace-actions" role="group" aria-label="Layout controls">' +
-      button('Playground', 'tab-playground', 'quiet small') + button('Reset layout', 'resetLayout', 'quiet small') + '</div>' +
+      '<div class="battle-right"><div class="workspace-actions" role="group" aria-label="Layout controls">' +
+      button('Scratch Playground', 'tab-playground', 'quiet small') + button('Reset layout', 'resetLayout', 'quiet small') + '</div>' +
       button('Next', 'battleNext', 'primary small') + '</div>' :
       (isLab ? '<a class="back" href="#playground">← Playground languages</a><span class="crumb">C Playground</span>' + button('Show exercises', 'workspaceSidebarToggle', 'quiet small') +
         button('Reset layout', 'resetLayout', 'quiet small') :
         '<a class="back" href="#language/c/exercises">← Back</a>' + button('Show exercises', 'workspaceSidebarToggle', 'quiet small') + '<span class="crumb">' +
-        escape(item.module + ' / ' + difficulty(item)) + '</span><span class="work-progress">' + escape(status(item)) + '</span>' +
-        '<div class="workspace-actions" role="group" aria-label="Layout controls">' + button('Playground', 'tab-playground', 'quiet small') + button('Reset layout', 'resetLayout', 'quiet small') + '</div>')) + '</div>' +
+        escape(item.module + ' / ' + difficulty(item)) + '</span>' +
+        '<div class="workspace-actions" role="group" aria-label="Layout controls">' + button('Scratch Playground', 'tab-playground', 'quiet small') + button('Reset layout', 'resetLayout', 'quiet small') + '</div>')) + '</div>' +
     '<div class="work-layout" id="workLayout"><aside class="workspace-sidebar pane" id="workspaceSidebar" hidden>' +
     '<div class="pane-bar"><h2>Exercises</h2>' + button('Close', 'closeWorkspaceSidebar', 'small quiet') +
     '</div><div class="sidebar-controls"><label class="sr-only" for="sidebarSearch">Search workspace exercises</label>' +
@@ -759,7 +759,7 @@ function resizeWorkspaceEditors(w) {
 
 function renderScratchPane() {
   return '<section class="pane scratch-pane" id="scratchPane" aria-label="Exercise playground" hidden>' +
-    '<header class="pane-bar scratch-bar"><div class="scratch-title"><h2>Playground</h2><span class="scratch-filename">scratch.c</span></div>' +
+    '<header class="pane-bar scratch-bar"><div class="scratch-title"><h2>Scratch Playground</h2><span class="scratch-filename">scratch.c</span></div>' +
     '<span class="editor-meta" id="scratchStatus" hidden></span>' +
     button('Close', 'scratchClose', 'small quiet') + '</header>' +
     '<div class="scratch-body" id="scratchBody"><div class="scratch-editor-area">' +
@@ -1323,8 +1323,6 @@ async function checkCode(w, indexes, full) {
     if (unchanged) { w.data.results = { ...w.results }; w.data.resultsFile = selected; }
     addHistory(w, { label: (full ? 'Full check' : 'Case ' + (indexes[0] + 1)) + ' · ' + selected, summary, files: snapshot, selectedFile: selected,
       output: indexes.map(i => 'Case ' + (i + 1) + '\n' + (checked[i].output || checked[i].diagnostic || '(empty)')).join('\n\n') });
-    const badge = view.querySelector('.work-progress');
-    if (badge) badge.textContent = status(w.item);
     renderResults(w);
     if (full && unchanged && !dialog.open) showCheckSummary(w, passed, errors);
   });
@@ -1374,7 +1372,7 @@ function openTerminal(w, runWhenReady = false) {
       '<span id="terminalTranscript">' + escape(w.consoleOutput || 'Ready to run.') + '</span>' +
       '<span id="terminalEntry" class="terminal-entry" hidden><input id="terminalInput" type="text" aria-label="Type input in the terminal"' +
       ' autocomplete="off" autocapitalize="off" spellcheck="false" disabled></span></pre></div>';
-  showDialog(w.owner ? 'Playground terminal' : 'C terminal', content, '', null);
+  showDialog(w.owner ? 'Scratch Playground terminal' : 'C terminal', content, '', null);
   if (unavailable) {
     get('runnerRetry').onclick = async () => {
       get('runnerRetry').disabled = true;
