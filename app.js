@@ -1410,6 +1410,7 @@ const navigationState={
   playground:validPlaygroundDestination(read('codezario.navigation.playground.v1','#playground'))
 };
 function rememberAreaNavigation(path,playgroundRoute) {
+  if(window.CodeZarioTour?.active)return;
   const area=playgroundRoute?'playground':'study';
   const destination=playgroundRoute?validPlaygroundDestination('#'+path):validStudyDestination('#'+path);
   navigationState[area]=destination;
@@ -1503,6 +1504,7 @@ function showFirstThemePicker(){
    try{localStorage.setItem(accountStorageKey('csit121-theme'),chosen);}catch {}
    window.studyLabNeedsThemePicker=false;modal.close();modal.remove();
    get('studyLink')?.focus({preventScroll:true});
+   window.CodeZarioTour?.start({automatic:true});
   }catch(e){error.textContent=e.message||'Could not save theme. Please retry.';saving=false;done.disabled=false;close.disabled=false;done.textContent='Done';inputs.forEach(input=>input.disabled=false);}
  };
  done.onclick=save;close.onclick=save;
@@ -1511,4 +1513,5 @@ function showFirstThemePicker(){
 }
 
 route();
+if(get('accountTour'))get('accountTour').onclick=()=>window.CodeZarioTour?.start();
 showFirstThemePicker();

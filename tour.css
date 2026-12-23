@@ -1,0 +1,16 @@
+/* The instructional card follows the active workspace theme. */
+.codezario-tour{position:fixed;inset:0;z-index:1000;isolation:isolate}
+.tour-blocker{position:absolute;inset:0;touch-action:none}
+.tour-no-spotlight .tour-blocker{background:rgba(4,8,15,.66)}
+.tour-halo{position:absolute;border:2px solid var(--blue);border-radius:10px;box-shadow:0 0 0 9999px rgba(4,8,15,.66),0 0 0 4px color-mix(in srgb,var(--blue) 34%,transparent);pointer-events:none}
+.tour-halo[hidden]{display:none}
+.tour-card{position:absolute;width:min(350px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box;padding:20px;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:14px;box-shadow:0 15px 48px #0005}
+.tour-card header,.tour-card footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tour-card header>span{font-size:11px;letter-spacing:.09em;font-weight:700;color:var(--blue)}
+.tour-card .tour-skip{font-size:12px;white-space:nowrap;min-height:32px}
+.tour-card progress{display:block;width:100%;height:5px;margin:12px 0 17px;accent-color:var(--blue)}
+.tour-card h2{font-size:20px;line-height:1.2;margin:0 0 10px;font-weight:700;color:var(--text)}
+.tour-card p{font-size:14px;line-height:1.55;margin:0 0 20px;color:var(--muted)}
+.tour-card footer button{min-width:90px}
+.tour-card button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+@media(max-width:420px){.tour-card{padding:15px}.tour-card h2{font-size:18px}.tour-card p{margin-bottom:14px}}

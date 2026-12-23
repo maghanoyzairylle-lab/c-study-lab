@@ -1,0 +1,121 @@
+/* First-time and replayable walkthrough. Navigate real views without changing their saved destinations. */
+'use strict';
+(() => {
+  const key = 'codezario.tour.v1';
+  let active = false, index = 0, origin = '', layer, card, halo, target = null, frame = 0, steps = [];
+  function listSteps() {
+    const first = courseLessonOrder.find(i => studyLessons[i]?.practice?.length && i !== 21);
+    const practiceLesson = studyLessons[22] ? 22 : first;
+    const exercise = lessonExerciseItems(practiceLesson)[0];
+    const exercisePath = exercise ? lessonExerciseHref(exercise, practiceLesson) : '#language/c/exercises';
+    return [
+      {path:'#study',selector:'#studyLink',title:'Welcome to CodeZario',body:'Study area is your learning hub. Pick a language, follow its lessons and come back whenever you want.'},
+      {path:'#study',selector:'a[href="#language/c"]',title:'Choose a language',body:'C is ready to learn now. The other language cards show the planned courses. Start by opening the C course.'},
+      {path:'#language/c',selector:'a[href="#lesson/'+courseLessonOrder[0]+'"]',title:'Learn in order',body:'The numbered lessons take you from the basics to more advanced concepts. Each lesson explains a topic before asking you to practice.'},
+      {path:'#lesson/'+practiceLesson,selector:'#lessonPracticeToggle',title:'Practice beside your lesson',body:'Open Practice to write and experiment with C while keeping the lesson visible.'},
+      {path:'#lesson/'+practiceLesson,selector:'#scratchRun',prepare:true,title:'Run your own code',body:'Write or paste a program in the Practice editor, then choose Run code. Its output is shown below the editor.'},
+      {path:'#lesson/'+practiceLesson+'/practice',selector:'.lesson-matched-list a',title:'Try an exercise',body:'At the end of each hands-on lesson, you’ll find related exercises. Choose one to solve it in the coding workspace.'},
+      ...(exercise ? [
+        {path:exercisePath,selector:'#run',title:'Test your program',body:'Read the question, write your solution in the editor, and select Run code to try it. Enter any requested input in the console.'},
+        {path:exercisePath,selector:'#check',title:'Check your answer',body:'Check code runs the exercise’s test cases. Review the results and fix your code if a test fails.'},
+        {path:exercisePath,selector:'#finish',title:'Finish and save your progress',body:'When you pass the tests, select Finish practice to return to the lesson. Your completed exercise is marked automatically.'}
+      ] : []),
+      {path:'#language/c',selector:'.c-course-tabs a[href="#battle"]',title:'Challenge yourself',body:'C Battle Royal gives you random coding exercises when you want extra practice.'},
+      {path:'#playground',selector:'a[href="#playground/c"]',title:'Explore freely',body:'Playground is a separate space for trying your own programs without affecting exercise answers.'},
+      {path:'#study',selector:'#accountMenu > summary',title:'You’re ready to code',body:'Your profile menu lets you change Appearance and replay this walkthrough anytime. Enjoy learning!'}
+    ];
+  }
+  function navigate(path) {
+    if (location.hash !== path) {
+      history.replaceState(null,'',path);
+      route();
+    }
+  }
+  function place() {
+    frame = 0;
+    if (!active || !card) return;
+    const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    const margin = 12, gap = 14;
+    const r = target?.isConnected ? target.getBoundingClientRect() : null;
+    const shown = r && r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < vh && r.right > 0 && r.left < vw;
+    halo.hidden = !shown;
+    layer.classList.toggle('tour-no-spotlight',!shown);
+    const rect = shown ? {
+      left:Math.max(2,r.left-6),top:Math.max(2,r.top-6),
+      right:Math.min(vw-2,r.right+6),bottom:Math.min(vh-2,r.bottom+6)
+    } : null;
+    if (rect) Object.assign(halo.style,{left:rect.left+'px',top:rect.top+'px',width:Math.max(0,rect.right-rect.left)+'px',height:Math.max(0,rect.bottom-rect.top)+'px'});
+    const w = card.offsetWidth, h = card.offsetHeight;
+    let top = Math.max(margin,(vh-h)/2), left = Math.max(margin,(vw-w)/2);
+    if (rect) {
+      const center = (rect.left+rect.right)/2;
+      left = Math.max(margin,Math.min(vw-w-margin,center-w/2));
+      if(rect.bottom+gap+h<=vh-margin) top=rect.bottom+gap;
+      else if(rect.top-gap-h>=margin) top=rect.top-gap-h;
+      else if(rect.right+gap+w<=vw-margin){left=rect.right+gap;top=Math.max(margin,Math.min(vh-h-margin,rect.top));}
+      else if(rect.left-gap-w>=margin){left=rect.left-gap-w;top=Math.max(margin,Math.min(vh-h-margin,rect.top));}
+      else top=rect.top > vh/2 ? margin : Math.max(margin,vh-h-margin);
+    }
+    Object.assign(card.style,{top:Math.max(margin,Math.min(vh-h-margin,top))+'px',left:Math.max(margin,Math.min(vw-w-margin,left))+'px'});
+  }
+  function schedulePlace() { if(active && !frame) frame=requestAnimationFrame(place); }
+  function display() {
+    if(!active)return;
+    const step = steps[index];
+    navigate(step.path);
+    if(step.prepare) {
+      const toggle = document.getElementById('lessonPracticeToggle');
+      if(toggle?.getAttribute('aria-expanded')==='false') toggle.click();
+    }
+    target=document.querySelector(step.selector);
+    target?.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+    card.querySelector('[data-tour-count]').textContent='STEP '+(index+1)+' OF '+steps.length;
+    card.querySelector('h2').textContent=step.title;
+    card.querySelector('[data-tour-text]').textContent=step.body;
+    card.querySelector('progress').max=steps.length;
+    card.querySelector('progress').value=index+1;
+    card.querySelector('[data-tour-prev]').disabled=index===0;
+    card.querySelector('[data-tour-next]').textContent=index===steps.length-1?'Done':'Next →';
+    place();schedulePlace();
+    card.querySelector('[data-tour-next]').focus({preventScroll:true});
+  }
+  function end() {
+    if(!active)return;
+    active=false;
+    cancelAnimationFrame(frame);frame=0;
+    window.removeEventListener('resize',schedulePlace);
+    document.removeEventListener('scroll',schedulePlace,true);
+    document.removeEventListener('keydown',onKey,true);
+    window.removeEventListener('hashchange',onExternalNavigation);
+    layer.remove();layer=card=halo=target=null;
+    write(key,true);
+    navigate(origin || '#study');
+    document.querySelector('#accountMenu > summary')?.focus({preventScroll:true});
+  }
+  function onExternalNavigation() { if(active) end(); }
+  function onKey(e) {
+    if(!active)return;
+    if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();end();return;}
+    if(e.key==='Tab'){
+      const options=[...card.querySelectorAll('button:not(:disabled)')],pos=options.indexOf(document.activeElement);
+      e.preventDefault();options[(pos<0?0:(pos+(e.shiftKey?-1:1)+options.length)%options.length)].focus();
+    }
+  }
+  function start({automatic=false}={}) {
+    if(active || document.querySelector('dialog[open]') || (automatic && read(key,false)))return false;
+    origin=location.hash || '#study';steps=listSteps();index=0;active=true;
+    document.getElementById('accountMenu').open=false;
+    layer=document.createElement('div');layer.className='codezario-tour';
+    layer.innerHTML='<div class="tour-blocker" aria-hidden="true"></div><div class="tour-halo" aria-hidden="true"></div><section class="tour-card" role="dialog" aria-modal="true" aria-labelledby="codezarioTourTitle" aria-describedby="codezarioTourText"><header><span data-tour-count></span><button type="button" class="tour-skip quiet small" data-tour-skip>Skip tour</button></header><progress aria-label="Tutorial progress"></progress><h2 id="codezarioTourTitle"></h2><p id="codezarioTourText" data-tour-text></p><footer><button type="button" class="quiet" data-tour-prev>← Back</button><button type="button" class="primary" data-tour-next>Next →</button></footer></section>';
+    document.body.append(layer);card=layer.querySelector('.tour-card');halo=layer.querySelector('.tour-halo');
+    card.querySelector('[data-tour-skip]').onclick=end;
+    card.querySelector('[data-tour-prev]').onclick=()=>{if(index>0){index--;display();}};
+    card.querySelector('[data-tour-next]').onclick=()=>{if(index===steps.length-1)end();else{index++;display();}};
+    window.addEventListener('resize',schedulePlace);
+    document.addEventListener('scroll',schedulePlace,true);
+    document.addEventListener('keydown',onKey,true);
+    window.addEventListener('hashchange',onExternalNavigation);
+    display();return true;
+  }
+  window.CodeZarioTour={start,get active(){return active;}};
+})();
