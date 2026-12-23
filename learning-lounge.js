@@ -152,11 +152,11 @@ function bindLessonPracticeResize(layout,pane,owner) {
   }
   grip.addEventListener('pointerdown',e=>{
    if(e.button!==0)return;
-   e.preventDefault();grip.focus();grip.setPointerCapture(e.pointerId);
+   e.preventDefault();grip.focus({preventScroll:true});grip.setPointerCapture(e.pointerId);layout.classList.add('lesson-practice-resizing');
    const start=horizontal?e.clientX:e.clientY,initial=current();
    grip.classList.add('dragging');
-   const move=event=>set(initial+(horizontal?start-event.clientX:isOutput?start-event.clientY:event.clientY-start));
-   const end=()=>{grip.classList.remove('dragging');grip.removeEventListener('pointermove',move);grip.removeEventListener('lostpointercapture',end);};
+   const move=event=>{event.preventDefault();set(initial+(horizontal?start-event.clientX:isOutput?start-event.clientY:event.clientY-start));};
+   const end=()=>{layout.classList.remove('lesson-practice-resizing');grip.classList.remove('dragging');grip.removeEventListener('pointermove',move);grip.removeEventListener('lostpointercapture',end);};
    grip.addEventListener('pointermove',move);
    grip.addEventListener('lostpointercapture',end);
   });

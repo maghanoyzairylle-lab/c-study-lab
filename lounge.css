@@ -238,7 +238,7 @@
 .lesson-resize-grip::before{content:"";display:block;background:currentColor;border-radius:3px;opacity:.75}
 .lesson-resize-width::before{width:3px;height:44px}
 .lesson-resize-height::before{width:46px;height:3px}
-.lesson-resize-grip:is(:hover,:focus-visible,.dragging){color:var(--blue);background:var(--tint);outline:1px solid var(--blue)}
+.lesson-resize-grip:is(:hover,:focus-visible,.dragging){color:var(--blue);outline:none}.lesson-resize-grip:is(:hover,.dragging)::before{opacity:1}.lesson-resize-grip:focus-visible::before{outline:2px solid var(--blue);outline-offset:3px}.lesson-practice-resizing,.lesson-practice-resizing *{user-select:none!important;-webkit-user-select:none!important}
 @media(max-width:850px){
  .lesson-practice-layout.practice-open{grid-template-columns:minmax(0,1fr);gap:12px}
  .lesson-practice-layout.practice-open>.lesson-resize-width{display:none}
