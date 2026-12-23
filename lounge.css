@@ -40,7 +40,7 @@
 .stage-copy p{font-size:14px;line-height:1.6}
 .stage-planned .stage-number{color:var(--muted)}
 .stage-action{justify-self:end;display:flex;align-items:center}
-.stage-topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:14px}
+.stage-topics{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;margin-top:14px}
 .stage-topics a{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap;min-width:0;border:1px solid var(--line);border-radius:7px;padding:8px 10px;font-size:13px;background:var(--bg)}
 .stage-topics a span:first-child{color:var(--muted);font-size:10px;text-transform:uppercase;font-weight:650;letter-spacing:.035em}
 .stage-topics a span:last-child{margin-left:auto;color:var(--blue)}
