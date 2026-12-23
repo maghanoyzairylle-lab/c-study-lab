@@ -39,15 +39,15 @@
   if (!LabAuth.configured) return fail('CodeZario accounts are not connected yet. This release is not available.');
   try {
     const account=await LabAuth.user();
-    if (!account) return location.replace(new URL('welcome.html',location.href));
+    if (!account) return location.replace(new URL('welcome.html?v=entrance-20261223-r6',location.href));
     const profile=await LabAuth.profile(account.id);
-    if (!profile || !LAB_THEMES.some(([id])=>id===profile.theme) || profile.language!=='c') return location.replace(new URL('welcome.html',location.href));
+    if (!profile || !LAB_THEMES.some(([id])=>id===profile.theme) || profile.language!=='c') return location.replace(new URL('welcome.html?v=entrance-20261223-r6',location.href));
     window.studyLabAccountId = account.id;
     renderAccount(account);
     const prefix='account:'+account.id+':';
     try { localStorage.setItem(prefix+'csit121-theme',profile.theme); } catch {}
     document.querySelector('#accountExit').onclick=async ()=>{
-      try { await LabAuth.signOut(); location.replace(new URL('welcome.html',location.href)); }
+      try { await LabAuth.signOut(); location.replace(new URL('welcome.html?v=entrance-20261223-r6',location.href)); }
       catch(error) { document.querySelector('#announcement').textContent=error.message; }
     };
     document.body.dataset.theme=profile.theme;
