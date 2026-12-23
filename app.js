@@ -456,7 +456,7 @@ function renderWorkspace(item, battle = false) {
     '<section class="pane code-pane" id="codePane"><header class="pane-bar editor-bar">' +
     (isLab ? '<div class="file-tab-strip"><div id="fileTabs" class="file-tabs"></div>' +
       '<button id="addFile" type="button" class="small quiet file-add" title="Add an empty C source or header" aria-label="Add an empty C source or header">+</button></div>' :
-      '<div id="fileTabs" class="file-tabs"></div>' + button('+ File', 'addFile', 'small quiet')) +
+      '<div id="fileTabs" class="file-tabs"></div>' + button('New tab', 'addFile', 'small quiet')) +
     '<div class="editor-tools">' + button('Settings', 'settings', 'small quiet') +
     button('Download', 'download', 'small quiet') + '</div></header>' +
     '<div id="editor" class="code-surface"></div><footer class="pane-actions editor-actions">' +
