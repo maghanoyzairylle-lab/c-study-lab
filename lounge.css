@@ -167,3 +167,8 @@
 .course-path .language-heading{justify-content:flex-start;align-items:flex-start}
 .course-path .language-title{margin-inline:0;width:fit-content;max-width:100%}
 .course-path .language-title > div:last-child{min-width:0}
+
+/* Align the language badge with the first title line, not the description. */
+.course-path .language-title{align-items:flex-start;gap:14px}
+.course-path .language-title .language-mark{width:52px;height:52px;font-size:23px;margin-top:2px}
+@media(max-width:520px){.course-path .language-title .language-mark{width:40px;height:40px;font-size:19px}}
