@@ -122,7 +122,13 @@
 .lesson-practice-layout.practice-open .lesson-contents button{width:auto;background:var(--raised)}
 .lesson-practice-layout .scratch-pane:not([hidden]){display:flex;position:sticky;top:12px;height:min(78vh,760px);min-height:460px;min-width:0;--grip-size:8px}
 .lesson-practice-layout .scratch-pane[hidden]{display:none}
-.lesson-practice-layout .scratch-body{grid-template-rows:minmax(0,1fr) 0 minmax(100px,25%)}
+.lesson-practice-layout .scratch-body{grid-template-rows:minmax(0,1fr) minmax(120px,30%);min-height:0;overflow:hidden}
+.lesson-practice-layout .scratch-editor-area{grid-row:1;min-height:0;overflow:hidden}
+.lesson-practice-layout .scratch-notes{grid-row:2;min-height:0;overflow:auto;border-top:1px solid var(--line);padding:12px;background:var(--bg);background:color-mix(in srgb,var(--surface) 78%,#000 22%);color:var(--text)}
+.lesson-practice-layout .scratch-notes h3{font-size:13px;margin:0 0 8px;color:var(--text)}
+.lesson-practice-layout .scratch-notes .transcript{margin:0;padding:0;border:0;background:transparent;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere}
+.lesson-practice-layout .scratch-notes [data-empty]{font-family:inherit;font-size:13px;color:var(--muted);white-space:normal}
+.lesson-practice-layout .scratch-notes #scratchReopen{margin-top:8px}
 .lesson-practice-layout .scratch-body>.grip{display:none}
 .lesson-practice-layout #scratchEditor{min-height:0;flex:1}
 .lesson-matched{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:20px}
