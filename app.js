@@ -171,7 +171,7 @@ function nextBattle(track, current) {
   const next = pool[Math.floor(Math.random() * pool.length)] || eligible[0];
   const base = track === '122' ? '#battle/122' : '#battle';
   if (!next) {
-    location.replace(track === '122' ? '#csit122' : '#study');
+    location.replace(track === '122' ? '#csit122' : '#c-foundations');
     return;
   }
   const target = base + '/' + next;
@@ -186,14 +186,14 @@ function renderCatalog() {
   const next = intermediate ? items.find(item => status(item) === 'In progress') ||
     items.find(item => status(item) === 'Not started') : null;
   const topics = [...new Set(items.map(item => item.module))];
-  view.innerHTML = '<section class="catalog course-catalog"><div class="course-hero">' +
+  view.innerHTML = '<section class="catalog course-catalog"><nav class="lounge-crumb" aria-label="Breadcrumb"><a href="#study">Study area</a><span>/</span><a href="#language/c">C programming</a></nav><div class="course-hero">' +
     '<div><p class="course-kicker">CODEZARIO · ' + (intermediate ? 'SEMESTER 2 PREVIEW' : 'SEMESTER 1 REVIEW') + '</p>' +
     '<h1>' + (intermediate ? 'Intermediate Programming' : 'C Foundations') + '</h1>' +
     '<p class="muted">' + (intermediate ? 'Start with a focused set of intermediate C programs and check exact output. This is a practice preview, not an official syllabus.' :
     'Review the first-semester lessons and exercises, from conditions through arrays.') + '</p></div>' +
     '<div class="course-meter"><strong>' + complete + ' / ' + items.length + '</strong><span>exercises complete</span></div></div>' +
     '<div class="course-tools-row"><nav class="course-tabs" aria-label="Course tracks">' +
-    '<a href="#study"' + (!intermediate ? ' aria-current="page"' : '') + '>CSIT 121 · Review</a>' +
+    '<a href="#c-foundations"' + (!intermediate ? ' aria-current="page"' : '') + '>CSIT 121 · Review</a>' +
     '<a href="#csit122"' + (intermediate ? ' aria-current="page"' : '') + '>CSIT 122 · Practice</a></nav>' +
     '<div class="catalog-actions course-shortcuts"><a class="quiet" href="' +
     (intermediate ? '#battle/122' : '#battle') + '">C Battle Royal</a>' +
@@ -412,7 +412,7 @@ function renderWorkspace(item, battle = false) {
     (isLab ? '<a class="back" href="#study">← Study area</a>' + button('Exercises', 'workspaceSidebarToggle', 'quiet small') +
       button('Reset layout', 'resetLayout', 'quiet small') :
       button('Exercises', 'workspaceSidebarToggle', 'quiet small') +
-      '<a class="back" href="' + (item.track === '122' ? '#csit122' : '#study') + '">← Study area</a><span class="crumb">' +
+      '<a class="back" href="' + (item.track === '122' ? '#csit122' : '#c-foundations') + '">← Study area</a><span class="crumb">' +
       escape(battle ? 'C Battle Royal · CSIT ' + (item.track || '121') : item.module + ' / ' + difficulty(item)) + '</span>') +
     (item ? '<span class="work-progress">' + escape(status(item)) + '</span>' +
       '<div class="workspace-actions" role="group" aria-label="Layout controls">' +
@@ -607,7 +607,7 @@ function finishPractice(w) {
   const summary = score ? 'Last full check: ' + score.passed + ' of ' + score.total + ' tests passed.' :
     'You have not run a full check for this exercise.';
   showDialog('Finish practice', '<p>' + escape(summary) + '</p><p>Your draft and run history stay in this browser.</p>',
-    'Back to study area', () => { location.hash = w.item?.track === '122' ? '#csit122' : '#study'; });
+    'Back to study area', () => { location.hash = w.item?.track === '122' ? '#csit122' : '#c-foundations'; });
 }
 
 function renderFiles(w) {
@@ -1406,7 +1406,7 @@ async function interactiveRun(w) {
 
 function renderFinals() {
   const exercises = allItems.filter(item => item.bundled);
-  view.innerHTML = '<section class="catalog"><div class="catalog-head"><div><a class="back" href="#study">← Study area</a>' +
+  view.innerHTML = '<section class="catalog"><div class="catalog-head"><div><a class="back" href="#c-foundations">← Study area</a>' +
     '<h1>Finals practice</h1><p class="muted">Original questions that review core C programming skills.</p></div>' +
     '</div>' +
     (exercises.length ? '<ol class="finals-list">' + exercises.map(item =>
@@ -1418,7 +1418,7 @@ function renderFinals() {
 }
 
 function renderLessons() {
-  view.innerHTML = '<section class="catalog"><div class="catalog-head"><div><a class="back" href="#study">← Study area</a>' +
+  view.innerHTML = '<section class="catalog"><div class="catalog-head"><div><a class="back" href="#c-foundations">← Study area</a>' +
     '<h1>C lesson notes</h1><p class="muted">Read a concept, then try a linked exercise.</p></div></div>' +
     studyLessons.map((lesson, index) => '<details class="module lesson"' + (index === 0 ? ' open' : '') +
       '><summary><span class="module-index">' + String(index + 1).padStart(2, '0') + '</span><strong>' +
@@ -1458,20 +1458,25 @@ function route() {
     return;
   }
   if (battle) battleSeen[battleTrack].add(item.id);
-  get('studyLink').href = path === 'csit122' || item?.track === '122' ? '#csit122' : '#study';
+  get('studyLink').href = '#study';
   get('studyLink').setAttribute('aria-current', path !== 'playground' ? 'page' : 'false');
   get('playgroundLink').setAttribute('aria-current', path === 'playground' ? 'page' : 'false');
   document.body.classList.toggle('in-workspace', Boolean(item || path === 'playground'));
   if (item || path === 'playground') renderWorkspace(item, battle);
+  else if (parts[0] === 'language') renderLanguagePath(parts[1]);
+  else if (parts[0] === 'lesson' && /^\d+$/.test(parts[1] || '')) renderIndividualLesson(Number(parts[1]));
   else if (path === 'lessons') renderLessons();
   else if (path === 'finals') renderFinals();
-  else {
-    const nextTrack = path === 'csit122' ? '122' : '121';
-    if (catalog.track !== nextTrack) {
-      Object.assign(catalog, { track: nextTrack, query: '', filter: 'all', topic: 'all', scroll: 0 });
+  else if (parts[0] === 'c-foundations' || parts[0] === 'csit122') {
+    const nextTrack = parts[0] === 'csit122' ? '122' : '121';
+    let requestedTopic = 'all';
+    try {if(parts[1]) requestedTopic=decodeURIComponent(parts.slice(1).join('/'));} catch {}
+    if(!allItems.some(x=>(x.track||'121')===nextTrack&&x.module===requestedTopic))requestedTopic='all';
+    if (catalog.track !== nextTrack || catalog.topic !== requestedTopic) {
+      Object.assign(catalog, { track: nextTrack, query: '', filter: 'all', topic: requestedTopic, scroll: 0 });
     }
     renderCatalog();
-  }
+  } else renderLanguageLounge();
 }
 
 window.addEventListener('hashchange', route);

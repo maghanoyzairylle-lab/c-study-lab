@@ -39,15 +39,15 @@
   if (!LabAuth.configured) return fail('CodeZario accounts are not connected yet. This release is not available.');
   try {
     const account=await LabAuth.user();
-    if (!account) return location.replace(new URL('welcome.html?v=entrance-20261223-r7',location.href));
+    if (!account) return location.replace(new URL('welcome.html?v=lounge-v1',location.href));
     const profile=await LabAuth.profile(account.id);
-    if (!profile || !LAB_THEMES.some(([id])=>id===profile.theme) || profile.language!=='c') return location.replace(new URL('welcome.html?v=entrance-20261223-r7',location.href));
+    if (!profile || !LAB_THEMES.some(([id])=>id===profile.theme) || profile.language!=='c') return location.replace(new URL('welcome.html?v=lounge-v1',location.href));
     window.studyLabAccountId = account.id;
     renderAccount(account);
     const prefix='account:'+account.id+':';
     try { localStorage.setItem(prefix+'csit121-theme',profile.theme); } catch {}
     document.querySelector('#accountExit').onclick=async ()=>{
-      try { await LabAuth.signOut(); location.replace(new URL('welcome.html?v=entrance-20261223-r7',location.href)); }
+      try { await LabAuth.signOut(); location.replace(new URL('welcome.html?v=lounge-v1',location.href)); }
       catch(error) { document.querySelector('#announcement').textContent=error.message; }
     };
     document.body.dataset.theme=profile.theme;
@@ -56,7 +56,7 @@
     window.studyLabBrowserRunner=import('./study-c-runner.mjs');
     await window.studyLabBrowserRunner;
     const app=document.createElement('script');
-    app.src='app.js?v=qa-v2';
+    app.src='app.js?v=lounge-v1';
     app.onerror=()=>{hold.hidden=false;fail('CodeZario could not load. Please reload.');};
     // The workspace needs a visible editor container before Ace measures it.
     content.hidden=false;

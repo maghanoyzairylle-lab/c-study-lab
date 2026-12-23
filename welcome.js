@@ -50,7 +50,7 @@ function setupThemeCards() {
 
 function render(focusHeading = false) {
   stepsList.hidden = step === 0;
-  welcomeExit.href = account && language === 'c' ? './#study' : 'about.html?v=entrance-20261223-r7';
+  welcomeExit.href = account && language === 'c' ? './?v=lounge-v1#study' : 'about.html?v=entrance-20261223-r7';
   welcomeExit.textContent = account && language === 'c' ? 'Back to workspace' : 'About CodeZario';
   steps.forEach((entry,index) => {
     if (step === index) entry.setAttribute('aria-current','step');
@@ -85,11 +85,22 @@ function render(focusHeading = false) {
   } else if (step === 1) {
     stage.innerHTML = '<p class="setup-kicker">APPEARANCE</p><h1 id="stage-title" tabindex="-1">Pick your workspace colors</h1><p class="setup-intro">Every choice updates the preview. You can change your theme later.</p>' +
       '<fieldset class="theme-picks"><legend class="sr-only">Workspace theme</legend><div id="themeOptions"></div></fieldset>' +
-      '<div class="setup-actions"><button class="quiet" id="setupBack">Back</button><button class="primary" id="setupContinue">Continue</button></div>';
+      '<p id="setup-error" class="setup-error" role="alert"></p><div class="setup-actions"><button class="quiet" id="setupBack">Back</button><button class="primary" id="setupContinue">Enter study area</button></div>';
     setupThemeCards();
     document.querySelector('#setupBack').hidden = !language;
-    document.querySelector('#setupBack').onclick = () => { location.assign('./#study'); };
-    document.querySelector('#setupContinue').onclick = () => { step = 2; render(true); };
+    document.querySelector('#setupBack').onclick = () => { location.assign('./?v=lounge-v1#study'); };
+    document.querySelector('#setupContinue').onclick = async () => {
+      if(!account)return;
+      const button=document.querySelector('#setupContinue');
+      button.disabled=true;
+      try {
+        await LabAuth.saveProfile(account.id,theme,'c');
+        location.assign('./?v=lounge-v1#study');
+      }catch(error){
+        document.querySelector('#setup-error').textContent=error.message;
+        button.disabled=false;
+      }
+    };
   } else {
     stage.innerHTML = '<p class="setup-kicker">LANGUAGE</p><h1 id="stage-title" tabindex="-1">What do you want to learn?</h1><p class="setup-intro">C is the only language in CodeZario for now.</p>' +
       '<fieldset class="theme-picks"><legend class="sr-only">Programming language</legend><label class="language-choice"><input type="radio" name="program-language" value="c"><span class="language-icon" aria-hidden="true">C</span><span><strong>C programming</strong><small>CSIT 121 review and CSIT 122 practice</small></span></label></fieldset>' +
@@ -105,7 +116,7 @@ function render(focusHeading = false) {
       enter.disabled = true;
       try {
         await LabAuth.saveProfile(account.id, theme, language);
-        location.assign('./#csit122');
+        location.assign('./?v=lounge-v1#study');
       } catch(error) {
         document.querySelector('#setup-error').textContent = error.message;
         enter.disabled = false;
@@ -125,7 +136,7 @@ showTheme(theme);
       const profile = await LabAuth.profile(account.id);
       let returned=false;
       try {returned=sessionStorage.getItem('codezario-auth-return')==='1';sessionStorage.removeItem('codezario-auth-return');} catch {}
-      if (returned && profile && allowed.has(profile.theme) && profile.language==='c') {location.replace('./#study');return;}
+      if (returned && profile && allowed.has(profile.theme) && profile.language==='c') {location.replace('./?v=lounge-v1#study');return;}
       if (profile && allowed.has(profile.theme)) showTheme(profile.theme);
       language = profile?.language;
       step = 1;

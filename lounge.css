@@ -1,0 +1,52 @@
+/* The study lounge and language roadmaps use the selected workspace theme. */
+.lounge{max-width:1240px;padding:38px 24px 64px}
+.lounge-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:30px}
+.lounge-heading h1{font-size:clamp(30px,4.5vw,48px);margin:5px 0 8px;letter-spacing:-.045em}
+.lounge-heading .muted{line-height:1.6;max-width:65ch}
+.lounge-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.language-card{min-width:0;display:flex;flex-direction:column;gap:12px;padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.language-card-active{border-color:var(--blue)}
+.language-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.language-mark{display:grid;place-items:center;width:48px;height:48px;border-radius:10px;font:700 21px var(--mono);flex:none;background:#dbe6f9;color:#23457a}
+.language-mark-python{background:#dce6f0;color:#244f7a}
+.language-mark-javascript{background:#f4df9e;color:#4d3a06}
+.language-mark-cpp{background:#d9e6f8;color:#3157a2}
+.language-mark-java{background:#f7d9cb;color:#8e3b1f}
+.language-status{font-size:11px;font-weight:650;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.language-status-live{color:var(--blue);border-color:var(--blue)}
+.language-card h2{font-size:21px;letter-spacing:-.02em}
+.language-card p{color:var(--muted);line-height:1.55;font-size:14px}
+.language-card .language-plan-note{margin-top:auto;font-size:12px}
+.language-progress{margin-top:auto}
+.language-progress-label{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);gap:8px;margin-bottom:6px}
+.language-progress progress{display:block;width:100%;height:8px;accent-color:var(--blue)}
+.language-open{display:flex;align-items:center;justify-content:space-between;padding:10px 13px;border-radius:7px;font-size:13px;font-weight:650;border:1px solid var(--line)}
+.language-open.primary{background:var(--blue);color:var(--on-accent);border-color:var(--blue)}
+.language-open:hover{filter:brightness(1.05)}
+.lounge-shortcuts{margin-top:22px;padding:18px;border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;justify-content:space-between;gap:18px;background:var(--surface)}
+.lounge-shortcuts>div:last-child,.c-course-tools{display:flex;flex-wrap:wrap;gap:8px}
+.lounge-crumb{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;margin-bottom:18px}
+.lounge-crumb a{color:var(--blue)}
+.lounge-crumb a:hover{text-decoration:underline}
+.language-title{display:flex;gap:16px;align-items:center}
+.language-title .language-mark{width:64px;height:64px;font-size:25px}
+.language-title h1{margin:2px 0 4px}
+.c-course-tools{margin-bottom:24px;align-items:center}
+.c-course-tools a.primary{display:inline-flex;align-items:center;padding:8px 12px;border-radius:6px;font-weight:650;font-size:13px}
+.stage-list{display:grid;gap:12px}
+.stage-card{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:start;gap:14px;padding:19px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.stage-number{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--line);border-radius:8px;font:650 15px var(--mono);color:var(--blue);background:var(--raised)}
+.stage-copy h2{font-size:19px;margin:0 0 4px}
+.stage-copy p{font-size:14px;line-height:1.6}
+.stage-planned .stage-number{color:var(--muted)}
+.stage-action{justify-self:end;display:flex;align-items:center}
+.stage-topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:14px}
+.stage-topics a{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap;min-width:0;border:1px solid var(--line);border-radius:7px;padding:8px 10px;font-size:13px;background:var(--bg)}
+.stage-topics a span:first-child{color:var(--muted);font-size:10px;text-transform:uppercase;font-weight:650;letter-spacing:.035em}
+.stage-topics a span:last-child{margin-left:auto;color:var(--blue)}
+.stage-topics a:hover{border-color:var(--blue)}
+.roadmap-footer,.roadmap-notice{margin:19px 0;color:var(--muted);font-size:13px}
+.roadmap-notice{padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.lesson-practice-heading{margin-top:24px;font-size:18px}
+@media(max-width:870px){.lounge-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lounge-heading,.lounge-shortcuts{align-items:flex-start;flex-direction:column}.stage-card{grid-template-columns:38px minmax(0,1fr)}.stage-action{grid-column:2;justify-self:start}.stage-card>.language-status{grid-column:2;justify-self:start}}
+@media(max-width:520px){.lounge{padding:24px 16px 48px}.lounge-grid{grid-template-columns:1fr}.stage-topics{grid-template-columns:1fr}.stage-card{gap:10px;padding:14px}.language-title .language-mark{width:48px;height:48px}.language-card{padding:16px}.lounge-heading h1{font-size:33px}.stage-copy h2{font-size:17px}}
