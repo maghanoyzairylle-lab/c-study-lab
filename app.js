@@ -142,7 +142,7 @@ function difficulty(item) {
 }
 
 function trackItems() {
-  return allItems.filter(item => (item.track || '121') === catalog.track);
+  return catalog.track === 'all' ? allItems : allItems.filter(item => (item.track || '121') === catalog.track);
 }
 
 function matchingItems() {
@@ -171,7 +171,7 @@ function nextBattle(track, current) {
   const next = pool[Math.floor(Math.random() * pool.length)] || eligible[0];
   const base = track === '122' ? '#battle/122' : '#battle';
   if (!next) {
-    location.replace(track === '122' ? '#csit122' : '#c-foundations');
+    location.replace('#language/c/exercises');
     return;
   }
   const target = base + '/' + next;
@@ -412,7 +412,7 @@ function renderWorkspace(item, battle = false) {
     (isLab ? '<a class="back" href="#playground">← Playground languages</a><span class="crumb">C Playground</span>' + button('Exercises', 'workspaceSidebarToggle', 'quiet small') +
       button('Reset layout', 'resetLayout', 'quiet small') :
       button('Exercises', 'workspaceSidebarToggle', 'quiet small') +
-      '<a class="back" href="' + (item.track === '122' ? '#csit122' : '#c-foundations') + '">← Exercises</a><span class="crumb">' +
+      '<a class="back" href="' + '#language/c/exercises' + '">← Exercises</a><span class="crumb">' +
       escape(battle ? 'C Battle Royal · CSIT ' + (item.track || '121') : item.module + ' / ' + difficulty(item)) + '</span>') +
     (item ? '<span class="work-progress">' + escape(status(item)) + '</span>' +
       '<div class="workspace-actions" role="group" aria-label="Layout controls">' +
@@ -607,7 +607,7 @@ function finishPractice(w) {
   const summary = score ? 'Last full check: ' + score.passed + ' of ' + score.total + ' tests passed.' :
     'You have not run a full check for this exercise.';
   showDialog('Finish practice', '<p>' + escape(summary) + '</p><p>Your draft and run history stay in this browser.</p>',
-    'Back to study area', () => { location.hash = w.item?.track === '122' ? '#csit122' : '#c-foundations'; });
+    'Back to study area', () => { location.hash = '#language/c/exercises'; });
 }
 
 function renderFiles(w) {
@@ -1406,7 +1406,7 @@ async function interactiveRun(w) {
 
 function renderFinals() {
   const exercises = allItems.filter(item => item.bundled);
-  view.innerHTML = '<section class="catalog"><div class="catalog-head"><div><a class="back" href="#c-foundations">← C exercises</a>' +
+  view.innerHTML = '<section class="catalog"><div class="catalog-head"><div><a class="back" href="#language/c/exercises">← C exercises</a>' +
     '<h1>Finals practice</h1><p class="muted">Original questions that review core C programming skills.</p></div>' +
     '</div>' +
     (exercises.length ? '<ol class="finals-list">' + exercises.map(item =>
@@ -1418,7 +1418,7 @@ function renderFinals() {
 }
 
 function renderLessons() {
-  view.innerHTML = '<section class="catalog"><div class="catalog-head"><div><a class="back" href="#c-foundations">← Study area</a>' +
+  view.innerHTML = '<section class="catalog"><div class="catalog-head"><div><a class="back" href="#language/c">← Back</a>' +
     '<h1>C lesson notes</h1><p class="muted">Read a concept, then try a linked exercise.</p></div></div>' +
     studyLessons.map((lesson, index) => '<details class="module lesson"' + (index === 0 ? ' open' : '') +
       '><summary><span class="module-index">' + String(index + 1).padStart(2, '0') + '</span><strong>' +
@@ -1440,6 +1440,10 @@ function validStudyDestination(hash) {
   const path=hash.slice(1),parts=path.split('/');
   if(path==='study'||path==='lessons'||path==='finals')return hash;
   if(parts[0]==='language'&&parts.length===2&&languageCourses.some(course=>course.id===parts[1]))return hash;
+  if(parts[0]==='language'&&parts[1]==='c'&&parts[2]==='exercises'){
+    if(parts.length===3)return hash;
+    try{if(allItems.some(item=>item.module===decodeURIComponent(parts.slice(3).join('/'))))return hash;}catch{}
+  }
   if(parts[0]==='lesson'&&parts.length===2&&/^\d+$/.test(parts[1])&&studyLessons[Number(parts[1])])return hash;
   if(parts[0]==='exercise'&&parts.length===2&&allItems.some(item=>item.id===parts[1]))return hash;
   if(parts[0]==='battle'){
@@ -1505,7 +1509,7 @@ function route() {
   document.body.classList.toggle('in-workspace', Boolean(item || cPlayground));
   if (item || cPlayground) renderWorkspace(item, battle);
   else if (playgroundRoute) renderPlaygroundLounge();
-  else if (parts[0] === 'language') renderLanguagePath(parts[1]);
+  else if (parts[0] === 'language') renderLanguagePath(parts[1],parts[2],parts.slice(3).join('/'));
   else if (parts[0] === 'lesson' && /^\d+$/.test(parts[1] || '')) renderIndividualLesson(Number(parts[1]));
   else if (path === 'lessons') renderLessons();
   else if (path === 'finals') renderFinals();
