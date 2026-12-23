@@ -61,10 +61,10 @@
     document.body.dataset.theme=selectedTheme;
     hold.textContent='Loading your workspace…';
     await window.studyLabIsolation;
-    window.studyLabBrowserRunner=import('./study-c-runner.mjs?v=check-feedback-v1');
+    window.studyLabBrowserRunner=import('./study-c-runner.mjs?v=overnight-qa-v1');
     await window.studyLabBrowserRunner;
     const app=document.createElement('script');
-    app.src='app.js?v=reset-practice-v1';
+    app.src='app.js?v=overnight-qa-v1';
     app.onerror=()=>{hold.hidden=false;fail('CodeZario could not load. Please reload.');};
     // The workspace needs a visible editor container before Ace measures it.
     content.hidden=false;
@@ -75,5 +75,6 @@
     document.head.append(app);
   } catch(error) { fail(error.message); }
 })();
+
 
 

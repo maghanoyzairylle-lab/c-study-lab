@@ -24,24 +24,44 @@ function rememberProgram(key, program) {
 const available = () => Boolean(window.crossOriginIsolated && typeof SharedArrayBuffer === 'function');
 const system = () => sysroot ||= fetchWASIFS(new URL('./vendor/runno/langs/clang-fs.tar.gz', import.meta.url).href).catch(error => { sysroot=null; throw error; });
 const clock = () => new Date();
+const validFilename = /^[a-zA-Z0-9_-]{1,44}\.[ch]$/;
+const validProgramLabel = /^[a-zA-Z0-9_-]{1,46}\.c$/;
+const validHeaderFilename = /^[a-zA-Z0-9_-]{1,46}\.h$/;
 
-function filesFS(files) {
+function plainTerminalText(value) {
+  return value
+    .replace(/(?:\x1b\]|\x9d)[^\x07\x1b\x9c]*(?:\x07|\x1b\\|\x9c)/g, '')
+    .replace(/(?:\x1b[PX^_]|[\x90\x98\x9e\x9f])[^\x1b\x9c]*(?:\x1b\\|\x9c)/g, '')
+    .replace(/(?:\x1b\[|\x9b)[0-?]*[ -/]*[@-~]|\x1b[ -/]*[@-Z\\-_]/g, '');
+}
+
+function filesFS(files, filename, programPath) {
   if (!files || typeof files !== 'object' || !Object.hasOwn(files,'main.c')) throw new Error('Provide main.c.');
+  if (typeof filename !== 'string' || !validProgramLabel.test(filename) ||
+      (programPath !== 'main.c' && Object.hasOwn(files, programPath))) {
+    throw new Error('Use a valid .c filename for the selected program.');
+  }
   const rows=Object.entries(files);
   if(rows.length>10) throw new Error('Use up to ten files.');
   return Object.fromEntries(rows.map(([name,contents])=>{
-    if(!/^[a-zA-Z0-9_-]{1,44}\.[ch]$/.test(name)||typeof contents!=='string'||text.encode(contents).length>MAX_SOURCE) throw new Error('Use short .c and .h filenames and files under 24 KB.');
+    const validName = validFilename.test(name) || validHeaderFilename.test(name);
+    if (!validName || typeof contents !== 'string' || text.encode(contents).length > MAX_SOURCE) {
+      throw new Error('Use short .c and .h filenames and files under 24 KB.');
+    }
     // WASI stdout may be buffered even for a terminal. Initialize unbuffered
     // output before main, preserving learner source and diagnostic line numbers.
-    const source = name==='main.c' ? '#include <stdio.h>\n__attribute__((constructor)) static void __codezario_unbuffered_stdio(void) { setvbuf(stdout, NULL, _IONBF, 0); }\n#line 1 "main.c"\n' + contents : contents;
-    return ['/'+name,{path:name,mode:'string',content:source,timestamps:{access:clock(),modification:clock(),change:clock()}}];
+    const source = name==='main.c' ? '#include <stdio.h>\n__attribute__((constructor)) static void __codezario_unbuffered_stdio(void) { setvbuf(stdout, NULL, _IONBF, 0); }\n#line 1 "' + filename + '"\n' + contents : contents;
+    const path = name==='main.c' ? programPath : name;
+    return ['/'+path,{path,mode:'string',content:source,timestamps:{access:clock(),modification:clock(),change:clock()}}];
   }));
 }
 function createJob() {
   return {output:'',diagnostic:'',transcript:'',done:false,exit:null,host:null,stopped:false,queue:[],queuedBytes:0,reason:null,phase:'loading'};
 }
 function stop(job, reason) {
+  if (job.stopped || job.done) return;
   job.stopped=true; job.reason=reason;
+  job.cancelLoad?.();
   try { job.host?.kill(); } catch {}
 }
 function write(job, key, chunk) {
@@ -53,7 +73,8 @@ function write(job, key, chunk) {
   if(String(chunk).length>room) stop(job,'Output limit reached.');
 }
 function snapshot(job) {
-  return { output:job.output, diagnostic:job.diagnostic, transcript:job.transcript, done:job.done, exit:job.exit, phase:job.phase };
+  return { output:job.output, diagnostic:plainTerminalText(job.diagnostic), transcript:plainTerminalText(job.transcript),
+    done:job.done, exit:job.exit, phase:job.phase };
 }
 async function consumeInput(job, host, eof) {
   const view=new DataView(host.stdinBuffer);
@@ -87,17 +108,23 @@ async function one(job, command, fs, seconds, inputMode) {
     finally { clearTimeout(deadline); if(job.host===host) job.host=null; }
   } finally { if(blob) URL.revokeObjectURL(blob); }
 }
-async function execute(job, files, inputMode) {
+async function execute(job, files, inputMode, filename) {
   try {
-    const sources=filesFS(files);
-    const key=JSON.stringify(Object.entries(files).sort(([a],[b])=>a.localeCompare(b)));
-    const template=commandsForRuntime('clang','/main.c');
+    // Older drafts allowed a 48-character tab name. Keep its source label while using a short file on disk.
+    const programPath = typeof filename === 'string' && validFilename.test(filename) ? filename : 'main.c';
+    const sources=filesFS(files, filename, programPath);
+    const key=JSON.stringify([filename, Object.entries(files).sort(([a],[b])=>a.localeCompare(b))]);
+    const template=commandsForRuntime('clang','/'+programPath);
     let program=cachedProgram(key);
     if(!program) {
       job.phase='loading';
       const base=await Promise.race([system(),new Promise((_,reject)=>{
+        job.cancelLoad=()=>reject(new Error(job.reason));
         job.loadTimer=setTimeout(()=>reject(new Error('The compiler download did not finish. Try again.')),25000);
-      })]).finally(()=>clearTimeout(job.loadTimer));
+      })]).finally(()=>{
+        clearTimeout(job.loadTimer);
+        job.cancelLoad=null;
+      });
       if(job.stopped) throw new Error(job.reason);
       job.phase='compiling';
       const [compile,link]=template.prepare;
@@ -134,19 +161,27 @@ async function request(path, body={}) {
   if(path==='/api/prewarm') { void system().catch(()=>{}); return {ok:true}; }
   for(const [id,job] of jobs) if(job.done && Date.now()-job.ended>120000) jobs.delete(id);
   if(path==='/api/batch'||path==='/api/start') {
-    if(pendingBatch.size || [...jobs.values()].some(job=>!job.done)) throw new Error('Finish your current run first.');
+    if([...pendingBatch, ...jobs.values()].some(job=>!job.done && !job.stopped)) throw new Error('Finish your current run first.');
     const job=createJob();
+    const filename=body.filename ?? 'main.c';
     const mode=path==='/api/batch'?'batch':'interactive';
     if(mode==='batch') {
       const input=body.input??'';
       if(typeof input!=='string'||text.encode(input).length>MAX_INPUT) throw new Error('Input is too long.');
+      const signal = body.signal;
+      signal?.throwIfAborted();
       if(input) {job.queue.push(input);job.queuedBytes=text.encode(input).length;}
+      const cancel = () => stop(job, 'Stopped.');
+      signal?.addEventListener('abort', cancel, { once: true });
       pendingBatch.add(job);
-      try {await execute(job,body.files,mode);return snapshot(job);}
-      finally {pendingBatch.delete(job);}
+      try {await execute(job,body.files,mode,filename);return snapshot(job);}
+      finally {
+        signal?.removeEventListener('abort', cancel);
+        pendingBatch.delete(job);
+      }
     }
     const id=crypto.randomUUID(); jobs.set(id,job);
-    void execute(job,body.files,mode);
+    void execute(job,body.files,mode,filename);
     return {id};
   }
   const id=path.startsWith('/api/run/')?path.slice('/api/run/'.length):body.id;
@@ -167,4 +202,5 @@ async function request(path, body={}) {
   throw new Error('Unknown runner action.');
 }
 export {request,available};
+
 

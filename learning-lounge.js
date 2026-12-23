@@ -122,7 +122,87 @@ function lessonLineGuide(topic){
  return '<section class="lesson-line-guide" aria-label="Code explained line by line"><h3>What each line does</h3><p class="muted">Read the code and the explanation together. You can come back here whenever you forget a symbol.</p><ol class="lesson-line-list">'+lines.map((line,i)=>'<li class="lesson-line-row"><span class="lesson-line-number">'+(i+1)+'</span><code class="ace-study lesson-line-source">'+(line.trim()?highlightedLessonCode(line):'<span class="muted">Blank line</span>')+'</code><span class="lesson-line-note">'+lessonReadableText(topic.lineNotes[i]||'')+'</span></li>').join('')+'</ol></section>';
 }
 
-function bindLessonPracticeResize(layout,pane,owner) {
+function renderLessonLocalExample(example){
+ if(!Array.isArray(example?.files)||!example.files.length)return '';
+ const files=example.files.map(file=>{
+  const name=escape(file.name);
+  const guide=lessonLineGuide(file);
+  const notes=guide?'<details class="lesson-local-notes"><summary>Line notes for '+name+'</summary>'+guide+'</details>':'';
+  return '<section class="lesson-example lesson-local-file"><div class="lesson-example-head"><h3>'+name+'</h3>'+
+   '<button type="button" class="quiet small" data-copy-local-file aria-label="Copy '+name+'">Copy code</button></div>'+
+   '<pre class="lesson-code ace-study" tabindex="0" aria-label="'+name+' source"><code>'+highlightedLessonCode(file.code)+'</code></pre>'+notes+'</section>';
+ }).join('');
+ return '<details class="lesson-local-example"><summary>Run locally, not in CodeZario Practice</summary>'+
+  '<div class="lesson-local-build">'+files+
+  '<div class="lesson-example"><p class="lesson-example-label">Local terminal command</p>'+
+  '<pre class="lesson-code lesson-local-command" tabindex="0" aria-label="Local terminal command"><code>'+escape(example.command)+'</code></pre>'+
+  '<p class="lesson-example-label">Expected stdout</p><pre class="lesson-output" aria-label="Expected stdout">'+escape(example.output)+'</pre></div></div></details>';
+}
+
+async function copyLessonCode(button,source){
+ try{await navigator.clipboard.writeText(source);button.textContent='Copied';}
+ catch{button.textContent='Select and copy';}
+}
+
+const lessonResourceTopics = [
+ ['Problem solving','c_problem_solving'], ['C syntax','c_syntax'], ['User input','c_user_input'],
+ ['Operators','c_operators'], ['Strings','c_strings'], ['The standard library','c_ref_stdlib'],
+ ['Type conversion','c_type_conversion'], ['Functions','c_functions'], ['Conditions','c_conditions'],
+ ['Loops','c_while_loop'], ['Arrays','c_arrays'], ['Pointers','c_pointers'], ['Structures','c_structs'],
+ ['Recursion','c_functions_recursion'], ['Memory management','c_memory_management'],
+ ['Writing to files','c_files_write'], ['Input validation','c_input_validation'],
+ ['Organizing C programs','c_organize_code'], ['Bitwise operators','c_bitwise_operators'],
+ ['Searching','c_dsa_search'], ['Data structures','c_dsa'], ['Introduction to C','c_intro'],
+ ['Get started with C','c_getstarted']
+];
+const lessonAdvancedReference = 'https://www.open-std.org/JTC1/SC22/WG14/www/docs/n1570.pdf';
+
+function renderLessonResources(lesson,index){
+ const links=[];
+ for(const resource of Array.isArray(lesson.resourceLinks)?lesson.resourceLinks:[]){
+  const [label,href]=Array.isArray(resource)?resource:[resource?.label??resource?.title??resource?.name??resource?.text,resource?.href??resource?.url];
+  if(typeof label!=='string'||!label.trim()||typeof href!=='string')continue;
+  try{
+   const url=new URL(href);
+   if(url.protocol==='https:'&&!/n1570/i.test(url.pathname)&&!links.some(([,value])=>value===url.href))links.push([label,url.href]);
+  }catch{}
+ }
+ if(!links.length){
+  const [label,page]=lessonResourceTopics[index]||['W3Schools C tutorial','index'];
+  links.push([label,'https://www.w3schools.com/c/'+page+'.php']);
+ }
+ links.push(['WG14 N1570 C11 draft (optional advanced reference, PDF)',lessonAdvancedReference]);
+ return '<section class="lesson-sources" aria-labelledby="lessonResourcesTitle"><h2 id="lessonResourcesTitle">Further reading</h2><ul>'+links.map(([label,href])=>'<li><a href="'+escape(href)+'" target="_blank" rel="noopener noreferrer">'+escape(label)+'</a></li>').join('')+'</ul></section>';
+}
+
+function bindLessonPracticeInput(input,compact){
+ const viewport=window.visualViewport;
+ input.addEventListener('focus',()=>{
+  if(!compact.matches||!matchMedia('(any-pointer: coarse)').matches)return;
+  const listeners=new AbortController();
+  const options={signal:listeners.signal};
+  let frame;
+  function reveal(){
+   cancelAnimationFrame(frame);
+   frame=requestAnimationFrame(()=>{
+    if(!input.isConnected||document.activeElement!==input||!compact.matches)return;
+    const rect=input.getBoundingClientRect();
+    const top=viewport?.offsetTop??0;
+    const bottom=top+(viewport?.height??window.innerHeight);
+    if(rect.bottom>bottom-12)window.scrollBy(0,rect.bottom-bottom+12);
+    else if(rect.top<top+12)window.scrollBy(0,rect.top-top-12);
+   });
+  }
+  viewport?.addEventListener('resize',reveal,options);
+  viewport?.addEventListener('scroll',reveal,options);
+  window.addEventListener('resize',reveal,options);
+  input.addEventListener('blur',()=>listeners.abort(),{once:true,...options});
+  window.addEventListener('hashchange',()=>listeners.abort(),{once:true,...options});
+  reveal();
+ });
+}
+
+function bindLessonPracticeResize(layout,pane,owner,compact) {
  const makeGrip=(axis,label,orientation)=>{
   const grip=document.createElement('div');
   grip.className='lesson-resize-grip lesson-resize-'+axis;
@@ -142,7 +222,7 @@ function bindLessonPracticeResize(layout,pane,owner) {
   const horizontal=axis==='width', isOutput=axis==='output', target=layout;
   const property='--lesson-practice-'+axis;
   const current=()=>isOutput?pane.querySelector('.scratch-notes').getBoundingClientRect().height:pane.getBoundingClientRect()[axis];
-  const bounds=()=>isOutput?[100,Math.max(100,scratchBody.clientHeight-110)]:horizontal?[320,Math.max(320,layout.clientWidth-268)]:[380,matchMedia('(max-width:850px)').matches?1000:Math.max(460,window.innerHeight-24)];
+  const bounds=()=>isOutput?[170,Math.max(170,scratchBody.clientHeight-80)]:horizontal?[320,Math.max(320,layout.clientWidth-290)]:[470,compact.matches?1000:Math.max(470,window.innerHeight-24)];
   function set(value){
    const [min,max]=bounds();
    target.style.setProperty(property,Math.round(Math.min(max,Math.max(min,value)))+'px');
@@ -151,14 +231,23 @@ function bindLessonPracticeResize(layout,pane,owner) {
    resizeEditor();
   }
   grip.addEventListener('pointerdown',e=>{
-   if(e.button!==0)return;
-   e.preventDefault();grip.focus({preventScroll:true});grip.setPointerCapture(e.pointerId);layout.classList.add('lesson-practice-resizing');
+   if(e.button!==0||!e.isPrimary)return;
+   if(e.pointerType==='mouse')e.preventDefault();
+   grip.focus({preventScroll:true});grip.setPointerCapture(e.pointerId);layout.classList.add('lesson-practice-resizing');
    const start=horizontal?e.clientX:e.clientY,initial=current();
    grip.classList.add('dragging');
-   const move=event=>{event.preventDefault();set(initial+(horizontal?start-event.clientX:isOutput?start-event.clientY:event.clientY-start));};
-   const end=()=>{layout.classList.remove('lesson-practice-resizing');grip.classList.remove('dragging');grip.removeEventListener('pointermove',move);grip.removeEventListener('lostpointercapture',end);};
-   grip.addEventListener('pointermove',move);
-   grip.addEventListener('lostpointercapture',end);
+   const move=event=>{
+    if(event.pointerId!==e.pointerId)return;
+    set(initial+(horizontal?start-event.clientX:isOutput?start-event.clientY:event.clientY-start));
+   };
+   const listen=new AbortController();
+   const options={signal:listen.signal};
+   const end=event=>{
+    if(event.pointerId!==e.pointerId)return;
+    layout.classList.remove('lesson-practice-resizing');grip.classList.remove('dragging');listen.abort();
+   };
+   grip.addEventListener('pointermove',move,options);
+   ['pointerup','pointercancel','lostpointercapture'].forEach(type=>grip.addEventListener(type,end,options));
   });
   const reset=()=>{target.style.removeProperty(property);grip.setAttribute('aria-valuenow',Math.round(current()));resizeEditor();};
   grip.addEventListener('dblclick',reset);
@@ -168,29 +257,54 @@ function bindLessonPracticeResize(layout,pane,owner) {
    if(e.key!==increase&&e.key!==decrease)return;
    e.preventDefault();set(current()+(e.key===increase?1:-1)*(e.shiftKey?80:24));
   });
-  grip.addEventListener('focus',()=>{const [min,max]=bounds();grip.setAttribute('aria-valuemin',min);grip.setAttribute('aria-valuemax',max);grip.setAttribute('aria-valuenow',Math.round(current()));});
+  function sync(){
+   const [min,max]=bounds();
+   grip.setAttribute('aria-valuemin',min);grip.setAttribute('aria-valuemax',max);
+   grip.setAttribute('aria-valuenow',Math.round(current()));
+  }
+  grip.addEventListener('focus',sync);
+  return sync;
  };
- bind(width,'width');bind(height,'height');bind(output,'output');
+ const syncGrips=[bind(width,'width'),bind(height,'height'),bind(output,'output')];
+ const sync=()=>syncGrips.forEach(update=>update());
  const resetButton=document.createElement('button');
  resetButton.type='button';resetButton.className='quiet small';resetButton.id='lessonPracticeReset';resetButton.textContent='Reset layout';
  resetButton.title='Restore the original Practice size without changing your code';
  pane.querySelector('#scratchClose').before(resetButton);
- resetButton.onclick=()=>{
-  ['width','height','output'].forEach(axis=>layout.style.removeProperty('--lesson-practice-'+axis));
+ function resetLayout(){
+  const removed=['width','height','output'].map(axis=>layout.style.removeProperty('--lesson-practice-'+axis));
+  if(!removed.some(Boolean))return;
+  sync();
   resizeEditor();
- };
+ }
+ resetButton.onclick=resetLayout;
+ // Chromium can suppress the click on a valid tap immediately after a touch drag.
+ let resetTouch;
+ resetButton.addEventListener('pointerdown',event=>{
+  if(event.pointerType==='touch'&&event.isPrimary)resetTouch={id:event.pointerId,x:event.clientX,y:event.clientY};
+ });
+ resetButton.addEventListener('pointercancel',()=>{resetTouch=null;});
+ resetButton.addEventListener('pointerup',event=>{
+  if(resetTouch?.id!==event.pointerId)return;
+  const {x,y}=resetTouch;
+  resetTouch=null;
+  if(Math.hypot(event.clientX-x,event.clientY-y)<=8&&resetButton.contains(document.elementFromPoint(event.clientX,event.clientY)))resetLayout();
+ });
+ return sync;
 }
 
 function renderIndividualLesson(index, focusPractice = false) {
  const lesson=studyLessons[index];if(!lesson)return renderLessons();
- const practiceEnabled=index!==21;
  const topics=lesson.topics.map(t=>Array.isArray(t)?{title:t[0],body:t[1]}:t);
+ const practiceEnabled=index!==21||topics.some(topic=>topic.code);
  const goals=lesson.goals?.length?'<section class="lesson-goals"><h2>What you will learn</h2><ul>'+lesson.goals.map(goal=>'<li>'+escape(goal)+'</li>').join('')+'</ul></section>':'';
  const topicCards=topics.map((topic,i)=>{
-  const example=topic.code?'<div class="lesson-example"><div class="lesson-example-head"><strong>Example program</strong><button type="button" class="quiet small" data-copy-lesson-code="'+i+'">Copy code</button></div><pre class="lesson-code ace-study"><code>'+highlightedLessonCode(topic.code)+'</code></pre>'+(topic.input?'<p class="lesson-example-label">Input</p><pre class="lesson-output">'+escape(topic.input.trimEnd())+'</pre>':'')+'<p class="lesson-example-label">Expected output</p><pre class="lesson-output">'+escape(topic.output.trimEnd())+'</pre></div>':'';
-  return '<article class="lesson-topic" id="lesson-topic-'+i+'"><div class="lesson-topic-heading"><span class="stage-number">'+String(i+1).padStart(2,'0')+'</span><h2>'+escape(topic.title)+'</h2></div><p class="lesson-explanation">'+lessonReadableText(topic.body)+'</p>'+example+lessonLineGuide(topic)+'</article>';
+  const tryExample=practiceEnabled?'<div class="lesson-example-actions"><button type="button" class="quiet small" data-try-lesson-example="'+i+'" aria-controls="scratchPane">Try in Practice</button></div>':'';
+  const example=topic.code?'<div class="lesson-example"><div class="lesson-example-head"><strong>Example program</strong><button type="button" class="quiet small" data-copy-lesson-code="'+i+'">Copy code</button></div><pre class="lesson-code ace-study" tabindex="0" aria-label="Example C code"><code>'+highlightedLessonCode(topic.code)+'</code></pre>'+(topic.input?'<p class="lesson-example-label">Input <span>Practice echoes what you type.</span></p><pre class="lesson-output">'+escape(topic.input.trimEnd())+'</pre>':'')+'<p class="lesson-example-label">Program output (excluding typed input)</p><pre class="lesson-output">'+escape((topic.output??'').trimEnd())+'</pre>'+tryExample+'</div>':'';
+  return '<article class="lesson-topic" id="lesson-topic-'+i+'"><div class="lesson-topic-heading"><span class="stage-number">'+String(i+1).padStart(2,'0')+'</span><h2 tabindex="-1">'+escape(topic.title)+'</h2></div><p class="lesson-explanation">'+lessonReadableText(topic.body)+'</p>'+example+lessonLineGuide(topic)+renderLessonLocalExample(topic.localExample)+'</article>';
  }).join('');
  const common=lesson.mistakes?.length?'<section class="lesson-callout"><h2>Common mistakes</h2><ul>'+lesson.mistakes.map(x=>'<li>'+escape(x)+'</li>').join('')+'</ul></section>':'';
+ const challenge=lesson.challenge?'<section class="lesson-challenge"><h2>Optional self-check</h2><p>'+lessonReadableText(lesson.challenge)+'</p></section>':'';
  const position=courseLessonOrder.indexOf(index);
  const previous=position>0?courseLessonOrder[position-1]:null;
  const next=position>=0&&position+1<courseLessonOrder.length?courseLessonOrder[position+1]:null;
@@ -198,28 +312,102 @@ function renderIndividualLesson(index, focusPractice = false) {
  const practiceLinks=linked.length?'<section class="lesson-matched"><h2>Try it yourself</h2><p class="muted">Practise the concepts from this lesson.</p><div class="lesson-matched-list">'+linked.map((item,i)=>'<a href="'+escape(lessonExerciseHref(item,index))+'"><span><small>Exercise '+(i+1)+'</small><strong>'+escape(item.title)+'</strong></span><span class="lesson-exercise-badges"><span class="difficulty-group lesson-level" data-level="'+difficulty(item)+'">'+difficulty(item)+'</span>'+(status(item)==='Complete'?'<span class="lesson-completed" aria-label="Completed"><span aria-hidden="true">✓</span> Completed</span>':'')+'</span><span aria-hidden="true">→</span></a>').join('')+'</div></section>':'';
  const lessonNav='<nav class="lesson-next-prev" aria-label="Move through lessons">'+(previous!==null?'<a class="quiet" href="#lesson/'+previous+'">← Lesson '+lessonNumber(previous)+': '+escape(studyLessons[previous].title)+'</a>':'<span></span>')+(next!==null?'<a class="primary" data-lesson-next href="#lesson/'+next+'">Next: Lesson '+lessonNumber(next)+' →</a>':'<a class="primary" href="#language/c">Finish course →</a>')+'</nav>';
  const contents='<nav class="lesson-contents" aria-label="In this lesson"><h2>In this lesson</h2>'+topics.map((topic,i)=>'<button type="button" data-lesson-jump="'+i+'">'+escape(topic.title)+'</button>').join('')+'</nav>';
- view.innerHTML='<nav class="lounge-crumb course-backbar lesson-backbar" aria-label="Lesson navigation"><a class="quiet" href="#language/c" aria-label="Back to C course" title="Back to C course">← C course</a></nav><section class="catalog lounge lesson-focus"><div class="lounge-heading"><div><p class="lesson-position">Lesson '+lessonNumber(index)+' of '+courseLessonOrder.length+'</p><h1>'+escape(lesson.title)+'</h1><p class="muted">'+escape(lesson.overview)+'</p></div>'+(practiceEnabled?'<button type="button" class="primary" id="lessonPracticeToggle" aria-expanded="false" aria-controls="scratchPane">Practice</button>':'')+'</div>'+ '<div class="lesson-practice-layout" id="lessonPracticeLayout"><div class="lesson-reading-column">'+goals+'<div class="lesson-reading-layout">'+contents+'<div class="lesson-reading-body">'+topicCards+common+practiceLinks+lessonNav+'<p class="lesson-sources muted">Further reading: <a href="https://www.w3schools.com/c/" target="_blank" rel="noopener noreferrer">W3Schools C tutorial</a> · <a href="https://www.w3schools.com/c/c_syntax.php" target="_blank" rel="noopener noreferrer">Syntax</a> · <a href="https://www.w3schools.com/c/c_statements.php" target="_blank" rel="noopener noreferrer">Statements</a> · <a href="https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf" target="_blank" rel="noopener noreferrer">WG14 C standard draft</a>. CodeZario explanations and examples are original.</p></div></div></div>'+(practiceEnabled?renderScratchPane(true):'')+'</div></section>';
+ view.innerHTML='<nav class="lounge-crumb course-backbar lesson-backbar" aria-label="Lesson navigation"><a class="quiet" href="#language/c" aria-label="Back to C course" title="Back to C course">← C course</a></nav><section class="catalog lounge lesson-focus"><div class="lounge-heading"><div><p class="lesson-position">Lesson '+lessonNumber(index)+' of '+courseLessonOrder.length+'</p><h1>'+escape(lesson.title)+'</h1><p class="muted">'+escape(lesson.overview)+'</p></div>'+(practiceEnabled?'<button type="button" class="primary" id="lessonPracticeToggle" aria-expanded="false" aria-controls="scratchPane">Practice</button>':'')+'</div>'+ '<div class="lesson-practice-layout" id="lessonPracticeLayout"><div class="lesson-reading-column">'+goals+'<div class="lesson-reading-layout">'+contents+'<div class="lesson-reading-body">'+topicCards+common+challenge+practiceLinks+renderLessonResources(lesson,index)+lessonNav+'</div></div></div>'+(practiceEnabled?renderScratchPane(true):'')+'</div></section>';
  if(practiceEnabled){
- const owner=workspace={id:'lesson:'+index,item:null,cases:[],lessonPractice:true};
- const toggle=get('lessonPracticeToggle'), pane=get('scratchPane'),layout=get('lessonPracticeLayout');
- bindLessonPracticeResize(layout,pane,owner);
- function setPractice(open){
-  toggle.textContent=open?'Hide practice':'Practice';
-  if(!open&&owner.scratch?.inlineRun)stopLessonPractice(owner.scratch);
-  toggle.setAttribute('aria-expanded',String(open));
-  pane.hidden=!open;layout.classList.toggle('practice-open',open);
-  if(open){request('/api/prewarm').catch(()=>{});initScratch(owner);requestAnimationFrame(()=>owner.scratch?.installEditor.resize());if(matchMedia('(max-width:850px)').matches)pane.scrollIntoView({block:'start'});}
- }
- toggle.onclick=()=>setPractice(pane.hidden);
- get('scratchClose').onclick=()=>{setPractice(false);toggle.focus();};
+  const owner=workspace={id:'lesson:'+index,item:null,cases:[],lessonPractice:true};
+  const toggle=get('lessonPracticeToggle'),pane=get('scratchPane'),layout=get('lessonPracticeLayout');
+  const compact=matchMedia('(max-width:900px)');
+  const close=get('scratchClose'),status=get('scratchStatus'),header=pane.querySelector('.scratch-bar');
+  const heading=header.querySelector('h2');
+  heading.tabIndex=-1;
+  heading.id='lessonPracticeTitle';
+  pane.removeAttribute('aria-label');
+  pane.setAttribute('aria-labelledby',heading.id);
+  status.setAttribute('role','status');
+  const back=document.createElement('button');
+  back.type='button';back.className='quiet small lesson-example-return';back.hidden=true;
+  back.textContent='Back to example';
+  const controls=document.createElement('div');
+  controls.className='lesson-practice-controls';
+  header.append(controls,back,status);
+  controls.append(close);
+  get('scratchRun').classList.add('primary');
+  const syncGrips=bindLessonPracticeResize(layout,pane,owner,compact);
+  const input=get('scratchInput');
+  input.placeholder='Type input';
+  input.enterKeyHint='send';
+  bindLessonPracticeInput(input,compact);
+  let exampleButton=null;
+  let compactDock=compact.matches;
+
+  function dock(){
+   if(!compact.matches)layout.append(pane);
+   else if(exampleButton)exampleButton.closest('.lesson-example').after(pane);
+   else layout.prepend(pane);
+   compactDock=compact.matches;
+  }
+  function refresh(){
+   if(!pane.isConnected||pane.hidden)return;
+   syncGrips();
+   owner.scratch?.installEditor.resize();
+  }
+  function focusDestination(target,anchor=target){
+   target.focus({preventScroll:true});
+   anchor.scrollIntoView({block:compact.matches?'start':'nearest'});
+  }
+  function setPractice(open){
+   toggle.textContent=open?'Hide practice':'Practice';
+   toggle.setAttribute('aria-expanded',String(open));
+   if(!open&&owner.scratch?.inlineRun)stopLessonPractice(owner.scratch);
+   pane.hidden=!open;layout.classList.toggle('practice-open',open);
+   if(!open)return;
+   dock();
+   if(!owner.scratch){request('/api/prewarm').catch(()=>{});initScratch(owner);}
+   requestAnimationFrame(refresh);
+   focusDestination(heading,pane);
+  }
+
+  toggle.onclick=()=>{
+   if(!pane.hidden){setPractice(false);return;}
+   exampleButton=null;back.hidden=true;setPractice(true);
+  };
+  close.onclick=()=>{
+   setPractice(false);
+   focusDestination(exampleButton||toggle);
+  };
+  back.onclick=()=>{
+   const example=exampleButton.closest('.lesson-example');
+   exampleButton.focus({preventScroll:true});
+   const visibleHeight=window.visualViewport?.height??window.innerHeight;
+   if(compact.matches&&example.offsetHeight>visibleHeight-24)exampleButton.scrollIntoView({block:'center'});
+   else example.scrollIntoView({block:compact.matches?'start':'nearest'});
+  };
+  layout.querySelectorAll('[data-try-lesson-example]').forEach(button=>button.onclick=()=>{
+   if(exampleButton===button&&!pane.hidden){focusDestination(heading,pane);return;}
+   exampleButton=button;
+   back.hidden=false;
+   setPractice(true);
+  });
+  owner.sizeObserver=new ResizeObserver(()=>{
+   if(pane.hidden||compactDock===compact.matches)return;
+   const active=document.activeElement;
+   dock();refresh();
+   if(pane.contains(active))active.focus({preventScroll:true});
+  });
+  owner.sizeObserver.observe(layout);
  }
  const nextLink=view.querySelector('[data-lesson-next]');
  if(nextLink&&!linked.length)nextLink.addEventListener('click',()=>{
   if(window.CodeZarioTour?.active)return;
   const completed=read('codezario.lesson.read.v1',{});completed[index]=true;write('codezario.lesson.read.v1',completed);
  });
- view.querySelectorAll('[data-copy-lesson-code]').forEach(button=>button.onclick=async()=>{const topic=topics[Number(button.dataset.copyLessonCode)];try{await navigator.clipboard.writeText(topic.code);button.textContent='Copied';}catch{button.textContent='Select and copy';}});
- view.querySelectorAll('[data-lesson-jump]').forEach(button=>button.onclick=()=>document.getElementById('lesson-topic-'+button.dataset.lessonJump)?.scrollIntoView({behavior:'smooth',block:'start'}));
+ view.querySelectorAll('[data-copy-lesson-code]').forEach(button=>button.onclick=()=>copyLessonCode(button,topics[Number(button.dataset.copyLessonCode)].code));
+ view.querySelectorAll('[data-copy-local-file]').forEach(button=>button.onclick=()=>copyLessonCode(button,button.closest('.lesson-local-file').querySelector('.lesson-code code').textContent));
+ view.querySelectorAll('[data-lesson-jump]').forEach(button=>button.onclick=()=>{
+  const topic=get('lesson-topic-'+button.dataset.lessonJump);
+  topic.querySelector('h2').focus({preventScroll:true});
+  topic.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+ });
  window.scrollTo(0,0);
  if(focusPractice)requestAnimationFrame(()=>view.querySelector('.lesson-matched')?.scrollIntoView({block:'start'}));
 }
@@ -272,4 +460,3 @@ function initializeUnifiedExercises(topicParam){
  get('addProblem').onclick=()=>editCustom();
  renderModules();
 }
-

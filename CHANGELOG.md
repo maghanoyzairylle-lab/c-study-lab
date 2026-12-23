@@ -2,6 +2,16 @@
 
 All times below are Philippine time (UTC+8). The history is in newest-first order. A tag is an immutable point-in-time source snapshot, not a claim that every browser or learner scenario was tested. The current site before the multi-review rebuild was deployed successfully.
 
+## 2026-12-24: Independent review and verified rebuild
+
+- Curriculum: 23 lessons, 120 topics, 80 complete examples with line-by-line explanations, optional self-checks, targeted reading references and two local projects. All original 134 exercise IDs, reference solutions and expected outputs retained.
+- Workspace: mobile Practice docking and return to the example, visible Run controls, touch-sized resize handles, scrollable editor tabs, clearer contrast for all eighteen palettes, and keyboard navigation.
+- Walkthrough: optional nine-step Quick Start with real C execution and checking, retained 69-step full tutorial, searchable direct jumps, clearer spotlight positioning and sidebar cleanup, and keyboard access.
+- Data safety: isolated tutorial drafts and demonstrations, backward-compatible per-record storage, cross-tab conflict protection, legacy score and file handling, clean diagnostics and cancellation of stale batch runs.
+- Verification before release: strict C11 builds of 214 programs and 723 expected-output runs; 34 parser checks; 32 resource links; 13 integrated technical regression checks; actual Chromium full and Quick Start tours, desktop/tablet and touch-emulated phone viewports down to 320 px, keyboard, downloads and saved-draft isolation. Tested with simulated learner accounts, not live personal data. Physical devices and Safari/WebKit have not been verified.
+- Restore point before this release: `codezario-2026-12-24-pre-swarm`. The post-review landmark is `codezario-2026-12-24-verified-swarm` once GitHub Pages is verified.
+- Monetization is research only; no payment or paywall was added.
+
 ## Named restore points
 
 | Checkpoint | What it includes |

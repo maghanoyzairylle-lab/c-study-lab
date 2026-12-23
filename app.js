@@ -19,6 +19,7 @@ function read(key, fallback) {
 }
 
 function write(key, value) {
+  if (window.CodeZarioTour?.active) return;
   try { localStorage.setItem(accountStorageKey(key), JSON.stringify(value)); }
   catch { get('announcement').textContent = 'Browser storage is unavailable.'; }
 }
@@ -29,16 +30,16 @@ function escape(text) {
   })[char]);
 }
 
-const saved = read('csit121.study.records.v1', {});
-if (read('csit121.study.outputFormat', 1) !== 2) {
-  for (const [id, data] of Object.entries(saved)) {
-    if (id === 'playground') continue;
-    delete data.results;
-    data.score = null;
-  }
-  write('csit121.study.records.v1', saved);
-  write('csit121.study.outputFormat', 2);
-}
+const legacyRecordsKey = 'csit121.study.records.v1';
+const recordPrefix = legacyRecordsKey + ':';
+const legacyOutputFormatKey = 'csit121.study.outputFormat';
+let legacyRecords = read(legacyRecordsKey, {});
+let legacyOutputFormat = read(legacyOutputFormatKey, 1);
+const learnerRecords = new Map();
+const tutorialResumeKey = accountStorageKey('codezario.tour.origin');
+let learnerRoute = '#study';
+let learnerRouteInitialized = false;
+let tutorialState;
 
 const preferences = { size: 14, wrap: false, tab: 4, editorTheme: 'lab', ...read('csit121.study.editor', {}) };
 const themes = LAB_THEMES.map(([id]) => id);
@@ -54,18 +55,31 @@ for (const [id, name, group] of LAB_THEMES) {
 }
 let currentTheme = localStorage.getItem(accountStorageKey('csit121-theme'));
 if (!themes.includes(currentTheme)) currentTheme = 'pine';
-document.body.dataset.theme = get('theme').value = currentTheme;
+function applyTheme(theme) {
+  currentTheme = theme;
+  document.body.dataset.theme = get('theme').value = theme;
+  get('themeSwatch').dataset.swatch = theme;
+  get('theme').codeZarioSync?.();
+}
+applyTheme(currentTheme);
 get('theme').onchange = () => {
   const theme = get('theme').value;
-  document.body.dataset.theme = theme;
-  get('themeSwatch').dataset.swatch = theme;
-  localStorage.setItem(accountStorageKey('csit121-theme'), theme);
+  applyTheme(theme);
+  if (window.CodeZarioTour?.active) return;
+  try { localStorage.setItem(accountStorageKey('csit121-theme'), theme); }
+  catch { get('announcement').textContent = 'Browser storage is unavailable.'; }
   LabAuth.saveProfile(window.studyLabAccountId, theme, 'c').catch(error => { get('announcement').textContent = error.message; });
 };
-get('themeSwatch').dataset.swatch = currentTheme;
 
-const customItems = read('csit121.study.custom.v1', []);
+const customKey = 'csit121.study.custom.v1';
+const customStart = allItems.length;
+let customItems = read(customKey, []);
 allItems.push(...customItems);
+
+function replaceCustomItems(items) {
+  allItems.splice(customStart, customItems.length, ...items);
+  customItems = items;
+}
 const finalsModule = modules.length + 1;
 allItems.push(...finalsExercises.map((item, index) => ({
   ...item, id: 'finals-' + (index + 1), module: 'Finals practice', m: finalsModule, custom: true, bundled: true
@@ -94,6 +108,7 @@ let terminalOwner;
 let terminalPendingRun = false;
 let serverReady = false;
 dialog.addEventListener('close', () => {
+  if (dialog.open) return;
   terminalPendingRun = false;
   dialog.classList.remove('terminal-fullscreen');
   if (terminalOwner?.terminal) request('/api/stop', { id: terminalOwner.terminal }).catch(() => {});
@@ -126,12 +141,122 @@ if (location.protocol !== 'file:') {
 }
 if (window.ace) ace.config.set('basePath', 'vendor');
 
-function record(id) {
-  return saved[id] ??= { score: null, history: [] };
+function storedRecord(id) {
+  const raw = localStorage.getItem(accountStorageKey(recordPrefix + id));
+  if (raw !== null || !Object.hasOwn(legacyRecords, id)) return raw;
+  const data = legacyRecords[id];
+  if (id === 'playground' || legacyOutputFormat === 2) return JSON.stringify(data);
+  // Keep the old output-format migration lazy so opening the app never rewrites legacy records.
+  const migrated = { ...data, score: null };
+  delete migrated.results;
+  return JSON.stringify(migrated);
 }
 
+function recordState(id, tutorialDraft) {
+  const records = tutorialState?.records || learnerRecords;
+  if (records.has(id)) return records.get(id);
+  let raw = null;
+  let data = tutorialDraft;
+  if (!tutorialState) {
+    try {
+      raw = storedRecord(id);
+      data = JSON.parse(raw);
+    } catch {}
+  }
+  data ??= { score: null, history: [] };
+  data.history ??= [];
+  for (const entry of data.history) {
+    if (entry.output != null) entry.output = plainTerminalText(entry.output);
+  }
+  for (const result of Object.values(data.results || {})) {
+    for (const field of ['output', 'diagnostic', 'transcript']) {
+      if (result[field] != null) result[field] = plainTerminalText(result[field]);
+    }
+  }
+  const state = { id, data, raw, ephemeral: Boolean(tutorialState) };
+  records.set(id, state);
+  return state;
+}
+
+function record(id) {
+  return recordState(id).data;
+}
+
+function draftLabel(w) {
+  const state = w.recordState;
+  if (state.ephemeral) return 'Tutorial draft';
+  if (state.conflict) return state.unsaved ?
+    'Draft not saved. Copy your changes before reloading.' : 'Draft changed in another tab. Reload to edit.';
+  if (state.error) return 'Draft not saved. Browser storage is unavailable.';
+  if (state.unsaved) return 'Saving draft…';
+  return w.data.files ? 'Draft saved' : 'Starter code';
+}
+
+function refreshDraftStatus(state) {
+  if (workspace?.recordState === state) get('draftStatus').textContent = draftLabel(workspace);
+  if (workspace?.scratch?.recordState === state) refreshRunView(workspace.scratch);
+}
+
+function persistRecord(state) {
+  if (state.ephemeral) return;
+  state.unsaved = true;
+  state.pending = true;
+  refreshDraftStatus(state);
+  if (state.saving) return;
+
+  const key = accountStorageKey(recordPrefix + state.id);
+  const commit = () => {
+    state.pending = false;
+    if (state.conflict || storedRecord(state.id) !== state.raw) {
+      state.conflict = true;
+      get('announcement').textContent = 'This draft changed in another tab. Copy your changes before reloading.';
+      return;
+    }
+    const raw = JSON.stringify(state.data);
+    localStorage.setItem(key, raw);
+    state.raw = raw;
+    state.error = false;
+    state.unsaved = false;
+  };
+  const failed = () => {
+    state.error = true;
+    get('announcement').textContent = 'Browser storage is unavailable.';
+  };
+  // Different exercises use different keys. Web Locks serialize competing writes to the same key.
+  if (window.navigator?.locks) {
+    state.saving = window.navigator.locks.request(key, commit).catch(failed).finally(() => {
+      state.saving = null;
+      refreshDraftStatus(state);
+      if (state.pending && !state.error) persistRecord(state);
+    });
+  } else {
+    try { commit(); } catch { failed(); }
+    refreshDraftStatus(state);
+  }
+}
+
+window.addEventListener('storage', event => {
+  if (event.storageArea !== localStorage) return;
+  const prefix = accountStorageKey(recordPrefix);
+  const changesLegacy = !event.key || event.key === accountStorageKey(legacyRecordsKey) ||
+    event.key === accountStorageKey(legacyOutputFormatKey);
+  if (changesLegacy) {
+    legacyRecords = read(legacyRecordsKey, {});
+    legacyOutputFormat = read(legacyOutputFormatKey, 1);
+  }
+  if (!changesLegacy && !event.key.startsWith(prefix)) return;
+  for (const [id, state] of learnerRecords) {
+    if ((!changesLegacy && event.key !== prefix + id) || storedRecord(id) === state.raw) continue;
+    if (state.unsaved || workspace?.recordState === state || workspace?.scratch?.recordState === state) {
+      state.conflict = true;
+      refreshDraftStatus(state);
+    } else learnerRecords.delete(id);
+  }
+  if (!tutorialState && get('moduleList')) renderModules();
+});
+
 function status(item) {
-  const r = saved[item.id];
+  const r = record(item.id);
   if (r?.score?.passed === r?.score?.total && r?.score?.total && r.score.requirement !== false &&
       r.score.total === casesFor(item).length) return 'Complete';
   return r?.files || r?.history?.length ? 'In progress' : 'Not started';
@@ -237,7 +362,7 @@ function renderModules() {
       '<span role="columnheader">Exercise</span><span role="columnheader">Status</span><span role="columnheader">Tests</span></div>' +
       items.map(item => {
         const label = status(item);
-        const score = saved[item.id]?.score;
+        const score = record(item.id).score;
         return '<div class="item-row" role="row"><span role="cell"><a data-open="' + item.id +
           '" href="#exercise/' + item.id + '">' + escape(item.title) + '</a><small>' + escape(item.module) +
           '</small></span><span role="cell" class="status ' + (label === 'Complete' ? 'passed' : '') + '">' +
@@ -353,14 +478,17 @@ function renderWorkspace(item, battle = false, lessonOrigin = null) {
   const isLab = !item;
   const inLesson = Boolean(item&&!battle&&Number.isInteger(lessonOrigin));
   const id = item?.id || 'playground';
-  const data = record(id);
+  const state = recordState(id);
+  const { data, ephemeral } = state;
   const files = { ...(data.files || { 'main.c': starter }) };
   const w = workspace = {
-    item, battle, lessonOrigin:inLesson?lessonOrigin:null, id, data, files, file: Object.hasOwn(files, data.file) ? data.file : 'main.c',
+    item, battle, lessonOrigin:inLesson?lessonOrigin:null, id, data, ephemeral, recordState: state, files, file: Object.hasOwn(files, data.file) ? data.file : 'main.c',
     input: data.input ?? item?.input ?? '', cases: item ? casesFor(item) : [],
     results: (data.resultsFile || 'main.c') === (Object.hasOwn(files, data.file) ? data.file : 'main.c') ? { ...data.results } : {},
-    requirement: (data.score?.file || 'main.c') === (Object.hasOwn(files, data.file) ? data.file : 'main.c') ? data.score?.requirement : undefined, openCases: new Set([0]), subtab: 'tests',
-    job: null, terminal: null, dirty: Boolean(data.files)
+    requirement: (data.resultsFile || 'main.c') === (Object.hasOwn(files, data.file) ? data.file : 'main.c') ?
+      (Object.hasOwn(data, 'resultsRequirement') ? data.resultsRequirement :
+        (data.score?.file || 'main.c') === (data.file || 'main.c') ? data.score?.requirement : undefined) : undefined,
+    openCases: new Set([0]), subtab: 'tests', job: null, terminal: null, dirty: Boolean(data.files)
   };
   const moduleItems = inLesson ? lessonExerciseItems(lessonOrigin) : item ? allItems.filter(x => item.track === '122' ? x.track === '122' : x.module === item.module && (x.track||'121')==='121') : [];
   const position = moduleItems.findIndex(x => x.id === id);
@@ -399,7 +527,7 @@ function renderWorkspace(item, battle = false, lessonOrigin = null) {
     '<div class="editor-tools">' + button('Settings', 'settings', 'small quiet') +
     button('Download', 'download', 'small quiet') + '</div></header>' +
     '<div id="editor" class="code-surface"></div><footer class="pane-actions editor-actions">' +
-    '<span class="editor-meta">C <span id="draftStatus">' + (w.dirty ? 'Draft saved' : 'Starter code') + '</span></span>' +
+    '<span class="editor-meta">C <span id="draftStatus">' + escape(draftLabel(w)) + '</span></span>' +
     button('Run code', 'run', isLab ? 'primary' : 'quiet') + (item ? button('Check code', 'check', 'primary') : '') + '</footer></section>' +
     divider('results-width') +
     '<section class="pane results-pane" id="resultsPane">' +
@@ -428,13 +556,7 @@ function renderWorkspace(item, battle = false, lessonOrigin = null) {
     w.files[w.file] = w.installEditor.value();
     draftChanged(w);
   });
-  get('run').onclick = async () => {
-    if (w.job) return;
-    terminalPendingRun = true;
-    const ready = await refreshRunnerStatus();
-    openTerminal(w, true);
-    if (ready) interactiveRun(w);
-  };
+  get('run').onclick = () => startTerminal(w);
   get('addFile').onclick = () => addFile(w);
   get('settings').onclick = () => settings(w);
   get('download').onclick = () => download(w);
@@ -494,7 +616,7 @@ function bindWorkspaceSidebar(w) {
     get('workLayout').classList.toggle('with-sidebar', open);
     toggle.setAttribute('aria-expanded', open);
     toggle.textContent = open ? 'Hide exercises' : 'Show exercises';
-    write('csit121.study.sidebar', open);
+    if (focus) write('csit121.study.sidebar', open);
     if (open && focus) search.focus();
     if (!open && focus) toggle.focus();
     resizeWorkspaceEditors(w);
@@ -518,7 +640,10 @@ function bindWorkspaceSidebar(w) {
       }
       return;
     }
-    if (e.target.closest('a') && matchMedia('(max-width: 850px)').matches) show(false);
+    if (e.target.closest('a') && matchMedia('(max-width: 850px)').matches) {
+      show(false);
+      write('csit121.study.sidebar', false);
+    }
   };
   paint();
   show(sidebarState.open);
@@ -560,23 +685,30 @@ function makeEditor(element, code, readOnly, changed) {
 
 function saveDraft(w) {
   w.dirty = true;
+  const checkedFile = w.data.score?.file || 'main.c';
+  if (w.data.score && JSON.stringify(filesForRun({ file: checkedFile, files: w.files })) !==
+    JSON.stringify(filesForRun({ file: checkedFile, files: w.data.files || { 'main.c': starter } }))) {
+    w.data.score = null;
+  }
   w.data.files = { ...w.files };
   w.data.file = w.file;
   w.data.input = w.input;
-  if(!w.ephemeral)write('csit121.study.records.v1', saved);
-  if (workspace === w) get('draftStatus').textContent = 'Draft saved';
-  if (w.owner && isActiveRun(w)) refreshRunView(w);
+  persistRecord(w.recordState);
+  refreshDraftStatus(w.recordState);
 }
 
-function draftChanged(w) {
-  saveDraft(w);
+function clearResults(w) {
   w.requirement = undefined;
-  if (!w.item || w.owner) return;
   w.results = {};
   w.data.results = {};
   w.data.resultsFile = w.file;
-  write('csit121.study.records.v1', saved);
-  renderResults(w);
+  delete w.data.resultsRequirement;
+}
+
+function draftChanged(w) {
+  if (w.item && !w.owner) clearResults(w);
+  saveDraft(w);
+  if (w.item && !w.owner) renderResults(w);
 }
 
 function finishPractice(w) {
@@ -603,10 +735,7 @@ function renderFiles(w) {
       w.file = name;
       w.installEditor.set(w.files[name]);
       if (w.item && !w.owner) {
-        w.results = {};
-        w.data.results = {};
-        w.data.resultsFile = name;
-        w.requirement = undefined;
+        clearResults(w);
         renderResults(w);
       }
       renderFiles(w);
@@ -719,12 +848,13 @@ function renderScratchPane(lessonMode = false) {
 function initScratch(w) {
   if (w.scratch) return;
   const id = 'scratch:' + w.id;
-  const temporary=w.lessonPractice&&window.CodeZarioTour?.scratchDraft;
-  const data=temporary||record(id);
-  const files={...(data.files||{'main.c':temporary?'':starter})};
-  if(!Object.hasOwn(files,'main.c'))files['main.c']=temporary?'':starter;
+  const temporary = w.lessonPractice && window.CodeZarioTour?.scratchDraft;
+  const state = recordState(id, temporary || undefined);
+  const { data, ephemeral } = state;
+  const files = { ...(data.files || { 'main.c': temporary ? '' : starter }) };
+  if (!Object.hasOwn(files, 'main.c')) files['main.c'] = temporary ? '' : starter;
   const scratch = w.scratch = {
-    owner: w, id, data, item: w.item, files, ephemeral:Boolean(temporary), inline:Boolean(w.lessonPractice), inlineRun:null,
+    owner: w, id, data, item: w.item, files, ephemeral, recordState: state, inline:Boolean(w.lessonPractice), inlineRun:null,
     file: Object.hasOwn(files,data.file)?data.file:'main.c', input: data.input ?? w.cases[0]?.input ?? '',
     consoleOutput: plainTerminalText(data.history.find(entry => !String(entry.label).startsWith('Scratch sample'))?.output || ''),
     job: null, terminal: null
@@ -735,15 +865,7 @@ function initScratch(w) {
   });
   renderFiles(scratch);
   get('scratchAddFile').onclick=()=>addFile(scratch);
-  get('scratchRun').onclick = async () => {
-    if (scratch.job) return;
-    if(scratch.inline){await runLessonPractice(scratch);return;}
-    terminalPendingRun = true;
-    const ready = await refreshRunnerStatus();
-    if(!isActiveRun(scratch))return;
-    openTerminal(scratch, true);
-    if (ready) interactiveRun(scratch);
-  };
+  get('scratchRun').onclick = () => scratch.inline ? runLessonPractice(scratch) : startTerminal(scratch);
   if(scratch.inline){
     get('scratchStop').onclick=()=>stopLessonPractice(scratch);
     get('scratchSend').onclick=()=>sendLessonInput(scratch);
@@ -780,7 +902,7 @@ function refreshRunView(w) {
     get('scratchStop').disabled=Boolean(run?.stopRequested);
   }else get('scratchReopen').hidden = !w.terminal;
   const status = get('scratchStatus');
-  const currentStatus = w.job || (w.ephemeral?'Tutorial draft':w.data.files ? 'Draft saved' : '');
+  const currentStatus = w.job || (w.data.files || w.recordState.unsaved || w.recordState.conflict || w.ephemeral ? draftLabel(w) : '');
   const output = get('scratchOutput');
   const text = w.consoleOutput || (w.inline?'Run code to see your program’s output here.':'Run scratch to see output here.');
   status.hidden = !currentStatus;
@@ -851,8 +973,10 @@ function editCustom(item) {
     const value = name => String(form.get(name) || '').trim();
     const cases = readCases();
     if (!value('title') || !value('question')) return 'Enter a title and a question.';
-    if (cases.some(test => new TextEncoder().encode(test.input).length > 8192 ||
-      new TextEncoder().encode(test.expected).length > 32768)) return 'Shorten the test input or expected output.';
+    if (cases.some(test => new TextEncoder().encode(caseInput(test.input)).length > 7000))
+      return 'Test input must fit in 7,000 UTF-8 bytes, including its final newline.';
+    if (cases.some(test => new TextEncoder().encode(test.expected).length > 32768))
+      return 'Expected output must fit in 32,768 UTF-8 bytes.';
     const entry = {
       id: item?.id || 'my-' + (globalThis.crypto?.randomUUID?.() || Date.now().toString(36)),
       title: value('title'), question: value('question'), inputNotes: value('inputNotes') || 'Use the inputs in the sample cases.',
@@ -861,20 +985,18 @@ function editCustom(item) {
       difficulty: value('difficulty'),
       module: 'My exercises', m: modules.length
     };
+    replaceCustomItems(item ? customItems.map(custom => custom.id === item.id ? entry : custom) : [...customItems, entry]);
     if (item) {
-      customItems[customItems.indexOf(item)] = entry;
-      allItems[allItems.indexOf(item)] = entry;
-      const data = record(item.id);
-      data.score = null;
-      data.results = {};
-      write('csit121.study.records.v1', saved);
-    } else {
-      customItems.push(entry);
-      allItems.push(entry);
+      const state = recordState(item.id);
+      state.data.score = null;
+      state.data.results = {};
+      delete state.data.resultsRequirement;
+      persistRecord(state);
     }
-    write('csit121.study.custom.v1', customItems);
+    write(customKey, customItems);
     catalog.expanded.add(difficulty(entry));
     if (item) queueMicrotask(route);
+    else if (window.CodeZarioTour?.active) renderModules();
     else openExercise(entry);
   });
   drawCases();
@@ -886,9 +1008,9 @@ function editCustom(item) {
 }
 
 function addFile(w) {
-  showDialog('Add a C source or header', '<p>Each C tab is a separate runnable program. Header files can be included from any C tab.</p><label>Filename<input name="filename" required placeholder="practice.c" maxlength="48"></label>', 'Add file', fields => {
+  showDialog('Add a C source or header', '<p>Each C tab is a separate runnable program. Header files can be included from any C tab.</p><label>Filename<input name="filename" required placeholder="practice.c" maxlength="46"></label>', 'Add file', fields => {
     const name = String(fields.get('filename')).trim();
-    if (!/^[a-zA-Z0-9_-]+\.(?:c|h)$/.test(name)) return 'Use a filename ending in .c or .h, without spaces.';
+    if (!/^[a-zA-Z0-9_-]{1,44}\.[ch]$/.test(name)) return 'Use a filename of up to 46 characters ending in .c or .h, without spaces.';
     if (Object.hasOwn(w.files, name)) return 'That file already exists.';
     if (Object.keys(w.files).length >= 10) return 'This workspace supports up to ten files.';
     w.files[name] = '';
@@ -917,6 +1039,7 @@ function settings(w) {
       write('csit121.study.editor', preferences);
       w.installEditor.apply();
       w.solutionEditor?.apply();
+      w.scratch?.installEditor.apply();
     });
 }
 
@@ -1033,11 +1156,11 @@ function renderResults(w) {
     const requiredName = w.item.skill || ({ while: 'While Loop', 'do-while': 'Do-While Loop', for: 'For Loop',
       switch: 'Switch Statement', break: 'Break Statement', continue: 'Continue Statement' })[w.item.required] || w.item.required;
     const requirement = (w.item.skill || w.item.required) ? '<section class="minimum-requirements" aria-label="Minimum Requirements">' +
-      '<h3>Minimum Requirements <span class="requirement-info" title="The checker looks for this required construct in your C source." aria-label="The checker looks for this required construct in your C source.">?</span></h3>' +
+      '<h3>Minimum Requirements <span class="requirement-info" title="The checker looks for a source-code pattern. Review how your code uses the technique." aria-label="The checker looks for a source-code pattern. Review how your code uses the technique.">?</span></h3>' +
       '<div class="requirement-card"><span class="requirement-status ' +
       (w.requirement === true ? 'is-passed' : w.requirement === false ? 'is-missing' : 'is-pending') + '" aria-hidden="true">' +
       (w.requirement === true ? '✓' : w.requirement === false ? '!' : '›') + '</span><span><strong>Should use:</strong> ' +
-      escape(requiredName) + '</span>' + (w.requirement === undefined ? '<small>Not checked</small>' :
+      escape(requiredName) + '</span>' + (w.requirement == null ? '<small>' + (w.requirement === null ? 'Review manually' : 'Not checked') + '</small>' :
         '<small>' + (w.requirement ? 'Found' : 'Missing') + '</small>') + '</div></section>' : '';
     const passed = Object.values(w.results).filter(testResult => testResult.passed).length;
     body.innerHTML = requirement + '<div class="test-heading"><h3>Test cases</h3><span class="muted">' +
@@ -1077,7 +1200,7 @@ function renderResults(w) {
       technique.includes('function')?'Identify what the function receives, what it computes, and whether it should return a value or print a result.':
       'Break the question into small steps. Identify the values, decide what calculation or decision is required, then print the result in the format requested.';
     const hints=Array.isArray(w.item.hints)?w.item.hints.filter(Boolean):[];
-    body.innerHTML='<section class="practice-help"><h3>How to approach this exercise</h3><ol><li><strong>Read the question.</strong> Identify exactly what the program must do.</li><li><strong>Plan the inputs.</strong> '+(needsInput?'Use the Input example to see the values the program receives. Read them in the order shown.':'This exercise has no input, so do not add scanf or input prompts unless the question asks for them.')+'</li><li><strong>Work out the steps.</strong> '+escape(topicHint)+'</li><li><strong>Compare your output.</strong> Match the requested words, case, punctuation, spaces and line breaks.</li><li><strong>Run, then check.</strong> Try the sample yourself, fix any errors, then use Check code to run the complete tests.</li></ol>'+
+    body.innerHTML='<section class="practice-help"><h3>How to approach this exercise</h3><ol><li><strong>Read the question.</strong> Identify exactly what the program must do.</li><li><strong>Plan the inputs.</strong> '+(needsInput?'Use the Input example to see the values the program receives. Read them in the order shown.':'This exercise has no input, so do not add scanf or input prompts unless the question asks for them.')+'</li><li><strong>Work out the steps.</strong> '+escape(topicHint)+'</li><li><strong>Compare your output.</strong> Match the requested words, case, punctuation, spaces and line breaks. The checker accepts one optional final newline.</li><li><strong>Run, then check.</strong> Try the sample yourself, fix any errors, then use Check code to run the complete tests.</li></ol>'+
       (sample?'<section class="help-sample"><h3>Walk through the first test</h3><p><strong>Input:</strong> '+(String(sample.input||'').trim()?'These are the values the test supplies.':'No input is entered for this test.')+'</p>'+codeBlock(sample.input||'(No input)')+'<p><strong>Expected console:</strong> This is the console result your program should match.</p>'+codeBlock(formatCaseTranscript(w.item,sample,sample.expected))+'<p>Predict the result on paper, then run your program and compare the two.</p></section>':'')+
       (hints.length?'<h3>Hints specific to this exercise</h3>'+hints.map((hint,i)=>'<details class="test-case"><summary>Reveal hint '+(i+1)+'</summary><p class="test-content">'+escape(hint)+'</p></details>').join(''):'')+
       '<h3>If you see an error</h3><p>Read the first error message. For example, <code>main.c:5:12: error: expected ;</code> refers to the file, line 5 and column 12. Look at that line and the one before it. Fix the missing semicolon or other problem, then run again. If the program runs but a test fails, compare Your output with Expected console instead.</p><p class="muted">Still stuck? Read the worked solution after trying the exercise yourself.</p>'+
@@ -1151,9 +1274,9 @@ function outputDiff(expected, actual) {
 }
 
 function addHistory(w, entry) {
-  w.data.history.unshift({ date: new Date().toISOString(), files: { ...w.files }, ...entry });
+  w.data.history.unshift({ date: new Date().toISOString(), ...entry, output: plainTerminalText(entry.output ?? '') });
   w.data.history = w.data.history.slice(0, 12);
-  if(!w.ephemeral)write('csit121.study.records.v1', saved);
+  persistRecord(w.recordState);
 }
 
 function historyDetail(w, index) {
@@ -1177,8 +1300,12 @@ async function request(path, body) {
 
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-async function batch(files, input) {
-  return request('/api/batch', { files, input });
+function caseInput(input) {
+  return input + (input && !input.endsWith('\n') ? '\n' : '');
+}
+
+async function batch(files, filename, input, signal) {
+  return request('/api/batch', { files, filename, input: caseInput(input), signal });
 }
 
 function approveOnline(w, next) {
@@ -1188,51 +1315,70 @@ function approveOnline(w, next) {
     '', null);
 }
 
-async function checkCode(w, indexes, full) {
-  if (w.job) return;
-  approveOnline(w, async () => {
-    const selected = w.file;
-    const files = filesForRun(w);
-    if (!files) {
-      showDialog('Select a C file', '<p>Header files cannot run by themselves. Select a .c tab before checking your code.</p>', '', null);
-      return;
-    }
-    const snapshot = { ...w.files };
-    const unchangedRun = () => w.file === selected && JSON.stringify(files) === JSON.stringify(filesForRun(w));
-    if (w.item.required || w.item.skill) w.requirement = studyTechniqueCheck(files, w.item);
-    w.subtab = 'tests';
-    w.job = 'Checking ' + indexes.length + (indexes.length === 1 ? ' case…' : ' cases…');
-    renderResults(w);
-    if (full) switchMobile(w, 'results');
-    let passed = 0;
-    let errors = 0;
-    const checked = {};
+function checkCode(w, indexes, full) {
+  if (w.job || !isActiveRun(w)) return;
+  approveOnline(w, () => runCheck(w, indexes, full));
+}
+
+async function runCheck(w, indexes, full) {
+  const selected = w.file;
+  const files = filesForRun(w);
+  if (!files) {
+    showDialog('Select a C file', '<p>Header files cannot run by themselves. Select a .c tab before checking your code.</p>', '', null);
+    return;
+  }
+  const snapshot = { ...w.files };
+  const source = JSON.stringify(files);
+  const unchangedRun = () => w.file === selected && source === JSON.stringify(filesForRun(w));
+  const controller = w.checkController = new AbortController();
+  const { signal } = controller;
+  const requirement = w.item.required || w.item.skill ? studyTechniqueCheck(files, w.item) ?? null : undefined;
+  w.requirement = requirement;
+  w.subtab = 'tests';
+  w.job = 'Checking ' + indexes.length + (indexes.length === 1 ? ' case…' : ' cases…');
+  renderResults(w);
+  if (full) switchMobile(w, 'results');
+  let passed = 0;
+  let errors = 0;
+  const checked = {};
+  try {
     for (const index of indexes) {
-      if (workspace !== w) break;
       const test = w.cases[index];
       try {
-        const result = await batch(files, test.input + (test.input && !test.input.endsWith('\n') ? '\n' : ''));
+        const result = await batch(files, selected, test.input, signal);
+        if (signal.aborted || !isActiveRun(w)) return;
         const matches = result.exit === 0 && normalizeOutput(result.output) === normalizeOutput(test.expected);
-        checked[index] = { ...result, error: result.exit !== 0, passed: matches };
+        checked[index] = { ...result, output: plainTerminalText(result.output), error: result.exit !== 0, passed: matches };
         if (matches) passed++;
       } catch (error) {
+        if (signal.aborted || !isActiveRun(w)) return;
         errors++;
-        checked[index] = { passed: false, error: true, output: '', diagnostic: error.message };
+        checked[index] = { passed: false, error: true, output: '', diagnostic: plainTerminalText(error.message) };
       }
-      if (unchangedRun()) w.results[index] = checked[index];
+      if (unchangedRun()) {
+        w.requirement = requirement;
+        Object.assign(w.results, checked);
+      }
       renderResults(w);
     }
-    if (workspace !== w) return;
-    w.job = null;
     const summary = passed + ' / ' + indexes.length + ' passed' + (errors ? ' · ' + errors + ' unavailable' : '');
     const unchanged = unchangedRun();
-    if (full && !errors && unchanged) w.data.score = { passed, total: indexes.length, requirement: w.requirement, file: selected };
-    if (unchanged) { w.data.results = { ...w.results }; w.data.resultsFile = selected; }
+    if (full && !errors && unchanged) {
+      w.data.score = { passed, total: indexes.length, requirement, file: selected };
+    }
+    if (unchanged) {
+      w.data.results = { ...w.results };
+      w.data.resultsFile = selected;
+      w.data.resultsRequirement = requirement;
+    }
     addHistory(w, { label: (full ? 'Full check' : 'Case ' + (indexes[0] + 1)) + ' · ' + selected, summary, files: snapshot, selectedFile: selected,
-      output: indexes.map(i => 'Case ' + (i + 1) + '\n' + (checked[i].output || checked[i].diagnostic || '(empty)')).join('\n\n') });
-    renderResults(w);
+      output: indexes.map(i => 'Case ' + (i + 1) + '\n' + ([checked[i].output, checked[i].diagnostic].filter(Boolean).join('\n') || '(empty)')).join('\n\n') });
     if (full && unchanged && !dialog.open) showCheckSummary(w, passed, errors);
-  });
+  } finally {
+    w.checkController = null;
+    w.job = null;
+    renderResults(w);
+  }
 }
 
 function showCheckSummary(w, passed, errors) {
@@ -1246,7 +1392,7 @@ function showCheckSummary(w, passed, errors) {
   const percentage = total ? Math.round(passed / total * 100) : 0;
   const failed = Math.max(0, total - passed - errors);
   const techniqueClass = w.requirement === true ? 'success' : w.requirement === false ? 'retry' : 'warning';
-  const message = allPassed ? (needsManual ? 'Your output matches every test. Review the required technique before moving on.' : 'Your program meets all requirements. You’re ready for the next exercise.') :
+  const message = allPassed ? (needsManual ? 'Your output matches every test. Review the required technique before moving on.' : 'Your program passed every test and automatic check.') :
     errors ? 'Some checks could not run. Review the diagnostics and try again.' :
     'You’re making progress. Review the remaining tests and required technique, then check your code again.';
   const content = '<section class="check-result-card ' + state + '"><div class="check-result-hero">' +
@@ -1271,6 +1417,7 @@ function openTerminal(w, runWhenReady = false) {
   if (dialog.open) dialog.close();
   dialog.classList.add('terminal-fullscreen');
   const unavailable = !serverReady;
+  terminalPendingRun = unavailable && runWhenReady;
   const content = unavailable ?
     '<div id="runnerUnavailable" class="terminal-console terminal-unavailable"><p>Live terminal unavailable.</p>' +
       '<p>The browser C runner needs an isolated page. Use an up-to-date desktop browser and reload this tab.</p>' +
@@ -1284,7 +1431,7 @@ function openTerminal(w, runWhenReady = false) {
     get('runnerRetry').onclick = async () => {
       get('runnerRetry').disabled = true;
       const ready = await refreshRunnerStatus();
-      if (ready) {
+      if (ready && isActiveRun(w) && terminalOwner === w && dialog.open) {
         const start = runWhenReady || terminalPendingRun;
         terminalPendingRun = false;
         openTerminal(w, start);
@@ -1322,8 +1469,10 @@ function openTerminal(w, runWhenReady = false) {
 }
 
 function plainTerminalText(text) {
-  // Strip ANSI colour/control codes before showing compiler messages as plain text.
-  return String(text).replace(/\x1b\[[0-?]*[ -/]*[@-~]/g,'').replace(/\x1b\][^\x07]*(?:\x07|\x1b\\)/g,'');
+  return String(text)
+    .replace(/(?:\x1b\]|\x9d)[^\x07\x1b\x9c]*(?:\x07|\x1b\\|\x9c)/g, '')
+    .replace(/(?:\x1b[PX^_]|[\x90\x98\x9e\x9f])[^\x1b\x9c]*(?:\x1b\\|\x9c)/g, '')
+    .replace(/(?:\x1b\[|\x9b)[0-?]*[ -/]*[@-~]|\x1b[ -/]*[@-Z\\-_]/g, '');
 }
 
 // Lesson Practice is self-contained. Other C workspaces retain their existing terminal.
@@ -1358,7 +1507,7 @@ async function runLessonPractice(w){
     const ready=await refreshRunnerStatus();
     if(!isActiveRun(w)||run.stopRequested)return;
     if(!ready){paintTerminal(w,'The C runner is unavailable in this browser. Reload the page in a current browser and try again.');return;}
-    const handle=await request('/api/start',{files});
+    const handle=await request('/api/start',{files,filename:selected});
     run.id=w.terminal=handle.id;
     if(!isActiveRun(w)||run.stopRequested){await request('/api/stop',{id:handle.id}).catch(()=>{});return;}
     while(isActiveRun(w)&&w.inlineRun===run){
@@ -1398,7 +1547,20 @@ function paintTerminal(w, text) {
   }
 }
 
+async function startTerminal(w) {
+  if (w.job || !isActiveRun(w)) return;
+  w.job = 'Preparing compiler…';
+  refreshRunView(w);
+  const ready = await refreshRunnerStatus();
+  w.job = null;
+  if (!isActiveRun(w)) return;
+  refreshRunView(w);
+  openTerminal(w, true);
+  if (ready) interactiveRun(w);
+}
+
 async function interactiveRun(w) {
+  if (w.job || !isActiveRun(w)) return;
   terminalPendingRun = false;
   const selected = w.file;
   const files = filesForRun(w);
@@ -1420,7 +1582,7 @@ async function interactiveRun(w) {
   refreshRunView(w);
   paintTerminal(w, 'Compiling…');
   try {
-    const handle = await request('/api/start', { files });
+    const handle = await request('/api/start', { files, filename: selected });
     if (!isActiveRun(w) || terminalOwner !== w || !dialog.open) {
       request('/api/stop', { id: handle.id }).catch(() => {});
       return;
@@ -1430,6 +1592,7 @@ async function interactiveRun(w) {
     for (;;) {
       if (!isActiveRun(w)) return;
       const state = await request('/api/run/' + handle.id);
+      if (!isActiveRun(w)) return;
       const line = terminalOwner === w && dialog.open ? get('terminalInput') : null;
       const entry = terminalOwner === w && dialog.open ? get('terminalEntry') : null;
       const running = !state.done && (state.phase === 'running' || !state.phase);
@@ -1522,12 +1685,49 @@ function rememberAreaNavigation(path,playgroundRoute) {
   get('playgroundLink').href=navigationState.playground;
 }
 
-function route() {
+function recoverTutorialOrigin() {
+  try {
+    const origin = sessionStorage.getItem(tutorialResumeKey);
+    if (!origin) return false;
+    const path = origin.startsWith('#playground') ? validPlaygroundDestination(origin) : validStudyDestination(origin);
+    history.replaceState(null, '', path);
+    sessionStorage.removeItem(tutorialResumeKey);
+    return true;
+  } catch { return false; }
+}
+
+function syncTutorialWorkspace() {
+  const active = Boolean(window.CodeZarioTour?.active);
+  if (active && !tutorialState) {
+    tutorialState = {
+      records: new Map(), customItems, preferences: { ...preferences }, theme: currentTheme,
+      paneSizes, scratchOpen, sidebar: { ...sidebarState, expanded: new Set(sidebarState.expanded) },
+      battle: { '121': new Set(battleSeen['121']), '122': new Set(battleSeen['122']) }
+    };
+    replaceCustomItems([]);
+    paneSizes = { ...paneSizes };
+    try { sessionStorage.setItem(tutorialResumeKey, learnerRoute); } catch {}
+  } else if (!active && tutorialState) {
+    replaceCustomItems(tutorialState.customItems);
+    Object.assign(preferences, tutorialState.preferences);
+    applyTheme(tutorialState.theme);
+    Object.assign(sidebarState, tutorialState.sidebar);
+    Object.assign(battleSeen, tutorialState.battle);
+    ({ paneSizes, scratchOpen } = tutorialState);
+    tutorialState = null;
+    try { sessionStorage.removeItem(tutorialResumeKey); } catch {}
+    return true;
+  }
+  return false;
+}
+
+function route(event) {
   closeCodeZarioSelect();
   if (workspace) {
     workspace.sizeObserver?.disconnect();
     workspace.dividerObservers?.forEach(observer => observer.disconnect());
     for (const runner of [workspace, workspace.scratch]) {
+      runner?.checkController?.abort();
       if (runner?.terminal) request('/api/stop', { id: runner.terminal }).catch(() => {});
     }
     workspace.scratch?.installEditor?.destroy();
@@ -1536,6 +1736,10 @@ function route() {
     workspace = null;
   }
   if (dialog.open) dialog.close();
+  const recovering = !learnerRouteInitialized && recoverTutorialOrigin();
+  learnerRouteInitialized = true;
+  const leavingTutorial = syncTutorialWorkspace();
+  if (!tutorialState) learnerRoute = location.hash || '#study';
   const path = location.hash.slice(1);
   const parts = path.split('/');
   const battle = parts[0] === 'battle';
@@ -1550,7 +1754,9 @@ function route() {
   if (battle) battleSeen[battleTrack].add(item.id);
   const playgroundRoute = parts[0] === 'playground';
   const cPlayground = path === 'playground/c';
-  rememberAreaNavigation(path,playgroundRoute);
+  if (!recovering && !leavingTutorial) rememberAreaNavigation(path,playgroundRoute);
+  get('studyLink').href = navigationState.study;
+  get('playgroundLink').href = navigationState.playground;
   get('studyLink').setAttribute('aria-current', playgroundRoute ? 'false' : 'page');
   get('playgroundLink').setAttribute('aria-current', playgroundRoute ? 'page' : 'false');
   document.body.classList.toggle('in-workspace', Boolean(item || cPlayground));
@@ -1571,8 +1777,14 @@ function route() {
     renderCatalog();
   } else renderLanguageLounge();
   enhanceCodeZarioSelects(document);
+  if(event?.type==='hashchange'&&!window.CodeZarioTour?.active&&!leavingTutorial){
+    const heading=view.querySelector('h1')||view;
+    if(!heading.hasAttribute('tabindex'))heading.setAttribute('tabindex','-1');
+    heading.focus({preventScroll:true});
+  }
 }
 
+get('skipToMain')?.addEventListener('click',event=>{event.preventDefault();view.focus({preventScroll:true});view.scrollIntoView({block:'start',behavior:'auto'});});
 window.addEventListener('hashchange', route);
 
 // First-time appearance selection overlays the actual Study area.
@@ -1618,4 +1830,5 @@ function showFirstThemePicker(){
 route();
 if(get('accountTour'))get('accountTour').onclick=()=>window.CodeZarioTour?.start();
 showFirstThemePicker();
+
 

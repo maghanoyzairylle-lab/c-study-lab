@@ -36,7 +36,7 @@
 #themeOptions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
 .theme-tile { display:block; min-width:0; cursor:pointer; position:relative; }
 .theme-tile>input { position:absolute; opacity:0; width:1px; height:1px; }
-.theme-tile-body { display:flex; flex-direction:column; gap:3px; height:100%; padding:7px; border:1px solid var(--line); border-radius:8px; background:var(--surface); }
+.theme-tile-body { display:flex; flex-direction:column; gap:3px; height:100%; padding:7px; border:1px solid var(--control-border); border-radius:8px; background:var(--surface); }
 .theme-tile-body strong { font-size:12px; line-height:1.25; }
 .theme-tile-body small { color:var(--muted); font-size:10px; }
 .theme-tile>input:checked + .theme-tile-body { border-color:var(--blue); box-shadow:inset 0 0 0 1px var(--blue); }
@@ -87,3 +87,15 @@
 .welcome-footer { display:flex; flex-wrap:wrap; justify-content:center; gap:20px; margin-top:36px; padding-top:18px; border-top:1px solid var(--line); color:var(--muted); font-size:13px; }
 .welcome-footer a:hover { color:var(--text); text-decoration:underline; }
 @media(max-width:720px) { .setup-shell{padding-top:30px} .setup-grid{gap:26px} .welcome-header{gap:8px} .exit-preview{font-size:12px;padding-inline:9px} .welcome-footer{margin-top:24px} }
+
+@media(max-width:640px),(max-height:700px) {
+ .first-theme-picker[open] {
+  position:fixed; inset:14px 0; margin:auto; display:grid; height:min(740px,calc(100dvh - 28px));
+  grid-template-rows:auto minmax(0,1fr) auto auto; overflow:hidden;
+ }
+ .first-theme-picker .first-theme-head { margin-bottom:9px; }
+ .first-theme-picker .theme-picks { min-height:0; padding:0; overflow:hidden; }
+ .first-theme-picker .first-theme-grid { height:100%; align-content:start; overflow:auto; overscroll-behavior:contain; padding:4px; }
+ .first-theme-picker .first-theme-actions { grid-row:4; margin-top:8px; padding-top:8px; border-top:1px solid var(--line); }
+ .first-theme-picker #firstThemeDone { min-height:44px; min-width:78px; }
+}
