@@ -139,3 +139,15 @@
 .lesson-matched-list small{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}
 .lesson-level{color:var(--difficulty-ink,var(--text));background:var(--difficulty-bg,var(--raised));border-radius:999px;padding:4px 8px;font-size:12px;white-space:nowrap}
 @media(max-width:850px){.lesson-practice-layout.practice-open{grid-template-columns:1fr}.lesson-practice-layout .scratch-pane:not([hidden]){position:static;height:clamp(440px,70vh,650px)}}
+
+/* Individual lessons use a compact back control and begin closer to the header. */
+.lesson-backbar{padding:8px 24px 0}
+.lesson-backbar>a{min-height:32px;padding:5px 10px;font-size:12px;white-space:nowrap;display:inline-flex;align-items:center}
+.lesson-focus{padding-top:5px}
+.lesson-focus>.lounge-heading{margin-bottom:22px}
+@media(min-width:1480px){
+ #view:has(>.lesson-backbar){position:relative}
+ .lesson-backbar{position:absolute;top:15px;left:24px;padding:0;z-index:1}
+ .lesson-focus{padding-top:16px}
+}
+@media(max-width:570px){.lesson-backbar{padding:8px 12px 0}.lesson-focus{padding-top:5px}}

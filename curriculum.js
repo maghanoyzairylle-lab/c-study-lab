@@ -1,9 +1,9 @@
-// Original CodeZario lessons. Topic coverage checked against the C tutorial and ISO WG14 C standard.
-// Value-based examples let learners enter and test their own inputs.
+// Original CodeZario lessons. Topic coverage informed by W3Schools C tutorial, Dennis Ritchie's C history and ISO WG14 C standard.
+// Start from zero knowledge and introduce practical concepts in order.
 studyLessons.splice(0, studyLessons.length, ...[
   {
     "title": "Algorithms and tracing",
-    "overview": "Think about a problem before typing code. Identify the data entered, the operations or decisions to perform, and the exact result. An algorithm is a series of instructions that solves a problem and eventually finishes.",
+    "overview": "Before writing a long program, break a task into small steps. You already know how to read numbers and calculate results. In this lesson, plan an idea in ordinary words and follow the values one instruction at a time.",
     "goals": [
       "Identify input, process and output",
       "Trace every variable change",
@@ -12,30 +12,30 @@ studyLessons.splice(0, studyLessons.length, ...[
     "topics": [
       {
         "title": "Plan a problem",
-        "body": "A payment program receives a price and payment. It compares them, calculates change if the payment is sufficient, and otherwise reports the amount missing. Write those steps in ordinary words before translating them into C."
+        "body": "Imagine a rectangle with a length and width. To find its area, receive the two numbers, multiply them, and display the result. This is an algorithm: a sequence of instructions that solves a task. You can describe the steps in everyday language before using C."
       },
       {
         "title": "Pseudocode and flowcharts",
-        "body": "READ a number. IF its remainder after division by 2 is zero, PRINT Even. OTHERWISE, PRINT Odd. Pseudocode is not C; it is a plan. A flowchart gives decisions two exits and joins them back into the final result."
+        "body": "Pseudocode is a way to write the steps of an idea without worrying about a programming language's exact syntax. For the rectangle, write: READ length and width. MULTIPLY length by width to get area. DISPLAY area. A flowchart shows the same steps as connected boxes. You will add choices to these plans when you learn Conditions."
       },
       {
         "title": "Trace a running sum",
-        "body": "Make a table with one row per iteration. For the values 2, 4, and 6, sum starts at zero, becomes 2, 6 and then 12. Record the actual value instead of imagining several iterations at once. Try a different limit and trace the additional steps. You will study for loops in detail later.",
-        "code": "#include <stdio.h>\n\nint main(void) {\n    int limit, total = 0;\n    printf(\"Enter even-number limit (2 to 100):\\n\");\n    if (scanf(\"%d\", &limit) != 1 || limit < 2 || limit > 100) return 1;\n    for (int i = 2; i <= limit; i += 2) {\n        total += i;\n        printf(\"%d -> %d\\n\", i, total);\n    }\n    return 0;\n}",
-        "output": "Enter even-number limit (2 to 100):\n2 -> 2\n4 -> 6\n6 -> 12\n",
-        "input": "6\n"
+        "body": "Follow each statement in order. If the entered values are 2, 4 and 6, the total begins at zero. The first addition makes it 2, the next makes it 6, and the final addition makes it 12. Write those values down as you trace the program. Try a different set of three small integers.",
+        "code": "#include <stdio.h>\n\nint main(void) {\n    int a, b, c, total = 0;\n    printf(\"Enter three integers:\\n\");\n    if (scanf(\"%d %d %d\", &a, &b, &c) != 3) return 1;\n    total += a;\n    printf(\"After first: %d\\n\", total);\n    total += b;\n    printf(\"After second: %d\\n\", total);\n    total += c;\n    printf(\"After third: %d\\n\", total);\n    return 0;\n}",
+        "input": "2 4 6\n",
+        "output": "Enter three integers:\nAfter first: 2\nAfter second: 6\nAfter third: 12\n"
       },
       {
         "title": "Edge cases",
-        "body": "For a passing grade of 75, test 74, 75 and 76. Also test invalid ranges if the task asks for validation. A maximum search should consider equal inputs and all-negative inputs. Decide the expected result before running a program."
+        "body": "Testing means choosing inputs that help prove the program works. For a sum of three values, test all positive values, all zeroes, mixed signs and repeated values. Predict the result before running. In later lessons, you will also test decisions at their boundaries."
       }
     ],
     "mistakes": [
-      "Coding before understanding the required output.",
+      "Coding before understanding the task.",
       "Only testing the sample.",
-      "Ignoring zero, equality, and boundary cases."
+      "Skipping an instruction when tracing."
     ],
-    "challenge": "Trace a loop that adds 1 through 4, then implement it.",
+    "challenge": "Write the steps for calculating the cost of three items, then trace three test values.",
     "practice": [
       "1-1",
       "1-2",
@@ -44,7 +44,7 @@ studyLessons.splice(0, studyLessons.length, ...[
   },
   {
     "title": "C syntax and program structure",
-    "overview": "A C program uses declarations, expressions, statements and functions. The compiler translates source into runnable instructions. Start with a small correct structure and build from there.",
+    "overview": "You have already run a small C program. Now learn the rules that make its text valid C, and how to store simple values without making the program more complicated.",
     "goals": [
       "Write a complete C program",
       "Use comments, variables and constants",
@@ -59,13 +59,13 @@ studyLessons.splice(0, studyLessons.length, ...[
       },
       {
         "title": "Statements and blocks",
-        "body": "Most statements end with a semicolon; braces group multiple statements into one block. Indentation helps you see the structure but does not change C semantics. A semicolon after if or while can accidentally make an empty statement.",
-        "code": "#include <stdio.h>\n\nint main(void) {\n    int count = 3;\n    if (count > 0) {\n        printf(\"Positive count\\n\");\n    }\n    return 0;\n}",
-        "output": "Positive count"
+        "body": "A statement is one instruction, such as printing a message. Most statements end with a semicolon. Curly braces group statements into a block. The main function contains a block, and a block can contain another block. Indentation shows which statements belong together; the braces, not the spaces, define the group.",
+        "code": "#include <stdio.h>\n\nint main(void) {\n    printf(\"Start\\n\");\n    {\n        printf(\"Inside the block\\n\");\n    }\n    printf(\"Finish\\n\");\n    return 0;\n}",
+        "output": "Start\nInside the block\nFinish"
       },
       {
         "title": "Variables and identifiers",
-        "body": "Declare a variable with its type and name before use. Names may contain letters, digits and underscores, but cannot start with a digit or be a C keyword; uppercase and lowercase differ. Initialize local variables. const marks an object you don't intend to change.",
+        "body": "A variable is a named place to store a value. For example, int score = 75 creates a variable named score and gives it an initial whole-number value of 75. When score = score + 5 runs, the computer calculates 80 and stores it back in score. The word const marks a value you don't intend to change. Choose understandable names; C distinguishes uppercase and lowercase, and a name cannot begin with a digit.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    const int maximum = 100;\n    int score = 75;\n    score = score + 5;\n    printf(\"%d of %d\\n\", score, maximum);\n    return 0;\n}",
         "output": "80 of 100"
       },
@@ -93,13 +93,17 @@ studyLessons.splice(0, studyLessons.length, ...[
   },
   {
     "title": "Input and output",
-    "overview": "A prompt tells the learner what to enter; scanf reads a value; printf formats the result. Practice matching the exact words and punctuation requested by an exercise.",
+    "overview": "Until now, your programs have used values you wrote into the code. Input lets someone enter their own value while the program is running; output is the information shown back to them.",
     "goals": [
-      "Read and print integers, decimals and strings",
-      "Use correct format specifiers and address operators",
-      "Validate input and understand whitespace"
+      "Understand input, processing and output",
+      "Prompt for and read whole numbers, decimals and one character",
+      "Match format specifiers and understand whitespace"
     ],
     "topics": [
+      {
+        "title": "Input, processing and output",
+        "body": "Think of a calculator. You type a number (input), the calculator performs a calculation (processing), and the screen displays a result (output). C programs can do the same. printf displays a message; scanf lets a running program receive a typed value. We will start with one number and add more formats gradually."
+      },
       {
         "title": "Printing text and numbers",
         "body": "printf displays a format string. %d represents an int, \\n adds a newline, and %% displays a percent sign. The additional arguments must match the format specifiers.",
@@ -108,24 +112,24 @@ studyLessons.splice(0, studyLessons.length, ...[
       },
       {
         "title": "Reading with scanf",
-        "body": "scanf generally needs the address of the destination variable. Use & with int, float, double or char variables. Its return value tells how many inputs were converted successfully.",
+        "body": "To receive a whole number, first declare an int variable. Then printf tells the user what to type. scanf(\"%d\", &age) reads one integer and stores it in age: %d means a whole number, and & tells scanf where to put it. Once the value has been entered, printf can display it. In this early example, scanf's return value is checked to avoid using invalid input. The if line means stop when a valid integer was not read; decisions will be taught in the Conditions lesson.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    int age;\n    printf(\"Enter age: \");\n    if (scanf(\"%d\", &age) != 1) {\n        printf(\"Invalid input\\n\");\n        return 1;\n    }\n    printf(\"Age: %d\\n\", age);\n    return 0;\n}",
         "output": "Enter age: Age: 18\n",
         "input": "18\n"
       },
       {
         "title": "Format specifiers",
-        "body": "%d prints or reads int; %lld matches long long; %c matches char; %s matches a C string. scanf uses %f for float * and %lf for double *; printf uses %f for double. %.2f prints exactly two decimal digits. Try 19.995 or 7.5 to see the displayed precision.",
+        "body": "The format specifier tells C which kind of value to handle. For an int, use %d; for a character, use %c. To read a double (a number that can have a decimal point), use %lf with scanf. To print it, %f works; %.2f asks for exactly two digits after the decimal point. You will explore these types in the next lesson.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    double price;\n    printf(\"Enter price:\\n\");\n    if (scanf(\"%lf\", &price) != 1) return 1;\n    printf(\"Price: %.2f\\n\", price);\n    return 0;\n}",
         "output": "Enter price:\nPrice: 12.35\n",
         "input": "12.346\n"
       },
       {
-        "title": "Whitespace and bounded words",
-        "body": "Numeric scanf conversions skip whitespace. For a character after previous input use scanf(\" %c\", &choice). For char word[20], use %19s and pass word, reserving one byte for its null terminator.",
-        "code": "#include <stdio.h>\n\nint main(void) {\n    char word[20];\n    printf(\"Enter word: \");\n    if (scanf(\"%19s\", word) != 1) return 1;\n    printf(\"Word: %s\\n\", word);\n    return 0;\n}",
-        "output": "Enter word: Word: hello\n",
-        "input": "hello\n"
+        "title": "Reading a single character",
+        "body": "A char holds one character, such as a letter or symbol. Use %c to read a character. The space before %c in scanf tells it to skip spaces and line breaks before reading. Try your first initial or another letter. Reading whole words will come later, when you learn strings.",
+        "code": "#include <stdio.h>\n\nint main(void) {\n    char initial;\n    printf(\"Enter one letter:\\n\");\n    if (scanf(\" %c\", &initial) != 1) return 1;\n    printf(\"Initial: %c\\n\", initial);\n    return 0;\n}",
+        "input": "Z\n",
+        "output": "Enter one letter:\nInitial: Z\n"
       },
       {
         "title": "Exact output and prompts",
@@ -147,7 +151,7 @@ studyLessons.splice(0, studyLessons.length, ...[
   },
   {
     "title": "Operators",
-    "overview": "Operators perform arithmetic, update values and test conditions. The result type, precedence and order of calculations matter.",
+    "overview": "You know how to store and read data. Operators are the symbols used to calculate or compare it. Start with arithmetic, then update variables, test relationships and learn how calculations are grouped.",
     "goals": [
       "Calculate with arithmetic and remainder",
       "Use assignment and increments",
@@ -156,7 +160,7 @@ studyLessons.splice(0, studyLessons.length, ...[
     "topics": [
       {
         "title": "Arithmetic operators",
-        "body": "Addition, subtraction and multiplication calculate numeric results. Integer division truncates toward zero. % returns the integer remainder; dividing or taking remainder by zero is undefined. Cast one operand before dividing to preserve a fraction. Try other small numbers. Keep the second value nonzero because division by zero is invalid.",
+        "body": "Addition, subtraction and multiplication calculate numeric results. Integer division truncates toward zero. % returns the integer remainder; dividing or taking remainder by zero is undefined. Cast one operand before dividing to preserve a fraction. Try other small numbers. Keep the second value nonzero because division by zero is invalid. The first if statement is only a protection against a zero divisor. You will learn branching in Conditions; use a nonzero second number for this example.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    int a, b;\n    printf(\"Enter two integers (second nonzero):\\n\");\n    if (scanf(\"%d %d\", &a, &b) != 2) return 1;\n    if (b == 0) { puts(\"Cannot divide by zero\"); return 1; }\n    printf(\"Sum: %d\\n\", a + b);\n    printf(\"Quotient: %d\\n\", a / b);\n    printf(\"Remainder: %d\\n\", a % b);\n    printf(\"Decimal: %.1f\\n\", (double)a / b);\n    return 0;\n}",
         "output": "Enter two integers (second nonzero):\nSum: 22\nQuotient: 3\nRemainder: 2\nDecimal: 3.4\n",
         "input": "17 5\n"
@@ -212,7 +216,7 @@ studyLessons.splice(0, studyLessons.length, ...[
   },
   {
     "title": "Strings",
-    "overview": "A C string is an array of characters ending in a null character, written '\\0'. An array must fit every visible character plus the terminator. Learn to traverse and compare strings safely.",
+    "overview": "A name or sentence is made of characters. In C, a string is stored in a character array, with a special ending character that tells C where the text stops. You already know arrays; here we will use them to read, display, count and compare text.",
     "goals": [
       "Create and read a bounded string",
       "Traverse characters manually",
@@ -272,7 +276,7 @@ studyLessons.splice(0, studyLessons.length, ...[
   },
   {
     "title": "Standard libraries",
-    "overview": "C's standard library provides reusable functions. Include the correct header, match argument types, and check results when failure is possible.",
+    "overview": "You do not need to write every useful operation yourself. C includes a standard library of functions for common tasks, such as finding a square root or counting characters. Learn how to include the matching header, call a function and interpret its result.",
     "goals": [
       "Recognize core headers",
       "Use numeric, string and character functions",
@@ -319,7 +323,7 @@ studyLessons.splice(0, studyLessons.length, ...[
   },
   {
     "title": "Types and conversion",
-    "overview": "Types describe what a variable can store and affect arithmetic, range and formatting. Understand what C converts before choosing the destination variable.",
+    "overview": "Different kinds of information need different storage. A score is a whole number, a price can include a decimal point, and an initial is one character. C calls these kinds of values data types. Build from these familiar examples to conversion and range.",
     "goals": [
       "Choose integer, floating-point and character types",
       "Use casts and constants",
@@ -332,21 +336,21 @@ studyLessons.splice(0, studyLessons.length, ...[
       },
       {
         "title": "Decimals, characters and booleans",
-        "body": "float and double approximate real numbers; double normally has greater precision. char stores a character-sized value. bool from stdbool.h can express true or false. Try another initial or change active to zero.",
+        "body": "float and double approximate real numbers; double normally has greater precision. char stores a character-sized value. bool from stdbool.h can express true or false. Try another initial or change active to zero. In this example, activeInput is an integer typed by the user. The expression activeInput != 0 means the value is not zero; it represents true or false. The next lesson explains comparison operators.",
         "code": "#include <stdio.h>\n#include <stdbool.h>\n\nint main(void) {\n    double distance;\n    char initial;\n    int activeInput;\n    printf(\"Enter initial, distance and active (0 or 1):\\n\");\n    if (scanf(\"%c %lf %d\", &initial, &distance, &activeInput) != 3) return 1;\n    bool active = activeInput != 0;\n    printf(\"%c %.1f %d\\n\", initial, distance, active);\n    return 0;\n}",
         "output": "Enter initial, distance and active (0 or 1):\nZ 7.5 1\n",
         "input": "Z 7.5 1\n"
       },
       {
         "title": "Implicit and explicit conversion",
-        "body": "Assigning an int to double converts it. Casting a floating value to an integer truncates its fractional part if the integral result is representable. Conversions happen before an expression is evaluated, so cast an operand before division. Try 9 2 to see the difference between integer and decimal division.",
+        "body": "Assigning an int to double converts it. Casting a floating value to an integer truncates its fractional part if the integral result is representable. Conversions happen before an expression is evaluated, so cast an operand before division. Try 9 2 to see the difference between integer and decimal division. The small if check prevents division by zero; for now, read it as a safety check. You will learn the full if syntax in Conditions.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    int sum, count;\n    printf(\"Enter sum and nonzero count:\\n\");\n    if (scanf(\"%d %d\", &sum, &count) != 2) return 1;\n    if (count == 0) return 1;\n    double wrong = sum / count;\n    double average = (double)sum / count;\n    printf(\"%.2f %.2f\\n\", wrong, average);\n    return 0;\n}",
         "output": "Enter sum and nonzero count:\n2.00 2.75\n",
         "input": "11 4\n"
       },
       {
         "title": "Constants, range, and overflow",
-        "body": "const marks an object that should not change. Signed overflow is undefined, so choose a type that can represent intermediate values. Use limit macros in limits.h and exact-width types in stdint.h where supported. Try other numbers within this range to keep the product safe.",
+        "body": "const marks an object that should not change. Signed overflow is undefined, so choose a type that can represent intermediate values. Use limit macros in limits.h and exact-width types in stdint.h where supported. Try other numbers within this range to keep the product safe. The range check at the beginning protects the example from overly large input. The next decision-making lesson explains that syntax in detail.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    const int limit = 100;\n    long long a, b;\n    printf(\"Enter two numbers from -1000000 to 1000000:\\n\");\n    if (scanf(\"%lld %lld\", &a, &b) != 2) return 1;\n    if (a < -1000000 || a > 1000000 || b < -1000000 || b > 1000000) return 1;\n    long long big = a * b;\n    printf(\"%d %lld\\n\", limit, big);\n    return 0;\n}",
         "output": "Enter two numbers from -1000000 to 1000000:\n100 10000000000\n",
         "input": "100000 100000\n"
@@ -370,7 +374,7 @@ studyLessons.splice(0, studyLessons.length, ...[
   },
   {
     "title": "Functions",
-    "overview": "Functions let you name and reuse a calculation or task. A definition has a return type, name, parameters and body; calls supply arguments and receive a result if the function returns one.",
+    "overview": "As programs grow, you may need to do the same calculation in several places. A function gives that calculation a name, so you can call it whenever you need it. You already know variables, input, decisions and loops; now learn how to organize them into smaller pieces.",
     "goals": [
       "Define and call helper functions",
       "Understand parameters, returns and void",
@@ -427,7 +431,7 @@ studyLessons.splice(0, studyLessons.length, ...[
   },
   {
     "title": "Conditions",
-    "overview": "Conditions let C select which instructions run. Translate each rule into comparisons, and make sure boundaries and invalid values produce deliberate results.",
+    "overview": "Sometimes a program must choose what to do. Consider a door that can open only when a rule is satisfied. In C, conditions evaluate to true or false, and if lets you execute instructions when a rule is true. Learn one branch first, then several choices.",
     "goals": [
       "Use if, else if, else and switch",
       "Combine conditions and handle equality",
@@ -485,7 +489,7 @@ studyLessons.splice(0, studyLessons.length, ...[
   },
   {
     "title": "Loops, arrays, and patterns",
-    "overview": "Loops repeat instructions, arrays group values, and nested loops visit rows and columns. Choose the construct requested by the task and trace how the values change.",
+    "overview": "Typing the same statement ten times is unnecessary when a loop can repeat it. Learn how a program counts and repeats, when it stops, and how two loops can build patterns. Arrays, which hold several values, are covered in the next data-collection lesson.",
     "goals": [
       "Use for, while and do-while",
       "Apply break and continue",
@@ -528,14 +532,14 @@ studyLessons.splice(0, studyLessons.length, ...[
         "input": "4\n"
       },
       {
-        "title": "Arrays, sentinels and accumulators",
-        "body": "An N-element array has indices 0 to N−1. A sentinel such as 0 or -1 stops processing and usually isn't included in data. A counter increments by one; a sum adds each input. Initialize maximums from a real value when inputs may be negative."
+        "title": "Sentinels, counters and accumulators",
+        "body": "A sentinel is a special input value, such as 0 or -1, that tells the loop to stop; it usually is not included in the result. A counter increases by one each time something happens, while an accumulator adds values together. For finding the maximum, begin with a real input value rather than zero if values might be negative. Arrays are introduced in a later lesson."
       }
     ],
     "mistakes": [
-      "Using for when the teacher requires while or do-while.",
-      "Missing the update or creating an infinite loop.",
-      "Looping to index N of an N-element array.",
+      "Using a different loop when an exercise requires a particular one.",
+      "Missing an update or creating an infinite loop.",
+      "Including a sentinel in the result when it is meant to stop the loop.",
       "Putting the row newline inside the inner loop."
     ],
     "challenge": "Print 1 through 5 with all three loop constructs, then solve a shape exercise.",
@@ -551,7 +555,7 @@ studyLessons.splice(0, studyLessons.length, ...[
   },
   {
     "title": "Arrays and multidimensional arrays",
-    "overview": "Arrays store related values of the same type in adjacent elements. Each index identifies an element. You must work within the bounds and pass the length when another function needs it.",
+    "overview": "Instead of creating five separate variables for five scores, an array stores several values of one type under a single name. Each position has an index. You know how loops repeat, so you can use loops to visit array elements one by one.",
     "goals": [
       "Declare and traverse arrays",
       "Calculate total, maximum and mean",
@@ -609,7 +613,7 @@ studyLessons.splice(0, studyLessons.length, ...[
   },
   {
     "title": "Pointers and memory addresses",
-    "overview": "A pointer holds the address of an object. You already pass addresses to scanf. Once you understand & and *, you can update caller variables, traverse arrays and manage dynamically allocated memory.",
+    "overview": "A variable stores a value somewhere in memory. Think of the value as the contents of a mailbox, and the address as the location of that mailbox. A pointer stores the location. We will connect the & you used with scanf to addresses and use * to read or change the value at that location.",
     "goals": [
       "Distinguish value and address",
       "Declare, dereference and reassign pointers",
@@ -666,7 +670,7 @@ studyLessons.splice(0, studyLessons.length, ...[
   },
   {
     "title": "Structures, enums, unions and typedef",
-    "overview": "Structures represent related fields of different types as a single record. Enums give names to integer constants; typedef introduces an alias; unions let members share storage.",
+    "overview": "An array holds values of one type. A record may need different kinds of information, such as a student's name and score. A struct groups these fields together. Once that idea is familiar, we will introduce named states, type aliases and unions.",
     "goals": [
       "Declare and initialize records",
       "Use arrays and pointers to structures",
@@ -719,7 +723,7 @@ studyLessons.splice(0, studyLessons.length, ...[
   },
   {
     "title": "Recursion and function pointers",
-    "overview": "A recursive function solves a smaller version of its own problem. Function pointers hold addresses of functions and allow a caller to choose compatible behavior at runtime.",
+    "overview": "Some problems become easier when a function calls itself with a smaller input. That is recursion. You already know ordinary function calls and pointers; use those foundations to understand recursion first, then learn how a pointer can refer to a function.",
     "goals": [
       "Identify base case and recursive step",
       "Trace recursive calls",
@@ -762,7 +766,7 @@ studyLessons.splice(0, studyLessons.length, ...[
   },
   {
     "title": "Dynamic memory management",
-    "overview": "Allocate memory when a program only learns its required storage size at runtime. Every successful allocation must eventually be released, and every access must stay within its capacity.",
+    "overview": "An ordinary array has a fixed size in many of our examples. Sometimes the number of values is only known when a person enters it. Dynamic memory allocation lets you request storage during a run. You already know pointers; now learn how to request, use and release memory responsibly.",
     "goals": [
       "Allocate and check memory",
       "Resize safely",
@@ -805,7 +809,7 @@ studyLessons.splice(0, studyLessons.length, ...[
   },
   {
     "title": "Working with files",
-    "overview": "Files let a C program read and write records. FILE pointers represent streams. Check file-open results, read/write errors and close success.",
+    "overview": "So far, the programs you ran mostly received input and showed output on a terminal. Files allow a program to read and write information such as a short note or saved scores. Learn the steps: open the file, use it, check for errors and close it.",
     "goals": [
       "Open files safely",
       "Read and write text",
@@ -845,7 +849,7 @@ studyLessons.splice(0, studyLessons.length, ...[
   },
   {
     "title": "Debugging and input validation",
-    "overview": "A compile error prevents running, a link error occurs when symbols cannot be resolved, a runtime error occurs during execution, and a logic error produces an incorrect result. Diagnose one problem at a time.",
+    "overview": "Even carefully written programs can fail. Sometimes the code cannot be built; sometimes a program runs but gives the wrong answer. Learn to recognize the type of failure, test small inputs, and find the first point where the result differs from your expectation.",
     "goals": [
       "Understand compiler and runtime errors",
       "Check input conversion and bounds",
@@ -894,7 +898,7 @@ studyLessons.splice(0, studyLessons.length, ...[
   },
   {
     "title": "Preprocessor and organizing C programs",
-    "overview": "The preprocessor handles directives before compilation. Larger projects separate declarations and definitions, use meaningful helper functions, and manage storage duration and linkage deliberately.",
+    "overview": "One short C file is manageable, but a larger application becomes hard to maintain if every instruction is placed in one function. Learn how declarations, headers and the preprocessor organize C source, and how to separate pieces without losing track of their definitions.",
     "goals": [
       "Use macros and include guards",
       "Understand declaration versus definition",
@@ -941,7 +945,7 @@ studyLessons.splice(0, studyLessons.length, ...[
   },
   {
     "title": "Bitwise operators and fixed-width integers",
-    "overview": "Bitwise operations act on the bits of integer values. Use unsigned integers when manipulating masks and shifts, and choose types based on the range you actually need.",
+    "overview": "Computers represent numbers using bits, which can each hold a zero or a one. Bitwise operations let a program work with individual bits rather than only the whole number. Start with small unsigned values, then explore shifts, masks and fixed-width integer types.",
     "goals": [
       "Use AND, OR, XOR, complement",
       "Understand shift counts and masks",
@@ -990,7 +994,7 @@ studyLessons.splice(0, studyLessons.length, ...[
   },
   {
     "title": "Searching, sorting and efficiency",
-    "overview": "Search algorithms locate values, sorting algorithms arrange data, and complexity describes how the work grows. Trace small inputs and compare different approaches.",
+    "overview": "Suppose you have a list of numbers and need to find one or arrange all of them from smallest to largest. Search and sort algorithms give you systematic ways to do that. We will compare working on an unsorted list, a sorted list and how the amount of work grows.",
     "goals": [
       "Use linear and binary search",
       "Sort using selection sort",
@@ -1041,7 +1045,7 @@ studyLessons.splice(0, studyLessons.length, ...[
   },
   {
     "title": "Data structures and mini-projects",
-    "overview": "A data structure organizes values around operations you need. Learn array-backed collections and pointer-based lists, then build a complete project with validation, testing and clear ownership.",
+    "overview": "An array or linked list is more useful when it supports the operations your program needs. A stack retrieves the most recent value, and a queue retrieves the oldest. Start with these simple behaviors, then use what you learned about arrays, structures and pointers to build a small project.",
     "goals": [
       "Understand stacks, queues and linked lists",
       "Recognize trees and hash tables",
@@ -1092,11 +1096,12 @@ studyLessons.splice(0, studyLessons.length, ...[
   },
   {
     "title": "Introduction to C programming",
-    "overview": "You do not need to know any code yet. In this first lesson, you'll learn what a program is, why we use C, and how to move from an idea to a running program.",
+    "overview": "You do not need to know any code yet. Start by understanding what C is, where it is used, why people learn it, and what a C program looks like. You will run your first program in the next lesson.",
     "goals": [
-      "Understand code, programs, and output",
-      "Know where to write and run C in CodeZario",
-      "Recognize source code and compiler messages"
+      "Understand what a program and the C language are",
+      "Recognize things people build with C",
+      "Explain why C is useful and how it differs from C++",
+      "See what a small C program looks like"
     ],
     "topics": [
       {
@@ -1112,40 +1117,63 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "A source file is text that a person writes. A compiler checks and translates C into a form the computer can run. If it detects invalid C, it reports errors. Running the program executes its instructions and displays output. CodeZario provides the editor and compiler in your browser."
       },
       {
-        "title": "Open the C editor",
-        "body": "Select Playground in the main navigation, choose C, and open the editor. The main.c tab is where your C instructions go. Press Run code to compile and execute. A terminal shows the program's output; when a program asks for input, type the value and press Enter. You do not need to install anything for this introduction."
+        "title": "Where is C used?",
+        "body": "C grew out of work on the Unix operating system at Bell Labs in the early 1970s. Today, C code can be found in software that communicates with computer hardware, small controllers inside devices, operating-system components, databases, and libraries used by other languages. Imagine a washing machine controller that checks a button and starts a motor, or a storage tool that reads a file. These are the sorts of tasks C can help solve."
       },
       {
-        "title": "Input, processing and output",
-        "body": "A calculator receives numbers (input), adds them (processing), and displays the result (output). Some programs only print a message and require no input. We will begin with a message, then introduce variables and calculations, reading input, decisions, and repetition in that order."
+        "title": "Why learn C?",
+        "body": "C makes you practice giving a computer precise instructions. You will learn how to store numbers, make decisions, repeat tasks, and eventually understand how memory works. These skills carry over to other programming languages. C can feel demanding because you must pay attention to details; that is also what makes it a valuable foundation. You do not have to memorize everything or become a systems programmer to benefit from it."
+      },
+      {
+        "title": "C and C++ are different languages",
+        "body": "C and C++ look similar because C++ developed from C, but they have different language rules. C commonly organizes a program as functions and data. C++ also offers features such as classes, which can combine data and operations, and templates, which help reuse code with different types. Both can build large applications; neither is automatically better for every task. In this course we will learn C, not C++."
+      },
+      {
+        "title": "A first look at C code",
+        "body": "Here is a tiny program that displays a message. You are not expected to write or understand its code yet. For now, notice that it contains instructions and that the result is a line of text. The next lesson will teach you how to run it and what the different parts mean.",
+        "code": "#include <stdio.h>\n\nint main(void) {\n    printf(\"Welcome to C!\\n\");\n    return 0;\n}",
+        "output": "Welcome to C!"
+      },
+      {
+        "title": "What comes next?",
+        "body": "The next lesson will show you where to type code, how to run it, and how to change a message. Later you will add variables, calculations, input, decisions, loops, and more. Take one step at a time; there is no need to open the editor or install software during this introduction."
       }
     ],
     "mistakes": [
-      "Treating a compiler error as a personal failure. It tells you what the computer couldn't understand.",
-      "Confusing what you type into the editor with text printed in the terminal.",
-      "Trying to memorize advanced syntax before running a simple program."
+      "Thinking that C and C++ are the same language.",
+      "Trying to memorize the code before learning what each part does.",
+      "Assuming programming requires advanced math or prior experience."
     ],
-    "challenge": "Open the C Playground and locate main.c and Run code.",
+    "challenge": "In your own words, explain one practical use of C and why someone might want to learn it.",
     "practice": []
   },
   {
     "title": "Get started: your first C program",
-    "overview": "Start with a program that only displays a message. Learn what each line means, run it, and change one thing at a time before learning variables or algorithms.",
+    "overview": "Now that you know what C is, you'll make a small program print a message. CodeZario already has the tools you need in the browser. No installation or previous coding experience is required.",
     "goals": [
+      "Find the code editor and understand the terminal",
       "Run a complete first program",
-      "Understand the role of each line",
-      "Print multiple lines and test a small change"
+      "Understand the basic parts of the code",
+      "Change a message and predict the result"
     ],
     "topics": [
       {
+        "title": "Get your workspace ready",
+        "body": "At the top of this lesson, click Practice. A code editor opens beside the lesson. The editor is the place where you write C instructions. The small file tab is named scratch.c; the .c ending tells us that it contains C source code. You can type or paste text there, just as you would in a document."
+      },
+      {
+        "title": "How running a program works",
+        "body": "The editor stores the text you write. Run code asks the browser's compiler to check and translate it, then executes the program. The terminal is where the program displays its messages. CodeZario provides both tools, so you do not need to download or install a C compiler. On your own computer you would need an editor and a C compiler."
+      },
+      {
         "title": "Write and run your first program",
-        "body": "Copy the complete program below into main.c in the C Playground and select Run code. You should see CodeZario ready! in the terminal. The text inside the quotation marks is what the computer prints.",
+        "body": "Use Copy code on the example, then paste it into the Practice editor (replace the starter text). Select Run code and wait for the terminal. It should display CodeZario ready! If the terminal is open, close it when you are finished. You can press Hide practice to return to reading the lesson. In the following section, we will explain the program line by line.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    printf(\"CodeZario ready!\\n\");\n    return 0;\n}",
         "output": "CodeZario ready!"
       },
       {
         "title": "Understand the parts",
-        "body": "#include <stdio.h> makes the declarations of printf and other input/output functions available. int main(void) is where this program starts. The opening and closing braces contain the instructions. printf displays text, and the semicolon ends the statement. return 0 indicates that the program finished successfully."
+        "body": "Read the program from top to bottom. #include <stdio.h> gives access to a library function called printf, which displays text. int main(void) marks where execution starts. The curly braces open and close the group of instructions. The semicolon ends a statement. return 0 tells the environment that the program completed successfully. These are common building blocks; you will revisit them in the next lesson."
       },
       {
         "title": "Change the printed message",
