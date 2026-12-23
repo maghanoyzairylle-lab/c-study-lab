@@ -187,3 +187,11 @@
  .course-path .language-title:has(>.language-mark-c){grid-template-columns:40px minmax(0,1fr);grid-template-rows:minmax(44px,auto) auto;column-gap:10px}
  .course-path .language-title>.language-mark-c{width:40px;height:40px}
 }
+
+/* Optical alignment: match the visible capital letters rather than the text line box. */
+.course-path .language-title:has(>.language-mark-c){grid-template-columns:40px minmax(0,1fr);column-gap:14px}
+.course-path .language-title>.language-mark-c{width:40px;height:40px;font-size:20px;align-self:center;transform:translateY(4px)}
+@media(max-width:520px){
+ .course-path .language-title:has(>.language-mark-c){grid-template-columns:32px minmax(0,1fr);column-gap:10px}
+ .course-path .language-title>.language-mark-c{width:32px;height:32px;font-size:16px;transform:translateY(3px)}
+}
