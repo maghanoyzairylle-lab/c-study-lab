@@ -417,7 +417,8 @@ function renderWorkspace(item, battle = false) {
   const w = workspace = {
     item, battle, id, data, files, file: Object.hasOwn(files, data.file) ? data.file : 'main.c',
     input: data.input ?? item?.input ?? '', cases: item ? casesFor(item) : [],
-    results: { ...data.results }, requirement: data.score?.requirement, openCases: new Set([0]), subtab: 'tests',
+    results: (data.resultsFile || 'main.c') === (Object.hasOwn(files, data.file) ? data.file : 'main.c') ? { ...data.results } : {},
+    requirement: (data.score?.file || 'main.c') === (Object.hasOwn(files, data.file) ? data.file : 'main.c') ? data.score?.requirement : undefined, openCases: new Set([0]), subtab: 'tests',
     job: null, terminal: null, dirty: Boolean(data.files)
   };
   const moduleItems = item ? allItems.filter(x => item.track === '122' ? x.track === '122' : x.module === item.module && !x.track) : [];
@@ -629,9 +630,10 @@ function saveDraft(w) {
 function draftChanged(w) {
   saveDraft(w);
   w.requirement = undefined;
-  if (!Object.keys(w.results).length) return;
+  if (!w.item) return;
   w.results = {};
   w.data.results = {};
+  w.data.resultsFile = w.file;
   write('csit121.study.records.v1', saved);
   renderResults(w);
 }
@@ -653,8 +655,16 @@ function renderFiles(w) {
     tab.textContent = name;
     tab.setAttribute('aria-pressed', name === w.file);
     tab.onclick = () => {
+      if (w.file === name) return;
       w.file = name;
       w.installEditor.set(w.files[name]);
+      if (w.item) {
+        w.results = {};
+        w.data.results = {};
+        w.data.resultsFile = name;
+        w.requirement = undefined;
+        renderResults(w);
+      }
       renderFiles(w);
       if (w.dirty) saveDraft(w);
     };
@@ -859,8 +869,14 @@ function testScratchSample(w) {
   if (w.job || !sample) return;
   approveOnline(w, async () => {
     if (!isActiveRun(w)) return;
+    const selected = w.file;
+    const files = filesForRun(w);
+    if (!files) {
+      paintTerminal(w, 'Header files cannot run by themselves. Select a .c tab to test that program.');
+      return;
+    }
+    const snapshot = { ...w.files };
     w.job = 'Testing sample…';
-    const files = { ...w.files };
     const panel = get('scratchTest');
     panel.replaceChildren();
     refreshRunView(w);
@@ -874,7 +890,7 @@ function testScratchSample(w) {
       panel.innerHTML = '<p class="' + (passed ? 'passed' : 'failed') + '">' + label + '</p>' +
         (passed ? '' : '<details><summary>Compare with expected output</summary>' +
           outputDiff(sample.expected, result.output || '') + '</details>');
-      addHistory(w, { label: 'Scratch sample', summary: label, output: w.consoleOutput, files });
+      addHistory(w, { label: 'Scratch sample · ' + selected, summary: label, output: w.consoleOutput, files: snapshot, selectedFile: selected });
     } catch (error) {
       paintTerminal(w, error.message);
     } finally {
@@ -976,7 +992,7 @@ function editCustom(item) {
 }
 
 function addFile(w) {
-  showDialog('Add a C source or header', '<label>Filename<input name="filename" required placeholder="helpers.c" maxlength="48"></label>', 'Add file', fields => {
+  showDialog('Add a C source or header', '<p>Each C tab is a separate runnable program. Header files can be included from any C tab.</p><label>Filename<input name="filename" required placeholder="practice.c" maxlength="48"></label>', 'Add file', fields => {
     const name = String(fields.get('filename')).trim();
     if (!/^[a-zA-Z0-9_-]+\.(?:c|h)$/.test(name)) return 'Use a filename ending in .c or .h, without spaces.';
     if (Object.hasOwn(w.files, name)) return 'That file already exists.';
@@ -1238,7 +1254,7 @@ function historyDetail(w, index) {
   showDialog(entry.label, '<p>' + escape(entry.summary) + '</p>' + codeBlock(entry.output ?? '') +
     '<h3>Code snapshot</h3>' + files, 'Restore files', () => {
       w.files = { ...entry.files };
-      w.file = 'main.c';
+      w.file = Object.hasOwn(w.files, entry.selectedFile) ? entry.selectedFile : 'main.c';
       w.installEditor.set(w.files[w.file]);
       draftChanged(w);
       renderFiles(w);
@@ -1266,7 +1282,14 @@ function approveOnline(w, next) {
 async function checkCode(w, indexes, full) {
   if (w.job) return;
   approveOnline(w, async () => {
-    const files = { ...w.files };
+    const selected = w.file;
+    const files = filesForRun(w);
+    if (!files) {
+      showDialog('Select a C file', '<p>Header files cannot run by themselves. Select a .c tab before checking your code.</p>', '', null);
+      return;
+    }
+    const snapshot = { ...w.files };
+    const unchangedRun = () => w.file === selected && JSON.stringify(files) === JSON.stringify(filesForRun(w));
     if (w.item.required || w.item.skill) w.requirement = studyTechniqueCheck(files, w.item);
     w.subtab = 'tests';
     w.job = 'Checking ' + indexes.length + (indexes.length === 1 ? ' case…' : ' cases…');
@@ -1287,16 +1310,16 @@ async function checkCode(w, indexes, full) {
         errors++;
         checked[index] = { passed: false, error: true, output: '', diagnostic: error.message };
       }
-      if (JSON.stringify(files) === JSON.stringify(w.files)) w.results[index] = checked[index];
+      if (unchangedRun()) w.results[index] = checked[index];
       renderResults(w);
     }
     if (workspace !== w) return;
     w.job = null;
     const summary = passed + ' / ' + indexes.length + ' passed' + (errors ? ' · ' + errors + ' unavailable' : '');
-    const unchanged = JSON.stringify(files) === JSON.stringify(w.files);
-    if (full && !errors && unchanged) w.data.score = { passed, total: indexes.length, requirement: w.requirement };
-    if (unchanged) w.data.results = { ...w.results };
-    addHistory(w, { label: full ? 'Full check' : 'Case ' + (indexes[0] + 1), summary, files,
+    const unchanged = unchangedRun();
+    if (full && !errors && unchanged) w.data.score = { passed, total: indexes.length, requirement: w.requirement, file: selected };
+    if (unchanged) { w.data.results = { ...w.results }; w.data.resultsFile = selected; }
+    addHistory(w, { label: (full ? 'Full check' : 'Case ' + (indexes[0] + 1)) + ' · ' + selected, summary, files: snapshot, selectedFile: selected,
       output: indexes.map(i => 'Case ' + (i + 1) + '\n' + (checked[i].output || checked[i].diagnostic || '(empty)')).join('\n\n') });
     const badge = view.querySelector('.work-progress');
     if (badge) badge.textContent = status(w.item);
@@ -1385,7 +1408,9 @@ function paintTerminal(w, text) {
 
 async function interactiveRun(w) {
   terminalPendingRun = false;
+  const selected = w.file;
   const files = filesForRun(w);
+  const snapshot = { ...w.files };
   if (!files) {
     paintTerminal(w, 'Header files cannot run by themselves. Select a .c tab to run that source file.');
     return;
@@ -1420,7 +1445,7 @@ async function interactiveRun(w) {
       if (line && !entered && !state.done) { line.focus(); entered = true; }
       paintTerminal(w, state.transcript + (state.done ? '\n[Program exited: ' + state.exit + ']' : '') || 'Running…');
       if (state.done) {
-        addHistory(w, { label: 'Terminal run', summary: 'Exit status ' + state.exit, output: w.consoleOutput, files });
+        addHistory(w, { label: 'Terminal run · ' + selected, summary: 'Exit status ' + state.exit, output: w.consoleOutput, files: snapshot, selectedFile: selected });
         break;
       }
       await delay(130);

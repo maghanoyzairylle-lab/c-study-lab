@@ -1,7 +1,5 @@
-// Build the exact translation unit that should run for a selected playground tab.
+// Each selected C tab is an independent program. Include header tabs, not other C programs.
 function filesForRun(workspace) {
-  if (workspace.id !== 'playground') return { ...workspace.files };
-
   const selected = workspace.file;
   if (!selected || !selected.endsWith('.c') || !Object.hasOwn(workspace.files, selected)) return null;
 
