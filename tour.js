@@ -38,13 +38,20 @@
     const vw = document.documentElement.clientWidth, vh = window.innerHeight;
     const margin = 12, gap = 14;
     const r = target?.isConnected ? target.getBoundingClientRect() : null;
-    const shown = r && r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < vh && r.right > 0 && r.left < vw;
-    halo.hidden = !shown;
-    layer.classList.toggle('tour-no-spotlight',!shown);
-    const rect = shown ? {
-      left:Math.max(2,r.left-6),top:Math.max(2,r.top-6),
-      right:Math.min(vw-2,r.right+6),bottom:Math.min(vh-2,r.bottom+6)
-    } : null;
+    const header=document.querySelector('#protectedLab > .header');
+    const hr=header?.getBoundingClientRect();
+    const headerVisible=hr && hr.bottom>0 && hr.top<vh;
+    const inHeader=Boolean(header?.contains(target));
+    // Keep the spotlight and its outer glow clear of the navigation divider.
+    const topLimit=headerVisible?(inHeader?Math.max(8,hr.top+8):Math.max(8,hr.bottom+10)):8;
+    const bottomLimit=headerVisible&&inHeader?Math.min(vh-8,hr.bottom-8):vh-8;
+    const candidate = r && r.width>0 && r.height>0 ? {
+      left:Math.max(8,r.left-6),top:Math.max(topLimit,r.top-6),
+      right:Math.min(vw-8,r.right+6),bottom:Math.min(bottomLimit,r.bottom+6)
+    }:null;
+    const rect=candidate&&candidate.right>candidate.left&&candidate.bottom>candidate.top?candidate:null;
+    halo.hidden=!rect;
+    layer.classList.toggle('tour-no-spotlight',!rect);
     if (rect) Object.assign(halo.style,{left:rect.left+'px',top:rect.top+'px',width:Math.max(0,rect.right-rect.left)+'px',height:Math.max(0,rect.bottom-rect.top)+'px'});
     const w = card.offsetWidth, h = card.offsetHeight;
     let top = Math.max(margin,(vh-h)/2), left = Math.max(margin,(vw-w)/2);
