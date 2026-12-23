@@ -758,7 +758,7 @@ function resizeWorkspaceEditors(w) {
 }
 
 function renderScratchPane() {
-  return '<section class="pane scratch-pane" id="scratchPane" aria-label="Exercise playground" hidden>' +
+  return '<section class="pane scratch-pane" id="scratchPane" aria-label="Scratch Playground" hidden>' +
     '<header class="pane-bar scratch-bar"><div class="scratch-title"><h2>Scratch Playground</h2><span class="scratch-filename">scratch.c</span></div>' +
     '<span class="editor-meta" id="scratchStatus" hidden></span>' +
     button('Close', 'scratchClose', 'small quiet') + '</header>' +
@@ -767,10 +767,9 @@ function renderScratchPane() {
     divider('output-height') +
     '<aside class="scratch-notes" id="scratchNotes"><h3>Practice output</h3><pre class="transcript" id="scratchOutput" role="log" data-empty>Run scratch to see output here.</pre>' +
     '<button type="button" id="scratchReopen" class="quiet small" hidden>Reopen terminal</button>' +
-    '<div class="scratch-test" id="scratchTest"></div></aside></div>' +
+    '</aside></div>' +
     '<footer class="pane-actions scratch-actions">' +
-    button('Run scratch', 'scratchRun', 'quiet') + button('Test sample', 'scratchSample', 'quiet') +
-    button('Get a hint', 'scratchHelp', 'quiet') + button('Use in Code', 'scratchTransfer', 'quiet') +
+    button('Run scratch', 'scratchRun', 'quiet') + button('Use in Code', 'scratchTransfer', 'quiet') +
     '</footer></section>';
 }
 
@@ -781,12 +780,11 @@ function initScratch(w) {
   const scratch = w.scratch = {
     owner: w, id, data, item: w.item, files: { 'main.c': data.files?.['main.c'] ?? starter },
     file: 'main.c', input: data.input ?? w.cases[0]?.input ?? '',
-    consoleOutput: data.history[0]?.output || '',
+    consoleOutput: data.history.find(entry => !String(entry.label).startsWith('Scratch sample'))?.output || '',
     job: null, terminal: null
   };
   scratch.installEditor = makeEditor(get('scratchEditor'), scratch.files['main.c'], false, () => {
     scratch.files['main.c'] = scratch.installEditor.value();
-    get('scratchTest').replaceChildren();
     saveDraft(scratch);
   });
   get('scratchRun').onclick = async () => {
@@ -796,9 +794,7 @@ function initScratch(w) {
     openTerminal(scratch, true);
     if (ready) interactiveRun(scratch);
   };
-  get('scratchSample').onclick = () => testScratchSample(scratch);
   get('scratchReopen').onclick = () => openTerminal(scratch);
-  get('scratchHelp').onclick = () => showScratchHelp(scratch);
   get('scratchTransfer').onclick = () => showDialog('Use scratch code in your answer?',
     '<p>This replaces the exercise’s main.c with your scratch code. Your scratch draft and any other answer files stay available.</p>',
     'Replace main.c', () => {
@@ -813,39 +809,6 @@ function initScratch(w) {
   refreshRunView(scratch);
 }
 
-function showScratchHelp(scratch) {
-  const hint = scratch.item.explanation?.split(/(?<=[.!?])\s/)[0] ||
-    'Trace each input and compare the printed result with the sample before changing your code.';
-  showDialog('Ask for help with your scratch code',
-    '<details><summary>Show a hint for this exercise</summary><p>' + escape(hint) + '</p></details>' +
-    '<label>Your question<textarea id="scratchQuestion" rows="3" placeholder="What part are you stuck on?"></textarea></label>' +
-    '<p class="muted">Copy your question, scratch code, and sample to ask in ChatGPT. This page does not send it anywhere.</p>' +
-    button('Copy question and code', 'copyScratchQuestion', 'quiet') + '<p id="scratchCopyStatus" role="status"></p>', '', null);
-  get('copyScratchQuestion').onclick = async () => {
-    const question = get('scratchQuestion').value.trim();
-    const status = get('scratchCopyStatus');
-    if (!question) { status.textContent = 'Enter a question first.'; return; }
-    const sample = scratch.owner.cases[0];
-    const context = [
-      'Help me understand my C scratch code. Explain the smallest change I should try.',
-      'Exercise: ' + scratch.item.title,
-      scratch.item.question,
-      scratch.item.inputNotes || '',
-      scratch.item.outputNotes || '',
-      'Sample input:\n' + (sample?.input ?? ''),
-      'Expected program output:\n' + (sample?.expected ?? ''),
-      'My question: ' + question,
-      'My C code:\n' + scratch.installEditor.value()
-    ].filter(Boolean).join('\n\n');
-    try {
-      await navigator.clipboard.writeText(context);
-      status.textContent = 'Copied. Paste it into ChatGPT.';
-    } catch {
-      status.textContent = 'Clipboard unavailable in this browser.';
-    }
-  };
-}
-
 function isActiveRun(w) {
   return workspace === (w.owner || w);
 }
@@ -854,7 +817,6 @@ function refreshRunView(w) {
   if (!isActiveRun(w)) return;
   if (!w.owner) { renderResults(w); return; }
   get('scratchRun').disabled = Boolean(w.job);
-  get('scratchSample').disabled = Boolean(w.job) || !w.owner.cases.length;
   get('scratchReopen').hidden = !w.terminal;
   const status = get('scratchStatus');
   const currentStatus = w.job || (w.data.files ? 'Draft saved' : '');
@@ -864,42 +826,6 @@ function refreshRunView(w) {
   if (status.textContent !== currentStatus) status.textContent = currentStatus;
   output.toggleAttribute('data-empty', !w.consoleOutput);
   if (output.textContent !== text) output.textContent = text;
-}
-
-function testScratchSample(w) {
-  const sample = w.owner.cases[0];
-  if (w.job || !sample) return;
-  approveOnline(w, async () => {
-    if (!isActiveRun(w)) return;
-    const selected = w.file;
-    const files = filesForRun(w);
-    if (!files) {
-      paintTerminal(w, 'Header files cannot run by themselves. Select a .c tab to test that program.');
-      return;
-    }
-    const snapshot = { ...w.files };
-    w.job = 'Testing sample…';
-    const panel = get('scratchTest');
-    panel.replaceChildren();
-    refreshRunView(w);
-    try {
-      const input = sample.input && !sample.input.endsWith('\n') ? sample.input + '\n' : sample.input;
-      const result = await batch(files, input);
-      if (!isActiveRun(w)) return;
-      const passed = result.exit === 0 && normalizeOutput(result.output) === normalizeOutput(sample.expected);
-      const label = passed ? 'Scratch sample passed' : 'Scratch sample did not pass';
-      paintTerminal(w, [result.output, result.diagnostic].filter(Boolean).join('\n') || '(empty output)');
-      panel.innerHTML = '<p class="' + (passed ? 'passed' : 'failed') + '">' + label + '</p>' +
-        (passed ? '' : '<details><summary>Compare with expected output</summary>' +
-          outputDiff(sample.expected, result.output || '') + '</details>');
-      addHistory(w, { label: 'Scratch sample · ' + selected, summary: label, output: w.consoleOutput, files: snapshot, selectedFile: selected });
-    } catch (error) {
-      paintTerminal(w, error.message);
-    } finally {
-      w.job = null;
-      refreshRunView(w);
-    }
-  });
 }
 
 function showDialog(title, content, submitLabel, handle) {
