@@ -54,3 +54,16 @@
 .playground-lounge .language-card{min-height:206px}.playground-lounge .language-open{margin-top:auto}.playground-unavailable{color:var(--muted);background:var(--raised);cursor:default;justify-content:center;font-weight:500;opacity:.85}
 
 .unified-catalog-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 15px}.unified-catalog-heading h2{font-size:20px;margin-bottom:4px}.unified-catalog-heading p{font-size:13px}.c-course-tabs a[aria-current=page]{border:1px solid var(--blue)}@media(max-width:600px){.unified-catalog-heading{align-items:flex-start;flex-direction:column}}
+
+/* Course navigation aligns with the site header, independent of the content width. */
+.course-backbar { margin:0; padding:24px 24px 0; }
+.course-path { padding-top:12px; }
+.course-path .language-heading { justify-content:center; align-items:center; }
+.course-path .language-title { width:fit-content; max-width:100%; margin-inline:auto; }
+.course-path .language-title > div:last-child { min-width:0; }
+@media(max-width:570px) {
+  .course-backbar { padding:16px 8px 0; }
+  .course-path { padding-top:12px; }
+  .course-path .language-heading { flex-direction:row; align-items:center; }
+}
+@media(max-width:380px) { .course-backbar { padding-inline:4px; } }
