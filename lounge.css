@@ -228,3 +228,24 @@
 @media(max-width:520px){.stage-topics a.stage-lesson-link{grid-template-columns:minmax(0,1fr) 18px;gap:8px}.stage-lesson-label{grid-column:1}.stage-lesson-progress{grid-column:1;grid-row:2;justify-content:flex-start}.stage-lesson-arrow{grid-column:2;grid-row:1/3}}
 
 .stage-topics .stage-lesson-label{font-size:13px;font-weight:400;text-transform:none;letter-spacing:normal;color:var(--text)}.stage-topics .stage-lesson-number{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--blue)}
+
+/* Lesson Practice can be sized without affecting the exercise workbench. */
+.lesson-practice-layout.practice-open{grid-template-columns:minmax(250px,1fr) 12px clamp(320px,var(--lesson-practice-width,46%),calc(100% - 280px));gap:8px}
+.lesson-practice-layout .scratch-pane:not([hidden]){height:clamp(380px,var(--lesson-practice-height,min(78vh,760px)),max(460px,calc(100dvh - 24px)));min-height:380px}
+.lesson-resize-grip{position:relative;display:none;touch-action:none;user-select:none;place-items:center;border-radius:5px;color:var(--muted)}
+.lesson-practice-layout.practice-open>.lesson-resize-width{display:grid;align-self:start;position:sticky;top:12px;height:clamp(380px,var(--lesson-practice-height,min(78vh,760px)),max(460px,calc(100dvh - 24px)));cursor:col-resize}
+.lesson-practice-layout .scratch-pane:not([hidden])>.lesson-resize-height{display:grid;flex:0 0 16px;cursor:row-resize;background:var(--raised);border-top:1px solid var(--line)}
+.lesson-resize-grip::before{content:"";display:block;background:currentColor;border-radius:3px;opacity:.75}
+.lesson-resize-width::before{width:3px;height:44px}
+.lesson-resize-height::before{width:46px;height:3px}
+.lesson-resize-grip:is(:hover,:focus-visible,.dragging){color:var(--blue);background:var(--tint);outline:1px solid var(--blue)}
+@media(max-width:850px){
+ .lesson-practice-layout.practice-open{grid-template-columns:minmax(0,1fr);gap:12px}
+ .lesson-practice-layout.practice-open>.lesson-resize-width{display:none}
+ .lesson-practice-layout .scratch-pane:not([hidden]){height:clamp(380px,var(--lesson-practice-height,clamp(440px,70vh,650px)),1000px);position:static}
+}
+
+.lesson-practice-layout .scratch-body{grid-template-rows:minmax(100px,1fr) 12px clamp(100px,var(--lesson-practice-output,30%),calc(100% - 112px))}
+.lesson-practice-layout .scratch-notes{grid-row:3}
+.lesson-practice-layout .scratch-body>.lesson-resize-output{display:grid;grid-row:2;cursor:row-resize;background:var(--raised)}
+.lesson-resize-output::before{width:46px;height:3px}

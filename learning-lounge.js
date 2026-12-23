@@ -122,6 +122,57 @@ function lessonLineGuide(topic){
  return '<section class="lesson-line-guide" aria-label="Code explained line by line"><h3>What each line does</h3><p class="muted">Read the code and the explanation together. You can come back here whenever you forget a symbol.</p><ol class="lesson-line-list">'+lines.map((line,i)=>'<li class="lesson-line-row"><span class="lesson-line-number">'+(i+1)+'</span><code class="ace-study lesson-line-source">'+(line.trim()?highlightedLessonCode(line):'<span class="muted">Blank line</span>')+'</code><span class="lesson-line-note">'+lessonReadableText(topic.lineNotes[i]||'')+'</span></li>').join('')+'</ol></section>';
 }
 
+function bindLessonPracticeResize(layout,pane,owner) {
+ const makeGrip=(axis,label,orientation)=>{
+  const grip=document.createElement('div');
+  grip.className='lesson-resize-grip lesson-resize-'+axis;
+  grip.tabIndex=0;grip.setAttribute('role','separator');
+  grip.setAttribute('aria-label',label);grip.setAttribute('aria-orientation',orientation);
+  grip.setAttribute('aria-controls','scratchPane');
+  grip.title=label+' · Drag or use arrow keys · Double-click to reset';
+  return grip;
+ };
+ const width=makeGrip('width','Resize Practice width','vertical'),height=makeGrip('height','Resize Practice height','horizontal');
+ const output=makeGrip('output','Resize Practice output','horizontal');
+ pane.before(width);pane.append(height);
+ const scratchBody=pane.querySelector('.scratch-body');
+ scratchBody.querySelector('[data-grip="output-height"]').replaceWith(output);
+ const resizeEditor=()=>requestAnimationFrame(()=>owner.scratch?.installEditor.resize());
+ const bind=(grip,axis)=>{
+  const horizontal=axis==='width', isOutput=axis==='output', target=layout;
+  const property='--lesson-practice-'+axis;
+  const current=()=>isOutput?pane.querySelector('.scratch-notes').getBoundingClientRect().height:pane.getBoundingClientRect()[axis];
+  const bounds=()=>isOutput?[100,Math.max(100,scratchBody.clientHeight-110)]:horizontal?[320,Math.max(320,layout.clientWidth-268)]:[380,matchMedia('(max-width:850px)').matches?1000:Math.max(460,window.innerHeight-24)];
+  function set(value){
+   const [min,max]=bounds();
+   target.style.setProperty(property,Math.round(Math.min(max,Math.max(min,value)))+'px');
+   grip.setAttribute('aria-valuemin',min);grip.setAttribute('aria-valuemax',max);
+   grip.setAttribute('aria-valuenow',Math.round(current()));
+   resizeEditor();
+  }
+  grip.addEventListener('pointerdown',e=>{
+   if(e.button!==0)return;
+   e.preventDefault();grip.focus();grip.setPointerCapture(e.pointerId);
+   const start=horizontal?e.clientX:e.clientY,initial=current();
+   grip.classList.add('dragging');
+   const move=event=>set(initial+(horizontal?start-event.clientX:isOutput?start-event.clientY:event.clientY-start));
+   const end=()=>{grip.classList.remove('dragging');grip.removeEventListener('pointermove',move);grip.removeEventListener('lostpointercapture',end);};
+   grip.addEventListener('pointermove',move);
+   grip.addEventListener('lostpointercapture',end);
+  });
+  const reset=()=>{target.style.removeProperty(property);grip.setAttribute('aria-valuenow',Math.round(current()));resizeEditor();};
+  grip.addEventListener('dblclick',reset);
+  grip.addEventListener('keydown',e=>{
+   if(e.key==='Escape'||e.key==='Home'){e.preventDefault();reset();return;}
+   const increase=horizontal?'ArrowLeft':isOutput?'ArrowUp':'ArrowDown',decrease=horizontal?'ArrowRight':isOutput?'ArrowDown':'ArrowUp';
+   if(e.key!==increase&&e.key!==decrease)return;
+   e.preventDefault();set(current()+(e.key===increase?1:-1)*(e.shiftKey?80:24));
+  });
+  grip.addEventListener('focus',()=>{const [min,max]=bounds();grip.setAttribute('aria-valuemin',min);grip.setAttribute('aria-valuemax',max);grip.setAttribute('aria-valuenow',Math.round(current()));});
+ };
+ bind(width,'width');bind(height,'height');bind(output,'output');
+}
+
 function renderIndividualLesson(index, focusPractice = false) {
  const lesson=studyLessons[index];if(!lesson)return renderLessons();
  const practiceEnabled=index!==21;
@@ -143,6 +194,7 @@ function renderIndividualLesson(index, focusPractice = false) {
  if(practiceEnabled){
  const owner=workspace={id:'lesson:'+index,item:null,cases:[],lessonPractice:true};
  const toggle=get('lessonPracticeToggle'), pane=get('scratchPane'),layout=get('lessonPracticeLayout');
+ bindLessonPracticeResize(layout,pane,owner);
  function setPractice(open){
   toggle.textContent=open?'Hide practice':'Practice';
   if(!open&&owner.scratch?.inlineRun)stopLessonPractice(owner.scratch);
