@@ -10,57 +10,54 @@
   <style>
 
 body:has(.setup-steps[hidden]) {
- color-scheme: dark; --bg:#0b1426; --surface:#111f35; --raised:#172841; --line:#30405b;
- --text:#f3f6fc; --muted:#b2bfd3; --blue:#8eb4ff; --on-accent:#0b1426; --tint:#182c4c;
- min-height:100dvh; background:radial-gradient(ellipse at 90% 12%,#183453 0%,transparent 54%),linear-gradient(145deg,#080f1d,#101e34);
+ color-scheme:dark; --bg:#0c1322; --surface:#151f30; --raised:#1b293c; --line:#33435b;
+ --text:#f1f5fc; --muted:#adbcd1; --blue:#91b9ff; --on-accent:#0c1322; --tint:#172b48;
+ min-height:100dvh; background:radial-gradient(ellipse at 12% 14%,#162842 0%,transparent 57%),#0b1220;
 }
-.entry-showcase { display:none; }
-body:has(.setup-steps[hidden]) .welcome-header { background:transparent; border-bottom:1px solid #ffffff14; max-width:1440px; margin:auto; padding:20px clamp(20px,5vw,70px); }
-body:has(.setup-steps[hidden]) .welcome-brand .brand-mark { color:#a7c5ff; background:#152744; border-color:#3f6290; }
-body:has(.setup-steps[hidden]) .setup-shell { max-width:1320px; width:100%; padding:clamp(32px,6vw,86px) clamp(20px,5vw,70px) 28px; }
-body:has(.setup-steps[hidden]) .setup-grid { grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr); align-items:center; gap:clamp(28px,6vw,96px); }
-body:has(.setup-steps[hidden]) .setup-preview { display:none; }
-body:has(.setup-steps[hidden]) .entry-showcase { display:block; min-width:0; padding:clamp(18px,3vw,30px); background:#132238b8; border:1px solid #304665; border-radius:22px; box-shadow:0 24px 65px #02081755; }
-body:has(.setup-steps[hidden]) .setup-main { max-width:440px; width:100%; margin:auto; }
-body:has(.setup-steps[hidden]) .setup-main h1 { font-size:clamp(2.1rem,4.5vw,3.4rem); letter-spacing:-.055em; margin:0 0 14px; }
-body:has(.setup-steps[hidden]) .auth-tabs { padding:4px; border:1px solid var(--line); border-radius:12px; background:#08111f; margin-bottom:30px; }
-body:has(.setup-steps[hidden]) .auth-tabs button { flex:1; border:1px solid transparent; border-radius:8px; padding:10px 8px; }
-body:has(.setup-steps[hidden]) .auth-tabs button[aria-pressed=true] { background:#1d3150; border-color:#3b5476; color:#f6f9ff; }
-body:has(.setup-steps[hidden]) .account-login .auth-provider { background:#14243c; border-color:#415675; min-height:56px; border-radius:10px; }
-body:has(.setup-steps[hidden]) .account-login .auth-provider:hover { background:#203958; border-color:#8eb4ff; }
-body:has(.setup-steps[hidden]) .auth-help { margin-top:22px; }
-.entry-eyebrow { color:#a4bdf2; text-transform:uppercase; letter-spacing:.14em; font:700 10px var(--mono); margin-bottom:7px; }
-.entry-showcase h2 { font-size:clamp(22px,2.7vw,32px); line-height:1.15; letter-spacing:-.035em; margin-bottom:8px; }
-.entry-showcase p { color:#b2bfd3; font-size:13px; }
-.entry-preview-window.theme-sample { display:block; height:auto; padding:0; margin:18px 0 15px; border:1px solid var(--line); border-radius:11px; background:var(--bg); color:var(--text); overflow:hidden; }
-.entry-window-top { display:flex; justify-content:space-between; align-items:center; gap:8px; background:var(--surface); border-bottom:1px solid var(--line); padding:10px 13px; font-size:12px; }
-.entry-window-top span { color:var(--muted); }
-.entry-preview-body { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:10px; padding:10px; }
-.entry-preview-body > div { background:var(--surface); border:1px solid var(--line); border-radius:7px; padding:11px; min-width:0; }
-.entry-preview-body small { display:block;color:var(--muted);font-size:10px; margin-bottom:6px; }
-.entry-preview-body strong { font-size:13px; display:block; }
-.entry-preview-body p { color:var(--muted); font-size:11px; margin-top:5px; }
-.entry-preview-body pre { font:11px/1.55 var(--mono); white-space:pre-wrap; overflow-wrap:anywhere; margin:0; color:var(--text); }
-.entry-preview-body pre span { color:var(--ink-key); }
-.entry-preview-foot { display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 13px;border-top:1px solid var(--line);background:var(--surface);font-size:11px;color:var(--muted); }
-.entry-preview-foot b { color:var(--blue);font-weight:600; }
-.entry-section-label { display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin:15px 0 9px; }
-.entry-section-label h3 { font-size:13px; color:#f1f5fc; }
-.entry-section-label span { font-size:11px;color:#b2bfd3; }
-.entry-themes { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; }
-.entry-theme { display:flex; flex-direction:column; justify-content:flex-start; gap:6px; padding:6px; min-width:0; border:1px solid #40516a; background:#0f1b2d; border-radius:7px; font-size:10px; line-height:1.2; white-space:normal; min-height:60px; }
-.entry-theme[aria-pressed=true] { border-color:#a6c6ff; box-shadow:0 0 0 1px #a6c6ff; background:#213552; }
-.entry-theme .theme-sample { width:100%; height:23px; margin:0; }
-.entry-languages { display:grid;grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
-.entry-language { display:flex; align-items:center; gap:8px; min-width:0; padding:9px; border:1px solid #304665; border-radius:9px; background:#101d30; }
-.entry-language.available { border-color:#517cb0; background:#182e4b; }
-.entry-language .letter { display:grid;place-items:center;flex:0 0 31px;height:31px;border-radius:7px;background:#20334e;color:#a5c6ff;font:700 13px var(--mono); }
-.entry-language strong { display:block;overflow-wrap:anywhere; font-size:12px; }
-.entry-language small { color:#b2bfd3; font-size:10px; display:block; }
-.entry-language.available small { color:#a5e2c5; }
-body:has(.setup-steps[hidden]) .welcome-footer { border-color:#ffffff18; margin-top:36px; }
-@media(max-width:900px) { body:has(.setup-steps[hidden]) .setup-grid { grid-template-columns:1fr; gap:36px; } body:has(.setup-steps[hidden]) .setup-main { max-width:560px; } body:has(.setup-steps[hidden]) .entry-showcase { max-width:680px; width:100%; margin:auto; } }
-@media(max-width:480px) { body:has(.setup-steps[hidden]) .setup-shell { padding-inline:16px; padding-top:28px; } body:has(.setup-steps[hidden]) .entry-showcase { padding:15px; border-radius:15px; } .entry-themes { grid-template-columns:repeat(3,minmax(0,1fr)); } .entry-languages { grid-template-columns:repeat(2,minmax(0,1fr)); } .entry-preview-body { gap:6px; padding:7px; } .entry-preview-body > div { padding:8px; } .entry-preview-body pre { font-size:10px; } }
+.entry-showcase{display:none}
+body:has(.setup-steps[hidden]) .welcome-header{max-width:1440px;margin:auto;padding:20px clamp(20px,5vw,70px);background:transparent;border-bottom:1px solid #ffffff13}
+body:has(.setup-steps[hidden]) .welcome-brand .brand-mark{color:#a7c5ff;background:#17263c;border-color:#456181}
+body:has(.setup-steps[hidden]) .setup-shell{max-width:1320px;width:100%;padding:clamp(32px,7vw,100px) clamp(20px,5vw,70px) 32px}
+body:has(.setup-steps[hidden]) .setup-grid{grid-template-columns:minmax(0,1.3fr) minmax(0,.85fr);align-items:center;gap:clamp(28px,7vw,104px)}
+body:has(.setup-steps[hidden]) .setup-preview{display:none}
+body:has(.setup-steps[hidden]) .entry-showcase{display:block;grid-column:1;grid-row:1;min-width:0}
+body:has(.setup-steps[hidden]) .setup-main{grid-column:2;grid-row:1;max-width:420px;width:100%;margin:auto}
+body:has(.setup-steps[hidden]) .setup-main h1{font-size:clamp(2.2rem,4.1vw,3.4rem);letter-spacing:-.055em;margin:0 0 14px}
+body:has(.setup-steps[hidden]) .auth-tabs{padding:4px;border:1px solid var(--line);border-radius:10px;background:#0a111e;margin-bottom:30px}
+body:has(.setup-steps[hidden]) .auth-tabs button{flex:1;border:1px solid transparent;border-radius:7px;padding:10px 8px}
+body:has(.setup-steps[hidden]) .auth-tabs button[aria-pressed=true]{background:#1d304b;border-color:#405977;color:#f4f7fc}
+body:has(.setup-steps[hidden]) .account-login .auth-provider{background:#142239;border-color:#3d5270;min-height:54px;border-radius:9px}
+body:has(.setup-steps[hidden]) .account-login .auth-provider:hover{background:#203652;border-color:#8eb4ff}
+body:has(.setup-steps[hidden]) .auth-help{margin-top:21px}
+.entry-intro{color:#c3d1e8;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:650;margin:0 0 16px}
+.entry-terminal.theme-sample {display:block;height:auto;padding:0;margin:0;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);overflow:hidden;box-shadow:0 22px 60px #01050e77}
+.terminal-titlebar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:9px 14px;background:var(--raised);border-bottom:1px solid var(--line);font:12px var(--mono)}
+.terminal-controls{display:flex;gap:7px;flex:none}
+.terminal-controls b{width:9px;height:9px;display:block;border-radius:50%;background:#e56868}.terminal-controls b:nth-child(2){background:#e3b454}.terminal-controls b:nth-child(3){background:#66c48f}
+.terminal-titlebar>span{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.terminal-titlebar>strong{font-size:11px;color:var(--muted);font-weight:500}
+.terminal-editor{padding:24px 17px 20px;min-height:256px;display:flex;gap:15px;align-items:flex-start}
+.terminal-lines{margin:0;text-align:right;color:var(--muted);font:clamp(12px,1.25vw,15px)/1.7 var(--mono);opacity:.7;user-select:none}
+.terminal-code{color:var(--text);margin:0;overflow:auto;min-width:0;white-space:pre;font:clamp(12px,1.25vw,15px)/1.7 var(--mono);flex:1}
+.code-key{color:var(--ink-key)} .code-str{color:var(--ink-string)} .code-num{color:var(--ink-number)} .code-comment{color:var(--ink-comment)}
+.terminal-output{border-top:1px solid var(--line);padding:12px 16px 17px;background:var(--surface);font:12px/1.7 var(--mono);color:var(--text)}
+.terminal-output>div{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:12px}
+.terminal-output small{color:var(--muted);font:10px var(--mono);letter-spacing:.08em}
+.terminal-output .prompt{color:var(--blue)}.terminal-output .result{display:block;color:var(--text)}
+.entry-language-row{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 0}
+.entry-language-tab{background:#121d2e;border:1px solid #384a65;border-radius:7px;color:#cad5e6;min-height:40px;padding:7px 13px;font-size:12px;flex:0 1 auto}
+.entry-language-tab[aria-pressed=true]{background:#203753;border-color:#88ace0;color:#fff}
+.entry-language-status{margin-top:10px;color:#b6c6dd;font-size:12px;min-height:18px}
+.entry-theme-row{display:flex;align-items:center;justify-content:flex-start;gap:9px;flex-wrap:wrap;margin-top:22px}
+.entry-theme-label{font-weight:600;font-size:12px;color:#b3c3d8;margin-right:5px}
+.entry-themes{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.entry-theme-swatch{display:grid;place-items:center;padding:3px;width:32px;height:32px;border:1px solid #475972;background:#121c2c;border-radius:50%}
+.entry-theme-swatch[aria-pressed=true]{outline:2px solid #a9c8ff;outline-offset:2px;border-color:#a9c8ff}
+.entry-theme-swatch .theme-sample{display:block;position:relative;width:23px;height:23px;padding:0;margin:0;border-radius:50%;border:1px solid var(--line);background:linear-gradient(135deg,var(--bg) 0 49%,var(--blue) 50% 100%)}
+body:has(.setup-steps[hidden]) .welcome-footer{border-color:#ffffff17;margin-top:45px}
+@media(max-width:900px){body:has(.setup-steps[hidden]) .setup-grid{grid-template-columns:1fr;gap:42px}body:has(.setup-steps[hidden]) .setup-main{grid-column:1;grid-row:1;max-width:560px}body:has(.setup-steps[hidden]) .entry-showcase{grid-column:1;grid-row:2;max-width:680px;width:100%;margin:auto}}
+@media(max-width:480px){body:has(.setup-steps[hidden]) .setup-shell{padding:28px 16px} .terminal-editor{padding:16px 10px;min-height:235px;gap:9px}.terminal-code,.terminal-lines{font-size:11px}.terminal-titlebar{padding:9px 10px;font-size:11px}.entry-language-tab{flex:1 1 auto;padding-inline:9px}.entry-theme-row{align-items:flex-start;flex-direction:column}.entry-themes{gap:9px}}
+
 </style>
   <script defer src="theme-catalog.js"></script>
   <script defer src="vendor/supabase.js"></script>
@@ -95,32 +92,16 @@ body:has(.setup-steps[hidden]) .welcome-footer { border-color:#ffffff18; margin-
     </div>
     <p id="preview-caption" class="muted" aria-live="polite"></p><p class="preview-note">Write C programs, compare output, and review solutions at your own pace.</p>
    </aside>
-   <aside class="entry-showcase" aria-label="Explore CodeZario’s workspace">
-    <div class="entry-eyebrow">Your workspace, your way</div>
-    <h2>Make code feel like home.</h2>
-    <p>A real coding workspace with themes that suit you.</p>
-    <div class="entry-preview-window theme-sample" data-theme="midnight" id="entryPreview">
-     <div class="entry-window-top"><strong>CodeZario</strong><span id="entryPreviewName">Midnight Black</span></div>
-     <div class="entry-preview-body">
-      <div><small>QUESTION 01</small><strong>Swap two numbers</strong><p>Change the original values using pointers.</p></div>
-      <div><small>main.c</small><pre><span>void</span> swap(<span>int</span> *a, <span>int</span> *b) {
-  <span>int</span> temp = *a;
-  *a = *b;
-  *b = temp;
-}</pre></div>
-     </div>
-     <div class="entry-preview-foot"><span>Workspace preview</span><b>6 test cases</b></div>
+   <aside class="entry-showcase" aria-label="Preview CodeZario’s editor">
+    <p class="entry-intro">Explore your coding workspace</p>
+    <div id="entryPreview" class="entry-terminal theme-sample" data-theme="midnight">
+     <div class="terminal-titlebar"><div class="terminal-controls" aria-hidden="true"><b></b><b></b><b></b></div><span id="entryFilename">main.c</span><strong id="entryLanguageName">C</strong></div>
+     <div class="terminal-editor"><pre class="terminal-lines" id="entryLineNumbers" aria-hidden="true">1</pre><pre class="terminal-code" id="entryCode"><code></code></pre></div>
+     <div class="terminal-output"><div><small>TERMINAL</small><small>Sample output</small></div><span class="prompt" id="entryCommand">$ ./main</span><span class="result" id="entryResult">Hello, world!</span></div>
     </div>
-    <div class="entry-section-label"><h3>Choose a look</h3><span>10 themes to preview</span></div>
-    <div id="entryThemes" class="entry-themes" role="group" aria-label="Preview workspace colors"></div>
-    <div class="entry-section-label"><h3>Programming languages</h3><span>More to come</span></div>
-    <div class="entry-languages">
-     <div class="entry-language available"><span class="letter" aria-hidden="true">C</span><div><strong>C</strong><small>Available now</small></div></div>
-     <div class="entry-language"><span class="letter" aria-hidden="true">Py</span><div><strong>Python</strong><small>Coming soon</small></div></div>
-     <div class="entry-language"><span class="letter" aria-hidden="true">JS</span><div><strong>JavaScript</strong><small>Coming soon</small></div></div>
-     <div class="entry-language"><span class="letter" aria-hidden="true">C++</span><div><strong>C++</strong><small>Coming soon</small></div></div>
-     <div class="entry-language"><span class="letter" aria-hidden="true">J</span><div><strong>Java</strong><small>Coming soon</small></div></div>
-    </div>
+    <div class="entry-language-row" id="entryLanguageTabs" role="group" aria-label="Preview a programming language"></div>
+    <p class="entry-language-status" id="entryLanguageStatus" aria-live="polite">C is available now.</p>
+    <div class="entry-theme-row"><span class="entry-theme-label">Choose your colors</span><div class="entry-themes" id="entryThemes" role="group" aria-label="Preview workspace color palettes"></div></div>
    </aside>
   </div>
   <footer class="welcome-footer" aria-label="Site information"><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></footer>
@@ -128,24 +109,63 @@ body:has(.setup-steps[hidden]) .welcome-footer { border-color:#ffffff18; margin-
  <noscript><p>This preview needs JavaScript. <a href="./#study">Open the Study area</a>.</p></noscript>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
- const list = document.getElementById('entryThemes');
- const preview = document.getElementById('entryPreview');
- const name = document.getElementById('entryPreviewName');
- if (typeof LAB_THEMES === 'undefined') return;
- for (const [id,label] of LAB_THEMES) {
-   const button = document.createElement('button');
-   button.type = 'button'; button.className = 'entry-theme';
-   button.setAttribute('aria-pressed',String(id === 'midnight'));
-   const sample = document.createElement('span');
-   sample.className = 'theme-sample'; sample.dataset.theme = id; sample.setAttribute('aria-hidden','true');
-   sample.innerHTML = '<i></i><i></i><i></i>';
-   const title = document.createElement('span'); title.textContent = label;
-   button.append(sample,title);
-   button.addEventListener('click', () => {
-     for (const other of list.children) other.setAttribute('aria-pressed',String(other === button));
-     preview.dataset.theme = id; name.textContent = label;
-   });
-   list.append(button);
+ const preview=document.getElementById('entryPreview'), themeList=document.getElementById('entryThemes'), tabs=document.getElementById('entryLanguageTabs');
+ const languages=[
+ {name:'C',file:'main.c',command:'$ gcc main.c -o main && ./main',available:true,lines:[
+ [['key','#include'],['str',' <stdio.h>']],
+ [],
+ [['key','int'],['',' main('],['key','void'],['',') {']],
+ [['','    printf('],['str','"Hello, world!\\n"'],['',');']],
+ [['','    '],['key','return '],['num','0'],['',';']],
+ [['','}']]]},
+ {name:'Python',file:'main.py',command:'$ python main.py',lines:[
+ [['comment','# Your first Python program']],
+ [],
+ [['','print('],['str','"Hello, world!"'],['',')']]]},
+ {name:'JavaScript',file:'main.js',command:'$ node main.js',lines:[
+ [['comment','// Your first JavaScript program']],
+ [],
+ [['key','const '],['','message = '],['str','"Hello, world!"'],['',';']],
+ [['','console.log(message);']]]},
+ {name:'C++',file:'main.cpp',command:'$ g++ main.cpp -o main && ./main',lines:[
+ [['key','#include'],['str',' <iostream>']],
+ [],
+ [['key','int'],['',' main() {']],
+ [['','    std::cout << '],['str','"Hello, world!\\n"'],['',';']],
+ [['','    '],['key','return '],['num','0'],['',';']],
+ [['','}']]]},
+ {name:'Java',file:'Main.java',command:'$ java Main.java',lines:[
+ [['key','public class '],['','Main {']],
+ [['','    '],['key','public static void '],['','main(String[] args) {']],
+ [['','        System.out.println('],['str','"Hello, world!"'],['',');']],
+ [['','    }']],
+ [['','}']]]}
+ ];
+ function showLanguage(lang,button){
+  const code=document.querySelector('#entryCode code');
+  code.replaceChildren();
+  for(let i=0;i<lang.lines.length;i++){
+   if(i)code.append(document.createTextNode('\n'));
+   for(const [kind,value] of lang.lines[i]){
+    const span=document.createElement('span');if(kind)span.className='code-'+kind;span.textContent=value;code.append(span);
+   }
+  }
+  document.getElementById('entryLineNumbers').textContent=lang.lines.map((_,i)=>i+1).join('\n');
+  document.getElementById('entryFilename').textContent=lang.file;
+  document.getElementById('entryLanguageName').textContent=lang.name;
+  document.getElementById('entryCommand').textContent=lang.command;
+  document.getElementById('entryLanguageStatus').textContent=lang.available?'C is available now.':lang.name+' preview · Course coming soon';
+  for(const b of tabs.children)b.setAttribute('aria-pressed',String(b===button));
+ }
+ for(const lang of languages){
+  const b=document.createElement('button');b.type='button';b.className='entry-language-tab';b.textContent=lang.name;b.setAttribute('aria-pressed','false');b.onclick=()=>showLanguage(lang,b);tabs.append(b);
+ }
+ showLanguage(languages[0],tabs.firstElementChild);
+ if(typeof LAB_THEMES==='undefined')return;
+ for(const [id,label] of LAB_THEMES){
+  const b=document.createElement('button');b.type='button';b.className='entry-theme-swatch';b.setAttribute('aria-label','Preview '+label);b.title=label;b.setAttribute('aria-pressed',String(id==='midnight'));
+  const swatch=document.createElement('span');swatch.className='theme-sample';swatch.dataset.theme=id;swatch.setAttribute('aria-hidden','true');b.append(swatch);
+  b.onclick=()=>{for(const other of themeList.children)other.setAttribute('aria-pressed',String(other===b));preview.dataset.theme=id;};themeList.append(b);
  }
 });
 </script>
