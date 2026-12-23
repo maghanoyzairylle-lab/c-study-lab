@@ -6,7 +6,7 @@
   <title>Sign in or get started | CodeZario</title>
   <link rel="stylesheet" href="study.css?v=qa-v2">
   <link rel="stylesheet" href="welcome.css?v=qa-v2">
-  <meta name="theme-color" content="#0b1426">
+  <meta name="theme-color" content="#f5f3ed">
   <style>
 
 body:has(.setup-steps[hidden]) {
@@ -107,6 +107,34 @@ body:has(.setup-steps[hidden]) .setup-shell{padding-top:clamp(40px,7vw,96px)}
 @media(max-width:900px){.stack-layout{--step-x:clamp(22px,5vw,44px);--step-y:56px;--window-h:230px}}
 @media(max-width:530px){.stack-layout{--step-x:13px;--step-y:47px;--window-h:215px}.stack-titlebar{gap:6px;padding:7px 9px;height:34px;min-height:34px}.stack-controls{gap:3px}.stack-controls b{width:6px;height:6px}.stack-titlebar strong{font-size:11px}.stack-file{font-size:9px}.stack-swatch{width:22px;height:22px}.stack-swatch .theme-sample{width:14px;height:14px}.stack-editor,.stack-primary .stack-editor{padding:9px;gap:7px}.stack-code,.stack-numbers{font-size:11px}.stack-footer{font-size:10px}}
 @media(prefers-reduced-motion:no-preference){.stack-window{transition:border-color .15s}}
+
+/* Calm editorial entrance: warm paper, deep green, no decorative gradients. */
+body:has(.setup-steps[hidden]){
+ color-scheme:light;--bg:#f5f3ed;--surface:#fffefa;--raised:#e9ebe3;--line:#d0d6cb;
+ --text:#172c24;--muted:#52645a;--blue:#315e48;--on-accent:#fffefa;--tint:#e2e9df;
+ background:#f5f3ed;color:var(--text);
+}
+body:has(.setup-steps[hidden]) .welcome-header{background:transparent;border-color:#d8d9ce}
+body:has(.setup-steps[hidden]) .welcome-brand{font-size:18px;font-weight:700;letter-spacing:-.025em}
+body:has(.setup-steps[hidden]) .welcome-brand .brand-mark{background:#315e48;color:#fffefa;border-color:#315e48;border-radius:8px}
+body:has(.setup-steps[hidden]) .welcome-header .exit-preview{background:transparent;border:0;color:#315e48;font-size:13px}
+body:has(.setup-steps[hidden]) .welcome-header .exit-preview:hover{text-decoration:underline}
+body:has(.setup-steps[hidden]) .setup-main h1{font-weight:620;letter-spacing:-.055em;color:#172c24}
+body:has(.setup-steps[hidden]) .auth-tabs{background:#e8e9e1;border-color:#d0d5c9}
+body:has(.setup-steps[hidden]) .auth-tabs button{color:#52645a}
+body:has(.setup-steps[hidden]) .auth-tabs button[aria-pressed=true]{background:#fffefa;border-color:#d2d8cb;color:#203d30;box-shadow:0 1px 3px #243d2810}
+body:has(.setup-steps[hidden]) .account-login .auth-provider{background:#fffefa;color:#203129;border-color:#c5cec2;font-weight:650}
+body:has(.setup-steps[hidden]) .account-login .auth-provider:hover{background:#e9eee5;border-color:#315e48}
+body:has(.setup-steps[hidden]) #githubLogin{background:#263d30;color:#fffefa;border-color:#263d30}
+body:has(.setup-steps[hidden]) #githubLogin:hover{background:#315e48}
+body:has(.setup-steps[hidden]) .entry-intro{color:#315e48;letter-spacing:.135em;font-size:11px}
+body:has(.setup-steps[hidden]) .stack-note{color:#52645a}
+body:has(.setup-steps[hidden]) .welcome-footer{border-color:#d8d9ce;color:#52645a}
+body:has(.setup-steps[hidden]) .stack-layout>.stack-window{box-shadow:0 9px 24px #29362926}
+body:has(.setup-steps[hidden]) .stack-layout>.stack-window:nth-child(5){box-shadow:0 22px 44px #24332b38}
+body:has(.setup-steps[hidden]) .stack-window[data-theme="midnight"],
+body:has(.setup-steps[hidden]) .stack-window[data-theme="graphite"],
+body:has(.setup-steps[hidden]) .stack-window[data-theme="ocean"]{--text:#edf1f7;--muted:#aab6c6;color-scheme:dark}
 </style>
   <script defer src="theme-catalog.js"></script>
   <script defer src="vendor/supabase.js"></script>
