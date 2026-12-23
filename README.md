@@ -1,6 +1,6 @@
 # CodeZario
 Practice C with CSIT 121 review, CSIT 122 previews, and C Battle Royal.
-Use a modern browser. Sign in with GitHub, pick a theme, and choose C.
+Use a modern browser. Sign in with GitHub or Google, pick a theme, and choose C.
 C runs on the user's device. The first compile downloads the WebAssembly compiler.
 The theme and language follow the account; drafts and history stay in the browser.
 There is no Docker requirement for the hosted version.

@@ -3,30 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Set up your CodeZario</title>
-  <link rel="stylesheet" href="study.css?v=setup-v1">
-  <link rel="stylesheet" href="welcome.css?v=codezario-auth-v1">
+  <title>Sign in or get started | CodeZario</title>
+  <link rel="stylesheet" href="study.css?v=qa-v2">
+  <link rel="stylesheet" href="welcome.css?v=qa-v2">
   <script defer src="theme-catalog.js"></script>
   <script defer src="vendor/supabase.js"></script>
   <script defer src="auth-config.js"></script>
-  <script defer src="lab-auth.js?v=codezario-auth-v1"></script>
-  <script defer src="welcome.js?v=codezario-auth-v1"></script>
+  <script defer src="lab-auth.js?v=qa-v2"></script>
+  <script defer src="welcome.js?v=qa-v2"></script>
 </head>
 <body data-theme="pine">
  <header class="welcome-header">
-  <a href="./#study" class="welcome-brand"><span class="brand-mark" aria-hidden="true">Z</span> CodeZario</a>
-  <a href="./#csit122" class="quiet exit-preview">Back to CodeZario</a>
+  <a href="about.html" class="welcome-brand"><span class="brand-mark" aria-hidden="true">Z</span> CodeZario</a>
+  <a id="welcomeExit" href="about.html" class="quiet exit-preview">About CodeZario</a>
  </header>
  <main class="setup-shell">
-  <ol class="setup-steps" aria-label="Setup steps">
+  <ol class="setup-steps" hidden aria-label="Setup steps">
    <li aria-current="step"><span>1</span> Sign in</li><li><span>2</span> Appearance</li><li><span>3</span> Language</li>
   </ol>
   <div class="setup-grid">
    <div class="setup-main" id="stage"></div>
    <aside class="setup-preview" aria-label="Live workspace preview">
-    <div class="preview-title"><span class="preview-dot"></span> Workspace preview</div>
+    <div class="preview-title"><span class="preview-dot"></span> A look inside CodeZario</div>
     <div class="preview-mini" aria-hidden="true">
-     <div class="mini-nav"><strong>CodeZario</strong><span>CSIT 122</span></div>
+     <div class="mini-nav"><strong>CodeZario</strong><span>C practice</span></div>
      <div class="mini-grid">
       <div class="mini-card"><small>Question</small><strong>Swap two numbers</strong><p>Change the original values using pointers.</p></div>
       <div class="mini-card mini-code"><small>main.c</small><pre><span>void</span> swap(<span>int</span> *a, <span>int</span> *b) {
@@ -35,12 +35,12 @@
     *b = temp;
 }</pre></div>
      </div>
-     <div class="mini-bottom"><span>6 test cases</span><span class="mini-cta">Check code</span></div>
+     <div class="mini-bottom"><span>6 test cases</span><span class="mini-cta">Code runner</span></div>
     </div>
-    <p id="preview-caption" class="muted" aria-live="polite"></p>
+    <p id="preview-caption" class="muted" aria-live="polite"></p><p class="preview-note">Write C programs, compare output, and review solutions at your own pace.</p>
    </aside>
   </div>
-  <footer aria-label="Site information" style="display:flex; flex-wrap:wrap; justify-content:center; gap:20px; padding:24px 0; font-size:13px"><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></footer>
+  <footer class="welcome-footer" aria-label="Site information"><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></footer>
  </main>
  <noscript><p>This preview needs JavaScript. <a href="./#study">Open the Study area</a>.</p></noscript>
 </body>

@@ -131,7 +131,7 @@ function record(id) {
 function status(item) {
   const r = saved[item.id];
   if (r?.score?.passed === r?.score?.total && r?.score?.total && r.score.requirement !== false &&
-      r.score.total === (item.custom && !item.bundled ? item.cases.length : patternTestRows.length)) return 'Complete';
+      r.score.total === casesFor(item).length) return 'Complete';
   return r?.files || r?.history?.length ? 'In progress' : 'Not started';
 }
 
@@ -148,7 +148,7 @@ function trackItems() {
 function matchingItems() {
   const query = catalog.query.trim().toLowerCase();
   return trackItems().filter(item => (
-    (!query || [item.title, item.question, item.module, difficulty(item)].some(value => value.toLowerCase().includes(query))) &&
+    (!query || [item.title, item.question, item.module, difficulty(item)].some(value => String(value ?? '').toLowerCase().includes(query))) &&
     (catalog.filter === 'all' || status(item) === catalog.filter) &&
     (catalog.topic === 'all' || catalog.topic === item.module)
   ));
@@ -189,7 +189,7 @@ function renderCatalog() {
   view.innerHTML = '<section class="catalog course-catalog"><div class="course-hero">' +
     '<div><p class="course-kicker">CODEZARIO · ' + (intermediate ? 'SEMESTER 2 PREVIEW' : 'SEMESTER 1 REVIEW') + '</p>' +
     '<h1>' + (intermediate ? 'Intermediate Programming' : 'C Foundations') + '</h1>' +
-    '<p class="muted">' + (intermediate ? 'Write complete C programs and check exact output. This is study-ahead practice, not an official syllabus.' :
+    '<p class="muted">' + (intermediate ? 'Start with a focused set of intermediate C programs and check exact output. This is a practice preview, not an official syllabus.' :
     'Review the first-semester lessons and exercises, from conditions through arrays.') + '</p></div>' +
     '<div class="course-meter"><strong>' + complete + ' / ' + items.length + '</strong><span>exercises complete</span></div></div>' +
     '<div class="course-tools-row"><nav class="course-tabs" aria-label="Course tracks">' +
@@ -209,7 +209,7 @@ function renderCatalog() {
     topics.map(topic => '<option>' + escape(topic) + '</option>').join('') + '</select>' +
     '<label class="sr-only" for="filter">Exercise status</label><select id="filter">' +
     '<option value="all">All statuses</option><option>Not started</option><option>In progress</option><option>Complete</option></select>' +
-    '<span class="progress-note">' + complete + ' / ' + items.length + ' complete</span></div><div id="moduleList"></div></section>';
+    '<span class="progress-note" id="catalogCount"></span></div><div id="moduleList"></div></section>';
   get('search').value = catalog.query;
   get('filter').value = catalog.filter;
   get('topicFilter').value = catalog.topic;
@@ -223,6 +223,7 @@ function renderCatalog() {
 
 function renderModules() {
   const visible = matchingItems();
+  get('catalogCount').textContent = visible.length + ' of ' + trackItems().length + ' exercises shown';
   get('moduleList').innerHTML = difficulties.map(level => {
     const items = visible.filter(item => difficulty(item) === level);
     if (!items.length) return '';
@@ -403,7 +404,7 @@ function renderWorkspace(item, battle = false) {
     results: { ...data.results }, requirement: data.score?.requirement, openCases: new Set([0]), subtab: 'tests',
     job: null, terminal: null, dirty: Boolean(data.files)
   };
-  const moduleItems = item ? allItems.filter(x => x.m === item.m) : [];
+  const moduleItems = item ? allItems.filter(x => item.track === '122' ? x.track === '122' : x.module === item.module && !x.track) : [];
   const position = moduleItems.findIndex(x => x.id === id);
   view.innerHTML =
     '<section class="workbench' + (isLab ? ' stand-alone' : '') + (battle ? ' battle-workspace' : '') + '" aria-label="C workspace">' +
@@ -723,7 +724,7 @@ function renderScratchPane() {
     '<div class="scratch-test" id="scratchTest"></div></aside></div>' +
     '<footer class="pane-actions scratch-actions">' +
     button('Run scratch', 'scratchRun', 'quiet') + button('Test sample', 'scratchSample', 'quiet') +
-    button('Ask for help', 'scratchHelp', 'quiet') + button('Use in Code', 'scratchTransfer', 'quiet') +
+    button('Get a hint', 'scratchHelp', 'quiet') + button('Use in Code', 'scratchTransfer', 'quiet') +
     '</footer></section>';
 }
 

@@ -35,13 +35,13 @@
   }
   const content = document.querySelector('#protectedLab');
   const hold = document.querySelector('#launchStatus');
-  const fail = message => { hold.textContent=message; content.hidden=true; };
+  const fail = message => { hold.hidden=false; content.hidden=true; const p=document.createElement('span');p.textContent=message;const retry=document.createElement('button');retry.className='quiet';retry.textContent='Try again';retry.style.marginLeft='12px';retry.onclick=()=>location.reload();hold.replaceChildren(p,retry); };
   if (!LabAuth.configured) return fail('CodeZario accounts are not connected yet. This release is not available.');
   try {
     const account=await LabAuth.user();
     if (!account) return location.replace(new URL('welcome.html',location.href));
     const profile=await LabAuth.profile(account.id);
-    if (!profile) return location.replace(new URL('welcome.html',location.href));
+    if (!profile || !LAB_THEMES.some(([id])=>id===profile.theme) || profile.language!=='c') return location.replace(new URL('welcome.html',location.href));
     window.studyLabAccountId = account.id;
     renderAccount(account);
     const prefix='account:'+account.id+':';
@@ -50,14 +50,20 @@
       try { await LabAuth.signOut(); location.replace(new URL('welcome.html',location.href)); }
       catch(error) { document.querySelector('#announcement').textContent=error.message; }
     };
-    hold.hidden=true;
-    content.hidden=false;
+    document.body.dataset.theme=profile.theme;
+    hold.textContent='Loading your workspace…';
     await window.studyLabIsolation;
     window.studyLabBrowserRunner=import('./study-c-runner.mjs');
     await window.studyLabBrowserRunner;
     const app=document.createElement('script');
-    app.src='app.js?v=codezario-v1';
-    app.onerror=()=>{hold.hidden=false;fail('The CodeZario could not load. Please reload.');};
+    app.src='app.js?v=qa-v2';
+    app.onerror=()=>{hold.hidden=false;fail('CodeZario could not load. Please reload.');};
+    // The workspace needs a visible editor container before Ace measures it.
+    content.hidden=false;
+    app.onload=()=>{
+      if (!document.querySelector('#view').childElementCount) return fail('CodeZario could not load the workspace.');
+      hold.hidden=true;
+    };
     document.head.append(app);
   } catch(error) { fail(error.message); }
 })();
