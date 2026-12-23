@@ -7,6 +7,20 @@ const text = new TextEncoder();
 const jobs = new Map();
 const pendingBatch = new Set();
 let sysroot;
+// Small in-page cache keyed by exact source and header contents. Never cache failed compilations.
+const compiledPrograms = new Map();
+const CACHE_LIMIT = 4;
+const CACHE_MAX_BYTES = 8 * 1024 * 1024;
+function cachedProgram(key) {
+  const hit = compiledPrograms.get(key);
+  if (hit) { compiledPrograms.delete(key); compiledPrograms.set(key, hit); }
+  return hit;
+}
+function rememberProgram(key, program) {
+  if (program.content.byteLength > CACHE_MAX_BYTES) return;
+  compiledPrograms.set(key, program);
+  while (compiledPrograms.size > CACHE_LIMIT) compiledPrograms.delete(compiledPrograms.keys().next().value);
+}
 const available = () => Boolean(window.crossOriginIsolated && typeof SharedArrayBuffer === 'function');
 const system = () => sysroot ||= fetchWASIFS(new URL('./vendor/runno/langs/clang-fs.tar.gz', import.meta.url).href).catch(error => { sysroot=null; throw error; });
 const clock = () => new Date();
@@ -21,7 +35,7 @@ function filesFS(files) {
   }));
 }
 function createJob() {
-  return {output:'',diagnostic:'',transcript:'',done:false,exit:null,host:null,stopped:false,queue:[],queuedBytes:0,reason:null};
+  return {output:'',diagnostic:'',transcript:'',done:false,exit:null,host:null,stopped:false,queue:[],queuedBytes:0,reason:null,phase:'loading'};
 }
 function stop(job, reason) {
   job.stopped=true; job.reason=reason;
@@ -36,7 +50,7 @@ function write(job, key, chunk) {
   if(String(chunk).length>room) stop(job,'Output limit reached.');
 }
 function snapshot(job) {
-  return { output:job.output, diagnostic:job.diagnostic, transcript:job.transcript, done:job.done, exit:job.exit };
+  return { output:job.output, diagnostic:job.diagnostic, transcript:job.transcript, done:job.done, exit:job.exit, phase:job.phase };
 }
 async function consumeInput(job, host, eof) {
   const view=new DataView(host.stdinBuffer);
@@ -73,34 +87,48 @@ async function one(job, command, fs, seconds, inputMode) {
 async function execute(job, files, inputMode) {
   try {
     const sources=filesFS(files);
-    const base=await Promise.race([system(),new Promise((_,reject)=>{
-      job.loadTimer=setTimeout(()=>reject(new Error('The compiler download did not finish. Try again.')),25000);
-    })]).finally(()=>clearTimeout(job.loadTimer));
+    const key=JSON.stringify(Object.entries(files).sort(([a],[b])=>a.localeCompare(b)));
     const template=commandsForRuntime('clang','/main.c');
-    const [compile,link]=template.prepare;
-    const entries=Object.keys(sources).filter(name=>name.endsWith('.c'));
-    const objects=[];
-    for(const [index,path] of entries.entries()) {
-      const object='/unit-'+index+'.o';
-      const result=await one(job,{...compile,args:compile.args.slice(0,-2).concat(object,path)}, {...base,...sources}, 12);
-      if(result.exitCode!==0 || !result.fs[object]) {job.exit=result.exitCode||1;return;}
-      objects.push(result.fs[object]);
+    let program=cachedProgram(key);
+    if(!program) {
+      job.phase='loading';
+      const base=await Promise.race([system(),new Promise((_,reject)=>{
+        job.loadTimer=setTimeout(()=>reject(new Error('The compiler download did not finish. Try again.')),25000);
+      })]).finally(()=>clearTimeout(job.loadTimer));
+      if(job.stopped) throw new Error(job.reason);
+      job.phase='compiling';
+      const [compile,link]=template.prepare;
+      const entries=Object.keys(sources).filter(name=>name.endsWith('.c'));
+      const objects=[];
+      for(const [index,path] of entries.entries()) {
+        const object='/unit-'+index+'.o';
+        const result=await one(job,{...compile,args:compile.args.slice(0,-2).concat(object,path)}, {...base,...sources}, 12);
+        if(result.exitCode!==0 || !result.fs[object]) {job.exit=result.exitCode||1;return;}
+        objects.push(result.fs[object]);
+      }
+      job.phase='linking';
+      const filesForLink={...base,...Object.fromEntries(objects.map((f,j)=>['/unit-'+j+'.o',f]))};
+      const linker={...link,args:link.args.flatMap(arg=>arg==='/program.o'?objects.map((_,i)=>'/unit-'+i+'.o'):arg==='-lc'?['-lc','-lm']:[arg])};
+      const built=await one(job,linker,filesForLink,12);
+      if(built.exitCode!==0||!built.fs['/program.wasm']) {job.exit=built.exitCode||1;return;}
+      program=built.fs['/program.wasm'];
+      rememberProgram(key, program);
     }
-    const filesForLink={...base,...Object.fromEntries(objects.map((f,j)=>['/unit-'+j+'.o',f]))};
-    const linker={...link,args:link.args.flatMap(arg=>arg==='/program.o'?objects.map((_,i)=>'/unit-'+i+'.o'):arg==='-lc'?['-lc','-lm']:[arg])};
-    const built=await one(job,linker,filesForLink,12);
-    if(built.exitCode!==0||!built.fs['/program.wasm']) {job.exit=built.exitCode||1;return;}
-    const run=await one(job,template.run,{'/program.wasm':built.fs['/program.wasm']}, inputMode==='batch'?6:90,inputMode);
+    // Each input gets a new process and its own executable bytes.
+    job.phase='running';
+    const executable={...program,content:program.content.slice()};
+    const run=await one(job,template.run,{'/program.wasm':executable}, inputMode==='batch'?6:90,inputMode);
     job.exit=run.exitCode;
   } catch(error) {
     job.exit=job.reason?.includes('Time limit')?124:1;
     const message=job.reason||error?.message||'Compiler failed.';
     job.diagnostic+=message+'\n'; job.transcript+='\n'+message+'\n';
-  } finally {job.done=true;job.ended=Date.now();}
+  } finally {job.phase='done';job.done=true;job.ended=Date.now();}
 }
 async function request(path, body={}) {
   if(path==='/api/status') return {interactive:available()};
   if(!available()) throw new Error('This browser cannot start the isolated C runner. Use a current desktop browser.');
+  if(path==='/api/prewarm') { void system().catch(()=>{}); return {ok:true}; }
   for(const [id,job] of jobs) if(job.done && Date.now()-job.ended>120000) jobs.delete(id);
   if(path==='/api/batch'||path==='/api/start') {
     if(pendingBatch.size || [...jobs.values()].some(job=>!job.done)) throw new Error('Finish your current run first.');

@@ -410,6 +410,8 @@ function codeBlock(text) {
 }
 
 function renderWorkspace(item, battle = false) {
+  // Fetch the local browser compiler's support files while the learner reads the question.
+  request('/api/prewarm').catch(()=>{});
   const isLab = !item;
   const id = item?.id || 'playground';
   const data = record(id);
@@ -1440,10 +1442,12 @@ async function interactiveRun(w) {
       const state = await request('/api/run/' + handle.id);
       const line = terminalOwner === w && dialog.open ? get('terminalInput') : null;
       const entry = terminalOwner === w && dialog.open ? get('terminalEntry') : null;
-      if (line) line.disabled = state.done;
-      if (entry) entry.hidden = state.done;
-      if (line && !entered && !state.done) { line.focus(); entered = true; }
-      paintTerminal(w, state.transcript + (state.done ? '\n[Program exited: ' + state.exit + ']' : '') || 'Running…');
+      const running = !state.done && (state.phase === 'running' || !state.phase);
+      if (line) line.disabled = !running;
+      if (entry) entry.hidden = !running;
+      if (line && !entered && running) { line.focus(); entered = true; }
+      const phase = ({loading:'Loading the C compiler…', compiling:'Compiling the selected C file…', linking:'Linking your program…', running:'Program running. Enter input below if prompted.'})[state.phase] || 'Running…';
+      paintTerminal(w, state.done ? state.transcript + '\n[Program exited: ' + state.exit + ']' : state.transcript || phase);
       if (state.done) {
         addHistory(w, { label: 'Terminal run · ' + selected, summary: 'Exit status ' + state.exit, output: w.consoleOutput, files: snapshot, selectedFile: selected });
         break;
