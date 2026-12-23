@@ -267,31 +267,47 @@ function inlineCode(text) {
 }
 
 function renderQuestion(item, cases) {
-  const samples = item.track === '122' ? cases.slice(0, 3) : item.custom && !item.bundled ? cases : cases.filter(test => test.transcript);
-  if (item.custom) return '<h1>' + escape(item.title) + '</h1><p class="question-task">' + escape(item.question) +
-    '</p>' + (item.skill || item.required ? '<h3>Required technique</h3><p><code>' + escape(item.skill || item.required) + '</code></p>' : '') +
-    '<h3>Input</h3><p class="question-task">' + escape(item.inputNotes) +
-    '</p><h3>What your program should print</h3><p class="question-task">' + escape(item.outputNotes) +
-    '</p><h3>Sample runs</h3>' + samples.map((test, i) => '<figure class="sample-run"><figcaption>Case ' + (i + 1) +
-      '</figcaption>' + (test.transcript ? codeBlock(test.transcript) : '') + '</figure>').join('');
+  const authored = item.custom && !item.bundled && !item.track;
+  const samples = authored ? cases : cases.slice(0, 3);
+  const technique = item.skill || ({
+    'for': 'For loop', 'while': 'While loop', 'do-while': 'Do-while loop',
+    'break': 'Break statement', 'continue': 'Continue statement', 'switch': 'Switch statement'
+  }[item.required]) || item.required || (item.pattern ? 'Nested loops' : '');
+  const examples = samples.map((test, i) => {
+    const transcript = test.transcript || formatCaseTranscript(item, test, test.expected);
+    return '<figure class="sample-run"><figcaption>Sample run ' + (i + 1) + '</figcaption>' +
+      '<p class="muted sample-input-label">Input</p>' + codeBlock(test.input) +
+      '<p class="muted sample-input-label">Console example (prompts, typed values, and output)</p>' +
+      codeBlock(transcript) + '</figure>';
+  }).join('');
+  const heading = '<h1>' + escape(item.title) + '</h1><p class="question-task">' + escape(item.question) + '</p>';
+  const required = technique ? '<h3>Required technique</h3><p>' + escape(technique) + '</p>' : '';
+  if (item.custom) return heading + required +
+    '<section class="question-format"><h3>Input</h3><p>' + escape(item.inputNotes) +
+    '</p><h3>Output instructions</h3><p>' + escape(item.outputNotes) + '</p></section>' +
+    '<section class="question-examples"><h3>Sample runs</h3>' + examples + '</section>';
+  const diamond = item.pattern === 'diamond' || item.pattern === 'hollowDiamond';
   const [input, rules] = item.pattern ? [
-    item.pattern === 'diamond' || item.pattern === 'hollowDiamond'
-      ? 'One odd integer N from 3 through 11. N controls the size of the pattern.'
-      : 'One integer N from 3 to 12. N controls the size of the pattern.',
+    diamond ? 'One integer N. A valid total row count is odd and between 3 and 11, inclusive.'
+      : 'One integer N from 3 through 12.',
     [patternOutputRules[item.pattern],
-      'Use one space between positions or values. Preserve leading spaces and omit trailing spaces.']
+      ...(diamond ? ['If N is even, below 3, or above 11, print `Enter an odd number of rows from 3 to 11.` instead of the pattern.'] : []),
+      item.pattern === 'timesGrid' ? 'Use a three-character right-aligned field for each product and one additional separator space between fields.'
+        : (item.pattern === 'numPyramid' || item.pattern === 'palNumber') ? 'Place one separator space between padded numbers. Indent each row by (cell width + 1) × (N − row number) spaces.'
+        : 'Use one space between positions or values. Preserve intentional leading and interior spaces.',
+      'Print each row on its own line, without trailing spaces.']
   ] : questionFormats[item.id];
   const prompts = item.pattern ? [rowPrompt] : Object.keys(questionPrompts[item.id]);
-
-  return '<h1>' + escape(item.title) + '</h1><p class="question-task">' + escape(item.question) + '</p>' +
+  const repeated = ['3-3','3-6','4-1','4-2','4-3','4-4','4-5','4-6','4-7','11-1'].includes(item.id);
+  const promptText = repeated ? 'Print the appropriate prompt every time the program asks for another value, following the rules below.' : 'Print the following prompt before reading input:';
+  return heading + required +
     '<section class="question-format"><h3>Input</h3><p>' + escape(input) + '</p>' +
-    '<h3>What your program should print</h3><p>Print the prompt before reading input:</p>' +
+    '<h3>Output instructions</h3><p>' + promptText + '</p>' +
     '<ul class="prompt-lines">' + prompts.map(prompt => '<li><code>' + escape(prompt.trimEnd()) + '</code></li>').join('') +
-    '</ul><p>Leave one space after each prompt’s colon.</p><ul>' +
+    '</ul><p>Include one space after the colon in each prompt. Match the result text, capitalization, spaces, and line breaks in the examples.</p><ul>' +
     rules.map(rule => '<li>' + inlineCode(rule) + '</li>').join('') + '</ul></section>' +
-    '<section class="question-examples"><h3>Sample runs</h3><p>Values you type appear after each prompt.</p>' +
-    samples.map((test, i) => '<figure class="sample-run"><figcaption>Sample run ' + (i + 1) +
-      '</figcaption>' + codeBlock(test.transcript) + '</figure>').join('') + '</section>';
+    '<section class="question-examples"><h3>Sample runs</h3><p>The input is supplied to your program. The console example shows what the interaction looks like, including what the user types.</p>' +
+    examples + '</section>';
 }
 
 function formatWorkedSolution(code) {
@@ -1167,9 +1183,9 @@ function renderTestCase(w, test, index) {
   return '<article class="case-card"><details data-case="' + index + '"' + (w.openCases.has(index) ? ' open' : '') +
     '><summary><span>' + title + '</span><small class="' + (result ? result.passed ? 'passed' : 'failed' : 'muted') +
     '">' + label + '</small></summary><div class="case-inspector">' +
-    (test.label ? '<h3>Input</h3>' + codeBlock(test.input) : '') +
+    '<h3>Input</h3>' + codeBlock(test.input) +
     '<h3>Your output</h3>' + (actual ? codeBlock(actual) : '<p class="muted">No output</p>') +
-    '<h3>Expected output</h3>' + codeBlock(expected) +
+    '<h3>Expected console</h3>' + codeBlock(expected) +
     (result?.diagnostic ? '<h3>Diagnostics</h3>' + codeBlock(result.diagnostic) : '') +
     (result && !result.passed && !result.error && test.tip ? '<p class="case-tip">' + escape(test.tip) + '</p>' : '') +
     (result && !result.passed && !result.error ? '<details class="difference"><summary>See output differences</summary>' +

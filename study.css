@@ -693,3 +693,5 @@ body .brand-mark { color:var(--blue); }
 .battle-workspace .battle-title{font-weight:700;color:var(--text);font-size:15px;text-align:center;white-space:nowrap;justify-self:center}
 @media(max-width:960px){.battle-workspace .work-top{grid-template-columns:1fr 1fr;gap:8px 12px}.battle-workspace .battle-title{grid-column:1/-1;grid-row:1}.battle-workspace .battle-left{grid-row:2;grid-column:1}.battle-workspace .battle-right{grid-row:2;grid-column:2;flex-wrap:wrap}.battle-workspace .battle-right .work-progress{display:none}}
 @media(max-width:560px){.battle-workspace .work-top{grid-template-columns:1fr}.battle-workspace .battle-left{grid-column:1;justify-content:flex-start}.battle-workspace .battle-right{grid-row:3;grid-column:1;justify-content:flex-end}.battle-workspace .battle-title{grid-column:1}}
+
+.sample-input-label { font-size:12px; margin:8px 0 4px; }
