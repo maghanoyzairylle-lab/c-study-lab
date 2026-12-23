@@ -78,12 +78,32 @@ function renderLanguagePath(id,mode='',topicParam='') {
  }
  window.scrollTo(0,0);
 }
+// Render read-only examples using the same C/C++ tokenizer and theme classes as Practice.
+function highlightedLessonCode(source) {
+ const plain=escape(source);
+ try {
+  const Mode=window.ace?.require('ace/mode/c_cpp')?.Mode;
+  if(!Mode)return plain;
+  const tokenizer=new Mode().getTokenizer();
+  let state='start';
+  return source.split('\n').map(line=>{
+   const row=tokenizer.getLineTokens(line,state);
+   state=row.state;
+   return row.tokens.map(token=>{
+    const classes=String(token.type).split('.').filter(part=>/^[a-z0-9_-]+$/i.test(part)&&part!=='text').map(part=>'ace_'+part).join(' ');
+    const value=escape(token.value);
+    return classes?'<span class="'+classes+'">'+value+'</span>':value;
+   }).join('');
+  }).join('\n');
+ }catch{return plain;}
+}
+
 function renderIndividualLesson(index) {
  const lesson=studyLessons[index];if(!lesson)return renderLessons();
  const topics=lesson.topics.map(t=>Array.isArray(t)?{title:t[0],body:t[1]}:t);
  const goals=lesson.goals?.length?'<section class="lesson-goals"><h2>What you will learn</h2><ul>'+lesson.goals.map(goal=>'<li>'+escape(goal)+'</li>').join('')+'</ul></section>':'';
  const topicCards=topics.map((topic,i)=>{
-  const example=topic.code?'<div class="lesson-example"><div class="lesson-example-head"><strong>Example program</strong><button type="button" class="quiet small" data-copy-lesson-code="'+i+'">Copy code</button></div><pre class="lesson-code"><code>'+escape(topic.code)+'</code></pre>'+(topic.input?'<p class="lesson-example-label">Input</p><pre class="lesson-output">'+escape(topic.input.trimEnd())+'</pre>':'')+'<p class="lesson-example-label">Expected output</p><pre class="lesson-output">'+escape(topic.output.trimEnd())+'</pre></div>':'';
+  const example=topic.code?'<div class="lesson-example"><div class="lesson-example-head"><strong>Example program</strong><button type="button" class="quiet small" data-copy-lesson-code="'+i+'">Copy code</button></div><pre class="lesson-code ace-study"><code>'+highlightedLessonCode(topic.code)+'</code></pre>'+(topic.input?'<p class="lesson-example-label">Input</p><pre class="lesson-output">'+escape(topic.input.trimEnd())+'</pre>':'')+'<p class="lesson-example-label">Expected output</p><pre class="lesson-output">'+escape(topic.output.trimEnd())+'</pre></div>':'';
   return '<article class="lesson-topic" id="lesson-topic-'+i+'"><div class="lesson-topic-heading"><span class="stage-number">'+String(i+1).padStart(2,'0')+'</span><h2>'+escape(topic.title)+'</h2></div><p>'+escape(topic.body)+'</p>'+example+'</article>';
  }).join('');
  const common=lesson.mistakes?.length?'<section class="lesson-callout"><h2>Common mistakes</h2><ul>'+lesson.mistakes.map(x=>'<li>'+escape(x)+'</li>').join('')+'</ul></section>':'';
