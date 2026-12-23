@@ -90,7 +90,7 @@ function renderIndividualLesson(index) {
  const position=courseLessonOrder.indexOf(index);
  const previous=position>0?courseLessonOrder[position-1]:null;
  const next=position>=0&&position+1<courseLessonOrder.length?courseLessonOrder[position+1]:null;
- const linked=(lesson.practice||[]).map(id=>allItems.find(x=>x.id===id)).filter(Boolean);
+ const linked=(lesson.practice||[]).map(id=>allItems.find(x=>x.id===id)).filter(Boolean).sort((a,b)=>difficulties.indexOf(difficulty(a))-difficulties.indexOf(difficulty(b)));
  const practiceLinks=linked.length?'<section class="lesson-matched"><h2>Try it yourself</h2><p class="muted">Practise the concepts from this lesson.</p><div class="lesson-matched-list">'+linked.map((item,i)=>'<a href="#exercise/'+escape(item.id)+'"><span><small>Exercise '+(i+1)+'</small><strong>'+escape(item.title)+'</strong></span><span class="difficulty-group lesson-level" data-level="'+difficulty(item)+'">'+difficulty(item)+'</span><span aria-hidden="true">→</span></a>').join('')+'</div></section>':'';
  const lessonNav='<nav class="lesson-next-prev" aria-label="Move through lessons">'+(previous!==null?'<a class="quiet" href="#lesson/'+previous+'">← Lesson '+lessonNumber(previous)+': '+escape(studyLessons[previous].title)+'</a>':'<span></span>')+(next!==null?'<a class="primary" href="#lesson/'+next+'">Next: Lesson '+lessonNumber(next)+' →</a>':'<a class="primary" href="#language/c">Finish course →</a>')+'</nav>';
  const contents='<nav class="lesson-contents" aria-label="In this lesson"><h2>In this lesson</h2>'+topics.map((topic,i)=>'<button type="button" data-lesson-jump="'+i+'">'+escape(topic.title)+'</button>').join('')+'</nav>';
