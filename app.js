@@ -186,7 +186,7 @@ function renderCatalog() {
   const next = intermediate ? items.find(item => status(item) === 'In progress') ||
     items.find(item => status(item) === 'Not started') : null;
   const topics = [...new Set(items.map(item => item.module))];
-  view.innerHTML = '<section class="catalog course-catalog"><nav class="lounge-crumb" aria-label="Breadcrumb"><a href="#study">All languages</a><span>/</span><a href="#language/c">C programming</a></nav><div class="course-hero">' +
+  view.innerHTML = '<section class="catalog course-catalog"><nav class="lounge-crumb" aria-label="Course navigation"><a class="quiet" href="#language/c">← Back</a></nav><div class="course-hero">' +
     '<div><p class="course-kicker">CODEZARIO · ' + (intermediate ? 'SEMESTER 2 PREVIEW' : 'SEMESTER 1 REVIEW') + '</p>' +
     '<h1>' + (intermediate ? 'Intermediate Programming' : 'C Foundations') + '</h1>' +
     '<p class="muted">' + (intermediate ? 'Start with a focused set of intermediate C programs and check exact output. This is a practice preview, not an official syllabus.' :
