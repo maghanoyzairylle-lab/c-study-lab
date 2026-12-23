@@ -6,6 +6,62 @@
   <title>Sign in or get started | CodeZario</title>
   <link rel="stylesheet" href="study.css?v=qa-v2">
   <link rel="stylesheet" href="welcome.css?v=qa-v2">
+  <meta name="theme-color" content="#0b1426">
+  <style>
+
+body:has(.setup-steps[hidden]) {
+ color-scheme: dark; --bg:#0b1426; --surface:#111f35; --raised:#172841; --line:#30405b;
+ --text:#f3f6fc; --muted:#b2bfd3; --blue:#8eb4ff; --on-accent:#0b1426; --tint:#182c4c;
+ min-height:100dvh; background:radial-gradient(ellipse at 90% 12%,#183453 0%,transparent 54%),linear-gradient(145deg,#080f1d,#101e34);
+}
+.entry-showcase { display:none; }
+body:has(.setup-steps[hidden]) .welcome-header { background:transparent; border-bottom:1px solid #ffffff14; max-width:1440px; margin:auto; padding:20px clamp(20px,5vw,70px); }
+body:has(.setup-steps[hidden]) .welcome-brand .brand-mark { color:#a7c5ff; background:#152744; border-color:#3f6290; }
+body:has(.setup-steps[hidden]) .setup-shell { max-width:1320px; width:100%; padding:clamp(32px,6vw,86px) clamp(20px,5vw,70px) 28px; }
+body:has(.setup-steps[hidden]) .setup-grid { grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr); align-items:center; gap:clamp(28px,6vw,96px); }
+body:has(.setup-steps[hidden]) .setup-preview { display:none; }
+body:has(.setup-steps[hidden]) .entry-showcase { display:block; min-width:0; padding:clamp(18px,3vw,30px); background:#132238b8; border:1px solid #304665; border-radius:22px; box-shadow:0 24px 65px #02081755; }
+body:has(.setup-steps[hidden]) .setup-main { max-width:440px; width:100%; margin:auto; }
+body:has(.setup-steps[hidden]) .setup-main h1 { font-size:clamp(2.1rem,4.5vw,3.4rem); letter-spacing:-.055em; margin:0 0 14px; }
+body:has(.setup-steps[hidden]) .auth-tabs { padding:4px; border:1px solid var(--line); border-radius:12px; background:#08111f; margin-bottom:30px; }
+body:has(.setup-steps[hidden]) .auth-tabs button { flex:1; border:1px solid transparent; border-radius:8px; padding:10px 8px; }
+body:has(.setup-steps[hidden]) .auth-tabs button[aria-pressed=true] { background:#1d3150; border-color:#3b5476; color:#f6f9ff; }
+body:has(.setup-steps[hidden]) .account-login .auth-provider { background:#14243c; border-color:#415675; min-height:56px; border-radius:10px; }
+body:has(.setup-steps[hidden]) .account-login .auth-provider:hover { background:#203958; border-color:#8eb4ff; }
+body:has(.setup-steps[hidden]) .auth-help { margin-top:22px; }
+.entry-eyebrow { color:#a4bdf2; text-transform:uppercase; letter-spacing:.14em; font:700 10px var(--mono); margin-bottom:7px; }
+.entry-showcase h2 { font-size:clamp(22px,2.7vw,32px); line-height:1.15; letter-spacing:-.035em; margin-bottom:8px; }
+.entry-showcase p { color:#b2bfd3; font-size:13px; }
+.entry-preview-window.theme-sample { display:block; height:auto; padding:0; margin:18px 0 15px; border:1px solid var(--line); border-radius:11px; background:var(--bg); color:var(--text); overflow:hidden; }
+.entry-window-top { display:flex; justify-content:space-between; align-items:center; gap:8px; background:var(--surface); border-bottom:1px solid var(--line); padding:10px 13px; font-size:12px; }
+.entry-window-top span { color:var(--muted); }
+.entry-preview-body { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:10px; padding:10px; }
+.entry-preview-body > div { background:var(--surface); border:1px solid var(--line); border-radius:7px; padding:11px; min-width:0; }
+.entry-preview-body small { display:block;color:var(--muted);font-size:10px; margin-bottom:6px; }
+.entry-preview-body strong { font-size:13px; display:block; }
+.entry-preview-body p { color:var(--muted); font-size:11px; margin-top:5px; }
+.entry-preview-body pre { font:11px/1.55 var(--mono); white-space:pre-wrap; overflow-wrap:anywhere; margin:0; color:var(--text); }
+.entry-preview-body pre span { color:var(--ink-key); }
+.entry-preview-foot { display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 13px;border-top:1px solid var(--line);background:var(--surface);font-size:11px;color:var(--muted); }
+.entry-preview-foot b { color:var(--blue);font-weight:600; }
+.entry-section-label { display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin:15px 0 9px; }
+.entry-section-label h3 { font-size:13px; color:#f1f5fc; }
+.entry-section-label span { font-size:11px;color:#b2bfd3; }
+.entry-themes { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; }
+.entry-theme { display:flex; flex-direction:column; justify-content:flex-start; gap:6px; padding:6px; min-width:0; border:1px solid #40516a; background:#0f1b2d; border-radius:7px; font-size:10px; line-height:1.2; white-space:normal; min-height:60px; }
+.entry-theme[aria-pressed=true] { border-color:#a6c6ff; box-shadow:0 0 0 1px #a6c6ff; background:#213552; }
+.entry-theme .theme-sample { width:100%; height:23px; margin:0; }
+.entry-languages { display:grid;grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
+.entry-language { display:flex; align-items:center; gap:8px; min-width:0; padding:9px; border:1px solid #304665; border-radius:9px; background:#101d30; }
+.entry-language.available { border-color:#517cb0; background:#182e4b; }
+.entry-language .letter { display:grid;place-items:center;flex:0 0 31px;height:31px;border-radius:7px;background:#20334e;color:#a5c6ff;font:700 13px var(--mono); }
+.entry-language strong { display:block;overflow-wrap:anywhere; font-size:12px; }
+.entry-language small { color:#b2bfd3; font-size:10px; display:block; }
+.entry-language.available small { color:#a5e2c5; }
+body:has(.setup-steps[hidden]) .welcome-footer { border-color:#ffffff18; margin-top:36px; }
+@media(max-width:900px) { body:has(.setup-steps[hidden]) .setup-grid { grid-template-columns:1fr; gap:36px; } body:has(.setup-steps[hidden]) .setup-main { max-width:560px; } body:has(.setup-steps[hidden]) .entry-showcase { max-width:680px; width:100%; margin:auto; } }
+@media(max-width:480px) { body:has(.setup-steps[hidden]) .setup-shell { padding-inline:16px; padding-top:28px; } body:has(.setup-steps[hidden]) .entry-showcase { padding:15px; border-radius:15px; } .entry-themes { grid-template-columns:repeat(3,minmax(0,1fr)); } .entry-languages { grid-template-columns:repeat(2,minmax(0,1fr)); } .entry-preview-body { gap:6px; padding:7px; } .entry-preview-body > div { padding:8px; } .entry-preview-body pre { font-size:10px; } }
+</style>
   <script defer src="theme-catalog.js"></script>
   <script defer src="vendor/supabase.js"></script>
   <script defer src="auth-config.js"></script>
@@ -39,9 +95,59 @@
     </div>
     <p id="preview-caption" class="muted" aria-live="polite"></p><p class="preview-note">Write C programs, compare output, and review solutions at your own pace.</p>
    </aside>
+   <aside class="entry-showcase" aria-label="Explore CodeZario’s workspace">
+    <div class="entry-eyebrow">Your workspace, your way</div>
+    <h2>Make code feel like home.</h2>
+    <p>A real coding workspace with themes that suit you.</p>
+    <div class="entry-preview-window theme-sample" data-theme="midnight" id="entryPreview">
+     <div class="entry-window-top"><strong>CodeZario</strong><span id="entryPreviewName">Midnight Black</span></div>
+     <div class="entry-preview-body">
+      <div><small>QUESTION 01</small><strong>Swap two numbers</strong><p>Change the original values using pointers.</p></div>
+      <div><small>main.c</small><pre><span>void</span> swap(<span>int</span> *a, <span>int</span> *b) {
+  <span>int</span> temp = *a;
+  *a = *b;
+  *b = temp;
+}</pre></div>
+     </div>
+     <div class="entry-preview-foot"><span>Workspace preview</span><b>6 test cases</b></div>
+    </div>
+    <div class="entry-section-label"><h3>Choose a look</h3><span>10 themes to preview</span></div>
+    <div id="entryThemes" class="entry-themes" role="group" aria-label="Preview workspace colors"></div>
+    <div class="entry-section-label"><h3>Programming languages</h3><span>More to come</span></div>
+    <div class="entry-languages">
+     <div class="entry-language available"><span class="letter" aria-hidden="true">C</span><div><strong>C</strong><small>Available now</small></div></div>
+     <div class="entry-language"><span class="letter" aria-hidden="true">Py</span><div><strong>Python</strong><small>Coming soon</small></div></div>
+     <div class="entry-language"><span class="letter" aria-hidden="true">JS</span><div><strong>JavaScript</strong><small>Coming soon</small></div></div>
+     <div class="entry-language"><span class="letter" aria-hidden="true">C++</span><div><strong>C++</strong><small>Coming soon</small></div></div>
+     <div class="entry-language"><span class="letter" aria-hidden="true">J</span><div><strong>Java</strong><small>Coming soon</small></div></div>
+    </div>
+   </aside>
   </div>
   <footer class="welcome-footer" aria-label="Site information"><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></footer>
  </main>
  <noscript><p>This preview needs JavaScript. <a href="./#study">Open the Study area</a>.</p></noscript>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+ const list = document.getElementById('entryThemes');
+ const preview = document.getElementById('entryPreview');
+ const name = document.getElementById('entryPreviewName');
+ if (typeof LAB_THEMES === 'undefined') return;
+ for (const [id,label] of LAB_THEMES) {
+   const button = document.createElement('button');
+   button.type = 'button'; button.className = 'entry-theme';
+   button.setAttribute('aria-pressed',String(id === 'midnight'));
+   const sample = document.createElement('span');
+   sample.className = 'theme-sample'; sample.dataset.theme = id; sample.setAttribute('aria-hidden','true');
+   sample.innerHTML = '<i></i><i></i><i></i>';
+   const title = document.createElement('span'); title.textContent = label;
+   button.append(sample,title);
+   button.addEventListener('click', () => {
+     for (const other of list.children) other.setAttribute('aria-pressed',String(other === button));
+     preview.dataset.theme = id; name.textContent = label;
+   });
+   list.append(button);
+ }
+});
+</script>
 </body>
 </html>
