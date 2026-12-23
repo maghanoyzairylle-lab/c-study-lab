@@ -409,11 +409,11 @@ function renderWorkspace(item, battle = false) {
   view.innerHTML =
     '<section class="workbench' + (isLab ? ' stand-alone' : '') + (battle ? ' battle-workspace' : '') + '" aria-label="C workspace">' +
     '<div class="work-top">' +
-    (isLab ? '<a class="back" href="#playground">← Playground languages</a><span class="crumb">C Playground</span>' + button('Exercises', 'workspaceSidebarToggle', 'quiet small') +
+    (isLab ? '<a class="back" href="#playground">← Playground languages</a><span class="crumb">C Playground</span>' + button('Show exercises', 'workspaceSidebarToggle', 'quiet small') +
       button('Reset layout', 'resetLayout', 'quiet small') :
-      button('Exercises', 'workspaceSidebarToggle', 'quiet small') +
-      '<a class="back" href="' + '#language/c/exercises' + '">← Exercises</a><span class="crumb">' +
-      escape(battle ? 'C Battle Royal · CSIT ' + (item.track || '121') : item.module + ' / ' + difficulty(item)) + '</span>') +
+      button('Show exercises', 'workspaceSidebarToggle', 'quiet small') +
+      '<a class="back" href="' + (battle ? '#language/c' : '#language/c/exercises') + '">← Back</a><span class="crumb">' +
+      escape(battle ? 'C Battle Royal' : item.module + ' / ' + difficulty(item)) + '</span>') +
     (item ? '<span class="work-progress">' + escape(status(item)) + '</span>' +
       '<div class="workspace-actions" role="group" aria-label="Layout controls">' +
       button('Playground', 'tab-playground', 'quiet small') + button('Reset layout', 'resetLayout', 'quiet small') + '</div>' : '') +
@@ -530,6 +530,7 @@ function bindWorkspaceSidebar(w) {
     aside.hidden = !open;
     get('workLayout').classList.toggle('with-sidebar', open);
     toggle.setAttribute('aria-expanded', open);
+    toggle.textContent = open ? 'Hide exercises' : 'Show exercises';
     write('csit121.study.sidebar', open);
     if (open && focus) search.focus();
     if (!open && focus) toggle.focus();
