@@ -1425,23 +1425,10 @@ function renderFinals() {
 }
 
 function renderLessons() {
-  view.innerHTML = '<section class="catalog"><div class="catalog-head"><div><a class="back" href="#language/c">← Back</a>' +
-    '<h1>C lesson notes</h1><p class="muted">Read a concept, then try a linked exercise.</p></div></div>' +
-    studyLessons.map((lesson, index) => '<details class="module lesson"' + (index === 0 ? ' open' : '') +
-      '><summary><span class="module-index">' + String(index + 1).padStart(2, '0') + '</span><strong>' +
-      escape(lesson.title) + '</strong><span class="module-total">' + lesson.topics.length +
-      ' topics</span><span class="module-arrow" aria-hidden="true"></span></summary><div class="lesson-body">' +
-      '<p>' + escape(lesson.overview) + '</p>' + lesson.topics.map(([title, text]) =>
-        '<h3>' + escape(title) + '</h3><p>' + escape(text) + '</p>').join('') +
-      '<h3>Practice</h3><ul>' + lesson.practice.map(id => {
-        const exercise = allItems.find(candidate => candidate.id === id);
-        return '<li><a href="#exercise/' + id + '">' + escape(exercise.title) + '</a></li>';
-      }).join('') + '</ul></div></details>').join('') + '</section>';
-  window.scrollTo(0, 0);
+  view.innerHTML = '<nav class="lounge-crumb course-backbar" aria-label="Course navigation"><a class="quiet" href="#language/c">← Back to C course</a></nav><section class="catalog lounge lesson-focus"><div class="lounge-heading"><div><h1>C lessons</h1><p class="muted">Explore '+studyLessons.length+' lessons, from programming foundations to advanced C.</p></div></div><div class="stage-list lesson-index">'+studyLessons.map((lesson,index)=>'<article class="stage-card"><span class="stage-number">'+String(index+1).padStart(2,'0')+'</span><div class="stage-copy"><h2><a href="#lesson/'+index+'">'+escape(lesson.title)+'</a></h2><p class="muted">'+escape(lesson.overview)+'</p></div><a class="quiet" href="#lesson/'+index+'">Open lesson →</a></article>').join('')+'</div></section>';
+  window.scrollTo(0,0);
 }
 
-
-// Keep the last visited destination of the two main areas independent per account.
 function validStudyDestination(hash) {
   if(typeof hash !== 'string'||!hash.startsWith('#'))return '#study';
   const path=hash.slice(1),parts=path.split('/');
