@@ -679,3 +679,12 @@ body .brand-mark { color:var(--blue); }
 .quiet.primary:hover { filter:brightness(1.08); }
 #launchStatus:not([hidden]) { min-height:64px; color:var(--muted); }
 #launchStatus:not([hidden]) + #protectedLab { visibility:hidden; }
+
+/* Battle Royal toolbar: centered title, independent left and right control groups. */
+.battle-workspace .work-top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;padding:7px 0}
+.battle-workspace .battle-left,.battle-workspace .battle-right{display:flex;align-items:center;gap:10px;min-width:0}
+.battle-workspace .battle-right{justify-content:flex-end}
+.battle-workspace .battle-right .work-progress,.battle-workspace .battle-right .workspace-actions,.battle-workspace .battle-right #battleNext{margin-left:0}
+.battle-workspace .battle-title{font-weight:700;color:var(--text);font-size:15px;text-align:center;white-space:nowrap;justify-self:center}
+@media(max-width:960px){.battle-workspace .work-top{grid-template-columns:1fr 1fr;gap:8px 12px}.battle-workspace .battle-title{grid-column:1/-1;grid-row:1}.battle-workspace .battle-left{grid-row:2;grid-column:1}.battle-workspace .battle-right{grid-row:2;grid-column:2;flex-wrap:wrap}.battle-workspace .battle-right .work-progress{display:none}}
+@media(max-width:560px){.battle-workspace .work-top{grid-template-columns:1fr}.battle-workspace .battle-left{grid-column:1;justify-content:flex-start}.battle-workspace .battle-right{grid-row:3;grid-column:1;justify-content:flex-end}.battle-workspace .battle-title{grid-column:1}}

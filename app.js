@@ -409,15 +409,17 @@ function renderWorkspace(item, battle = false) {
   view.innerHTML =
     '<section class="workbench' + (isLab ? ' stand-alone' : '') + (battle ? ' battle-workspace' : '') + '" aria-label="C workspace">' +
     '<div class="work-top">' +
-    (isLab ? '<a class="back" href="#playground">← Playground languages</a><span class="crumb">C Playground</span>' + button('Show exercises', 'workspaceSidebarToggle', 'quiet small') +
-      button('Reset layout', 'resetLayout', 'quiet small') :
-      button('Show exercises', 'workspaceSidebarToggle', 'quiet small') +
-      '<a class="back" href="' + (battle ? '#language/c' : '#language/c/exercises') + '">← Back</a><span class="crumb">' +
-      escape(battle ? 'C Battle Royal' : item.module + ' / ' + difficulty(item)) + '</span>') +
-    (item ? '<span class="work-progress">' + escape(status(item)) + '</span>' +
-      '<div class="workspace-actions" role="group" aria-label="Layout controls">' +
-      button('Playground', 'tab-playground', 'quiet small') + button('Reset layout', 'resetLayout', 'quiet small') + '</div>' : '') +
-    (battle ? button('Next', 'battleNext', 'primary small') : '') + '</div>' +
+    (battle ?
+      '<div class="battle-left"><a class="back" href="#language/c">← Back</a>' + button('Show exercises', 'workspaceSidebarToggle', 'quiet small') + '</div>' +
+      '<span class="crumb battle-title">C Battle Royal</span>' +
+      '<div class="battle-right"><span class="work-progress">' + escape(status(item)) + '</span><div class="workspace-actions" role="group" aria-label="Layout controls">' +
+      button('Playground', 'tab-playground', 'quiet small') + button('Reset layout', 'resetLayout', 'quiet small') + '</div>' +
+      button('Next', 'battleNext', 'primary small') + '</div>' :
+      (isLab ? '<a class="back" href="#playground">← Playground languages</a><span class="crumb">C Playground</span>' + button('Show exercises', 'workspaceSidebarToggle', 'quiet small') +
+        button('Reset layout', 'resetLayout', 'quiet small') :
+        '<a class="back" href="#language/c/exercises">← Back</a>' + button('Show exercises', 'workspaceSidebarToggle', 'quiet small') + '<span class="crumb">' +
+        escape(item.module + ' / ' + difficulty(item)) + '</span><span class="work-progress">' + escape(status(item)) + '</span>' +
+        '<div class="workspace-actions" role="group" aria-label="Layout controls">' + button('Playground', 'tab-playground', 'quiet small') + button('Reset layout', 'resetLayout', 'quiet small') + '</div>')) + '</div>' +
     '<div class="work-layout" id="workLayout"><aside class="workspace-sidebar pane" id="workspaceSidebar" hidden>' +
     '<div class="pane-bar"><h2>Exercises</h2>' + button('Close', 'closeWorkspaceSidebar', 'small quiet') +
     '</div><div class="sidebar-controls"><label class="sr-only" for="sidebarSearch">Search workspace exercises</label>' +
