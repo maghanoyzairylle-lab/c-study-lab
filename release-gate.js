@@ -8,7 +8,7 @@
     const meta=account.user_metadata || {};
     const provider=account.app_metadata?.provider || account.identities?.[0]?.provider || '';
     const names=[meta.full_name,meta.name,meta.user_name,meta.preferred_username,meta.login,account.email?.split('@')[0]];
-    const name=names.find(v=>typeof v==='string' && v.trim())?.trim() || 'Study Lab member';
+    const name=names.find(v=>typeof v==='string' && v.trim())?.trim() || 'CodeZario member';
     const username=[meta.user_name,meta.preferred_username,meta.login].find(v=>typeof v==='string' && v.trim());
     const identity=typeof account.email==='string' && account.email ? account.email : username ? '@'+username : '';
     const providerName=provider==='github'?'GitHub':provider==='email'?'Email':provider==='google'?'Google':provider ? provider.charAt(0).toUpperCase()+provider.slice(1) : '';
@@ -19,10 +19,10 @@
     el('accountProvider').textContent=providerName ? 'Signed in with '+providerName : 'Signed in';
     el('accountInitials').textContent=name.split(/\s+/).slice(0,2).map(part=>Array.from(part)[0]?.toUpperCase()||'').join('') || '?';
     const avatar=el('accountAvatar');
-    // Only use the OAuth identity's GitHub-hosted avatar; initials are always available.
+    // Only use the OAuth identity's provider-hosted avatar; initials are always available.
     try {
       const url=new URL(meta.avatar_url || meta.picture || '');
-      if (provider==='github' && url.protocol==='https:' && url.hostname==='avatars.githubusercontent.com') {
+      if (url.protocol==='https:' && ((provider==='github' && url.hostname==='avatars.githubusercontent.com') || (provider==='google' && url.hostname==='lh3.googleusercontent.com'))) {
         avatar.onload=()=>{avatar.hidden=false;};
         avatar.onerror=()=>{avatar.hidden=true;};
         avatar.src=url.href;
@@ -36,7 +36,7 @@
   const content = document.querySelector('#protectedLab');
   const hold = document.querySelector('#launchStatus');
   const fail = message => { hold.textContent=message; content.hidden=true; };
-  if (!LabAuth.configured) return fail('Study Lab accounts are not connected yet. This release is not available.');
+  if (!LabAuth.configured) return fail('CodeZario accounts are not connected yet. This release is not available.');
   try {
     const account=await LabAuth.user();
     if (!account) return location.replace(new URL('welcome.html',location.href));
@@ -56,8 +56,8 @@
     window.studyLabBrowserRunner=import('./study-c-runner.mjs');
     await window.studyLabBrowserRunner;
     const app=document.createElement('script');
-    app.src='app.js?v=public-auth-staging-v1';
-    app.onerror=()=>{hold.hidden=false;fail('The Study Lab could not load. Please reload.');};
+    app.src='app.js?v=codezario-v1';
+    app.onerror=()=>{hold.hidden=false;fail('The CodeZario could not load. Please reload.');};
     document.head.append(app);
   } catch(error) { fail(error.message); }
 })();

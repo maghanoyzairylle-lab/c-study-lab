@@ -63,3 +63,13 @@
  .setup-steps li { font-size:11px; }
 }
 
+
+/* Account entrance */
+.auth-tabs { display:flex; gap:4px; margin-bottom:22px; border-bottom:1px solid var(--line); }
+.auth-tabs button { border:0; border-bottom:2px solid transparent; border-radius:0; background:transparent; color:var(--muted); padding:10px 15px; min-height:44px; }
+.auth-tabs button[aria-pressed=true] { color:var(--text); border-color:var(--blue); font-weight:700; }
+.account-login { display:grid; gap:10px; }
+.account-login .auth-provider { justify-content:center; gap:11px; min-height:48px; width:100%; color:var(--text); background:var(--surface); border:1px solid var(--line); }
+.auth-provider-icon { display:inline-grid; place-items:center; border:1px solid var(--line); color:var(--text); width:24px;height:24px;border-radius:50%;font-size:13px;font-weight:750; }
+.auth-provider-icon.google-icon { color:#4285f4; }
+.auth-help { color:var(--muted);font-size:13px;line-height:1.5;margin:16px 0; }

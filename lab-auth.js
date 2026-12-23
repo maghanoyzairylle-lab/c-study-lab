@@ -33,6 +33,25 @@ const LabAuth = (() => {
     });
     if (error) throw new Error('Could not send the sign-in link. Check the address or try again later.');
   }
+  async function providers() {
+    if (!client) return {github:false,google:false};
+    try {
+      const response=await fetch(config.url+'/auth/v1/settings',{headers:{apikey:config.key},cache:'no-store'});
+      if (!response.ok) throw new Error('Could not read provider settings');
+      const settings=await response.json();
+      return {github:settings.external?.github===true,google:settings.external?.google===true};
+    } catch { return {github:true,google:false}; }
+  }
+  async function signInWithProvider(provider) {
+    if (!['github','google'].includes(provider)) throw new Error('Unsupported sign-in provider.');
+    const label=provider==='github'?'GitHub':'Google';
+    const target = new URL('welcome.html', location.href);
+    try {sessionStorage.setItem('codezario-auth-return','1');} catch {}
+    const {error}=await requireClient().auth.signInWithOAuth({
+      provider, options:{redirectTo:target.href}
+    });
+    if(error) {try {sessionStorage.removeItem('codezario-auth-return');} catch {} throw new Error(label+' sign-in could not start. Try again.');}
+  }
   async function signInWithGitHub() {
     const target = new URL('welcome.html', location.href);
     const {error}=await requireClient().auth.signInWithOAuth({
@@ -55,6 +74,6 @@ const LabAuth = (() => {
     const {error} = await requireClient().auth.signOut({scope:'local'});
     if (error) throw new Error('Could not sign out. Try again.');
   }
-  return Object.freeze({ configured:!!client, user, sendLink, signInWithGitHub, profile, saveProfile, signOut });
+  return Object.freeze({ configured:!!client, user, sendLink, signInWithGitHub, signInWithProvider, providers, profile, saveProfile, signOut });
 })();
 

@@ -187,7 +187,7 @@ function renderCatalog() {
     items.find(item => status(item) === 'Not started') : null;
   const topics = [...new Set(items.map(item => item.module))];
   view.innerHTML = '<section class="catalog course-catalog"><div class="course-hero">' +
-    '<div><p class="course-kicker">C STUDY LAB · ' + (intermediate ? 'SEMESTER 2 PREVIEW' : 'SEMESTER 1 REVIEW') + '</p>' +
+    '<div><p class="course-kicker">CODEZARIO · ' + (intermediate ? 'SEMESTER 2 PREVIEW' : 'SEMESTER 1 REVIEW') + '</p>' +
     '<h1>' + (intermediate ? 'Intermediate Programming' : 'C Foundations') + '</h1>' +
     '<p class="muted">' + (intermediate ? 'Write complete C programs and check exact output. This is study-ahead practice, not an official syllabus.' :
     'Review the first-semester lessons and exercises, from conditions through arrays.') + '</p></div>' +

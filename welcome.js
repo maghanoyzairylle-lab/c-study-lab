@@ -8,6 +8,8 @@ let theme = 'pine';
 let step = 0;
 let language;
 let account;
+let accountMode = 'signin';
+let authProviders={github:true,google:false};
 
 function showTheme(id) {
   if (!allowed.has(id)) return;
@@ -51,23 +53,30 @@ function render(focusHeading = false) {
     entry.classList.toggle('step-complete', index < step);
   });
   if (step === 0) {
-    stage.innerHTML = '<h1 id="stage-title" tabindex="-1">Welcome to Study Lab</h1>' +
-      '<p class="setup-intro">Sign in with GitHub. Study Lab does not need a GitHub password or repository access.</p>' +
-      '<div class="login-panel"><h2>Sign in</h2><button id="githubLogin" class="primary" type="button">Continue with GitHub</button>' +
-      '<p id="loginStatus" role="status"></p></div>';
-    const button = document.querySelector('#githubLogin');
-    const status = document.querySelector('#loginStatus');
-    if (!LabAuth.configured) {
-      button.disabled=true;
-      status.textContent='Real accounts are not configured. This is a private release build.';
-      return;
+    const isSignup=accountMode==='signup';
+    stage.innerHTML = '<div class="auth-tabs" role="group" aria-label="Account action"><button id="authSignin" type="button" aria-pressed="'+(!isSignup)+'">Sign in</button><button id="authSignup" type="button" aria-pressed="'+isSignup+'">Create account</button></div>' +
+      '<h1 id="stage-title" tabindex="-1">'+(isSignup?'Create your CodeZario account':'Welcome back to CodeZario')+'</h1>' +
+      '<p class="setup-intro">'+(isSignup?'Start learning with an account. New members choose a theme and their first language.':'Continue learning right where you left off.')+'</p>' +
+      '<div class="login-panel account-login">'+
+      (authProviders.github?'<button id="githubLogin" class="auth-provider" type="button"><span aria-hidden="true" class="auth-provider-icon">G</span>'+ (isSignup?'Sign up':'Sign in')+' with GitHub</button>':'')+
+      (authProviders.google?'<button id="googleLogin" class="auth-provider" type="button"><span aria-hidden="true" class="auth-provider-icon google-icon">G</span>'+ (isSignup?'Sign up':'Sign in')+' with Google</button>':'')+
+      '<p id="loginStatus" role="status" aria-live="polite"></p></div>'+
+      '<p class="auth-help">Social sign-in securely connects your account. First-time users complete setup automatically.</p>';
+    const status=document.querySelector('#loginStatus');
+    document.querySelector('#authSignin').onclick=()=>{accountMode='signin';render(true);};
+    document.querySelector('#authSignup').onclick=()=>{accountMode='signup';render(true);};
+    const buttons=[...stage.querySelectorAll('.auth-provider')];
+    if(!LabAuth.configured||!buttons.length){buttons.forEach(button=>button.disabled=true);status.textContent='Account sign-in is currently unavailable.';return;}
+    for(const [id,provider,label] of [['githubLogin','github','GitHub'],['googleLogin','google','Google']]){
+      const button=document.querySelector('#'+id);
+      if(!button)continue;
+      button.onclick=async()=>{
+        buttons.forEach(b=>b.disabled=true);
+        status.textContent='Opening '+label+'…';
+        try {await LabAuth.signInWithProvider(provider);}
+        catch(error){status.textContent=error.message;buttons.forEach(b=>b.disabled=false);}
+      };
     }
-    button.onclick = async () => {
-      button.disabled=true;
-      status.textContent='Opening GitHub…';
-      try { await LabAuth.signInWithGitHub(); }
-      catch(error) { status.textContent=error.message;button.disabled=false; }
-    };
   } else if (step === 1) {
     stage.innerHTML = '<p class="setup-kicker">APPEARANCE</p><h1 id="stage-title" tabindex="-1">Pick your workspace colors</h1><p class="setup-intro">Every choice updates the preview. You can change your theme later.</p>' +
       '<fieldset class="theme-picks"><legend class="sr-only">Workspace theme</legend><div id="themeOptions"></div></fieldset>' +
@@ -77,9 +86,9 @@ function render(focusHeading = false) {
     document.querySelector('#setupBack').onclick = () => { location.assign('./#study'); };
     document.querySelector('#setupContinue').onclick = () => { step = 2; render(true); };
   } else {
-    stage.innerHTML = '<p class="setup-kicker">LANGUAGE</p><h1 id="stage-title" tabindex="-1">What do you want to learn?</h1><p class="setup-intro">C is the only language in Study Lab for now.</p>' +
+    stage.innerHTML = '<p class="setup-kicker">LANGUAGE</p><h1 id="stage-title" tabindex="-1">What do you want to learn?</h1><p class="setup-intro">C is the only language in CodeZario for now.</p>' +
       '<fieldset class="theme-picks"><legend class="sr-only">Programming language</legend><label class="language-choice"><input type="radio" name="program-language" value="c"><span class="language-icon" aria-hidden="true">C</span><span><strong>C programming</strong><small>CSIT 121 review and CSIT 122 practice</small></span></label></fieldset>' +
-      '<p id="setup-error" class="setup-error" role="alert"></p><div class="setup-actions"><button class="quiet" id="setupBack">Back</button><button class="primary" id="enterLab" disabled>Enter Study Lab</button></div>';
+      '<p id="setup-error" class="setup-error" role="alert"></p><div class="setup-actions"><button class="quiet" id="setupBack">Back</button><button class="primary" id="enterLab" disabled>Enter CodeZario</button></div>';
     const option = document.querySelector('[name="program-language"]');
     const enter = document.querySelector('#enterLab');
     option.checked = language === 'c';
@@ -109,10 +118,14 @@ showTheme(theme);
     account = await LabAuth.user();
     if (account) {
       const profile = await LabAuth.profile(account.id);
+      let returned=false;
+      try {returned=sessionStorage.getItem('codezario-auth-return')==='1';sessionStorage.removeItem('codezario-auth-return');} catch {}
+      if (returned && profile && allowed.has(profile.theme) && profile.language==='c') {location.replace('./#study');return;}
       if (profile && allowed.has(profile.theme)) showTheme(profile.theme);
       language = profile?.language;
       step = 1;
     }
+    if (!account) authProviders=await LabAuth.providers();
     render();
   } catch(error) { stage.textContent = error.message; }
 })();
