@@ -726,7 +726,7 @@ function initScratch(w) {
   const scratch = w.scratch = {
     owner: w, id, data, item: w.item, files, ephemeral:Boolean(temporary), inline:Boolean(w.lessonPractice), inlineRun:null,
     file: Object.hasOwn(files,data.file)?data.file:'main.c', input: data.input ?? w.cases[0]?.input ?? '',
-    consoleOutput: data.history.find(entry => !String(entry.label).startsWith('Scratch sample'))?.output || '',
+    consoleOutput: plainTerminalText(data.history.find(entry => !String(entry.label).startsWith('Scratch sample'))?.output || ''),
     job: null, terminal: null
   };
   scratch.installEditor = makeEditor(get('scratchEditor'), scratch.files[scratch.file], false, () => {

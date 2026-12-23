@@ -171,6 +171,14 @@ function bindLessonPracticeResize(layout,pane,owner) {
   grip.addEventListener('focus',()=>{const [min,max]=bounds();grip.setAttribute('aria-valuemin',min);grip.setAttribute('aria-valuemax',max);grip.setAttribute('aria-valuenow',Math.round(current()));});
  };
  bind(width,'width');bind(height,'height');bind(output,'output');
+ const resetButton=document.createElement('button');
+ resetButton.type='button';resetButton.className='quiet small';resetButton.id='lessonPracticeReset';resetButton.textContent='Reset layout';
+ resetButton.title='Restore the original Practice size without changing your code';
+ pane.querySelector('#scratchClose').before(resetButton);
+ resetButton.onclick=()=>{
+  ['width','height','output'].forEach(axis=>layout.style.removeProperty('--lesson-practice-'+axis));
+  resizeEditor();
+ };
 }
 
 function renderIndividualLesson(index, focusPractice = false) {

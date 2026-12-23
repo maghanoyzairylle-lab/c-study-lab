@@ -249,3 +249,5 @@
 .lesson-practice-layout .scratch-notes{grid-row:3}
 .lesson-practice-layout .scratch-body>.lesson-resize-output{display:grid;grid-row:2;cursor:row-resize;background:var(--raised)}
 .lesson-resize-output::before{width:46px;height:3px}
+
+.lesson-practice-layout .scratch-bar{flex-wrap:wrap}.lesson-practice-layout #lessonPracticeReset{white-space:nowrap}
