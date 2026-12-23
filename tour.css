@@ -29,3 +29,16 @@
 @media(max-width:600px){.tour-card{width:calc(100vw - 24px);padding:16px;max-height:50dvh;overflow:auto}.tour-card h2{font-size:21px}.tour-card p{font-size:15px;line-height:1.5}.tour-progress{margin:10px 0 12px}.tour-card footer button{min-height:36px}}
 
 .tour-card [data-tour-text]{white-space:pre-line}
+
+/* A scrollable step navigator: click the numbered counter to jump anywhere. */
+.tour-card .tour-step-toggle{display:inline-flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px;padding:6px 10px;border:1px solid var(--line);border-radius:7px;color:var(--blue);font-size:12px;letter-spacing:.06em;font-weight:700;white-space:nowrap}
+.tour-step-toggle svg{transition:transform .16s ease;flex:none}.tour-step-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+.tour-step-menu{margin-top:12px;padding:8px;background:var(--bg);border:1px solid var(--line);border-radius:9px}
+.tour-step-menu input{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:6px;font-size:14px;margin:0 0 8px}
+.tour-step-list{position:relative;max-height:min(45dvh,330px);overflow-y:auto;overscroll-behavior:contain;display:grid;gap:3px;scrollbar-width:thin}
+.tour-step-option{display:grid;grid-template-columns:36px minmax(0,1fr);gap:8px;align-items:center;text-align:left;width:100%;padding:9px 10px;min-height:38px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--text);font-size:14px;line-height:1.3;white-space:normal}
+.tour-step-option:hover,.tour-step-option:focus-visible{background:var(--raised)}.tour-step-option[aria-current="step"]{border-color:var(--blue);background:var(--tint);color:var(--text)}.tour-step-number{color:var(--blue);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.tour-card .tour-step-empty{padding:8px;margin:0;font-size:13px;color:var(--muted)}
+.tour-card.tour-menu-open>h2,.tour-card.tour-menu-open>[data-tour-text],.tour-card.tour-menu-open>footer{display:none}
+@media(max-width:600px){.tour-step-menu{margin-top:8px}.tour-step-list{max-height:27dvh}.tour-step-option{padding:8px;font-size:13px}.tour-card.tour-menu-open{max-height:65dvh}.tour-card.tour-menu-open .tour-progress{margin-bottom:0}}
+@media(prefers-reduced-motion:reduce){.tour-step-toggle svg{transition:none}}

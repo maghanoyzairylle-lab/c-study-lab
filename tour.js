@@ -3,7 +3,7 @@
 (() => {
   const key = 'codezario.tour.v1';
   let active = false, index = 0, origin = '', layer, card, halo, target = null, frame = 0, steps = [], selectedCourse = null, automaticRun = false;
-  let catalogSnapshot=null, preparing=false, tutorialDraft=null, tracker=null, copyTarget=null;
+  let catalogSnapshot=null, preparing=false, tutorialDraft=null, tracker=null, copyTarget=null, menuOpen=false;
   function listSteps(courseId='c') {
     const intro=courseLessonOrder[0], practiceLesson=courseLessonOrder[1];
     const introPath='#lesson/'+intro, lessonPath='#lesson/'+practiceLesson;
@@ -137,8 +137,52 @@
     Object.assign(card.style,{top:Math.max(margin,Math.min(vh-h-margin,top))+'px',left:Math.max(margin,Math.min(vw-w-margin,left))+'px'});
   }
   function schedulePlace() { if(active && !frame) frame=requestAnimationFrame(place); }
+  function closeStepMenu(restoreFocus=false) {
+    if(!card||!menuOpen)return;
+    menuOpen=false;card.classList.remove('tour-menu-open');
+    card.querySelector('[data-tour-menu]').hidden=true;
+    const toggle=card.querySelector('[data-tour-toggle]');
+    toggle.setAttribute('aria-expanded','false');
+    if(restoreFocus)toggle.focus({preventScroll:true});
+    schedulePlace();
+  }
+  function drawStepMenu(query='') {
+    const list=card.querySelector('[data-tour-list]');
+    list.replaceChildren();
+    const filter=query.trim().toLowerCase();
+    for(const [i,step] of steps.entries()){
+      if(filter&&!('step '+(i+1)+' '+step.title).toLowerCase().includes(filter))continue;
+      const option=document.createElement('button');
+      option.type='button';option.className='tour-step-option';
+      option.setAttribute('data-tour-step',String(i));
+      if(i===index)option.setAttribute('aria-current','step');
+      const number=document.createElement('span');number.className='tour-step-number';number.textContent=String(i+1).padStart(2,'0');
+      const title=document.createElement('span');title.textContent=step.title;
+      option.append(number,title);
+      option.onclick=()=>{if(i===index){closeStepMenu(true);return;}index=i;closeStepMenu();display();};
+      list.append(option);
+    }
+    if(!list.childElementCount){
+      const empty=document.createElement('p');empty.className='tour-step-empty';empty.textContent='No matching tutorial steps.';list.append(empty);
+    }
+    list.scrollTop=0;
+    if(!filter){
+      const current=list.querySelector('[aria-current="step"]');
+      if(current)list.scrollTop=Math.max(0,current.offsetTop-list.clientHeight/2);
+    }
+  }
+  function toggleStepMenu() {
+    if(menuOpen){closeStepMenu(true);return;}
+    menuOpen=true;card.classList.add('tour-menu-open');
+    const menu=card.querySelector('[data-tour-menu]'),search=card.querySelector('[data-tour-search]');
+    menu.hidden=false;card.querySelector('[data-tour-toggle]').setAttribute('aria-expanded','true');
+    search.value='';drawStepMenu();
+    place();schedulePlace();
+    search.focus({preventScroll:true});
+  }
   function display() {
     if(!active)return;
+    closeStepMenu();
     const step = steps[index];
     preparing=true;
     navigate(step.path);
@@ -204,6 +248,7 @@
   }
   async function onPick(event) {
     if(!active||preparing||card.contains(event.target)||document.querySelector('dialog[open]'))return;
+    if(menuOpen){event.preventDefault();event.stopImmediatePropagation();closeStepMenu(true);return;}
     const step=steps[index];
     if(step.choice){
       const link=event.target.closest?.('#view .language-card-active a.language-open[href]');
@@ -241,22 +286,37 @@
   function onExternalNavigation() { if(active) end(); }
   function onKey(e) {
     if(!active||document.querySelector('dialog[open]'))return;
-    if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();end();return;}
+    if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(menuOpen)closeStepMenu(true);else end();return;}
+    if(menuOpen){
+      const controls=[card.querySelector('[data-tour-toggle]'),card.querySelector('[data-tour-skip]'),card.querySelector('[data-tour-search]'),...card.querySelectorAll('[data-tour-step]')];
+      if(e.key==='Tab'){
+        e.preventDefault();const pos=controls.indexOf(document.activeElement);
+        controls[(pos<0?0:(pos+(e.shiftKey?-1:1)+controls.length)%controls.length)].focus();return;
+      }
+      if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+        const items=controls.slice(3);if(!items.length)return;
+        e.preventDefault();const pos=items.indexOf(document.activeElement);
+        items[pos<0?0:Math.max(0,Math.min(items.length-1,pos+(e.key==='ArrowDown'?1:-1)))].focus();return;
+      }
+      return;
+    }
     if(e.key==='Tab'){
       const step=steps[index];
       if(step.allow&&document.activeElement?.closest('#scratchEditor'))return;
       const controls=step.choice?'#view .language-card-active a.language-open[href]':step.click||step.allow||null;
-      const options=[...(controls?Array.from(document.querySelectorAll(controls)).filter(n=>n.matches('a,button,input,textarea,[tabindex]')):[]),...card.querySelectorAll('button:not(:disabled):not([hidden])')],pos=options.indexOf(document.activeElement);
+      const options=[...(controls?Array.from(document.querySelectorAll(controls)).filter(n=>n.matches('a,button,input,textarea,[tabindex]')):[]),...Array.from(card.querySelectorAll('button:not(:disabled):not([hidden])')).filter(n=>!n.closest('[hidden]'))],pos=options.indexOf(document.activeElement);
       e.preventDefault();options[(pos<0?0:(pos+(e.shiftKey?-1:1)+options.length)%options.length)].focus();
     }
   }
   function start({automatic=false}={}) {
     if(active || document.querySelector('dialog[open]') || (automatic && read(key,false)))return false;
-    origin=location.hash || '#study';steps=listSteps();index=0;selectedCourse=null;automaticRun=automatic;catalogSnapshot={...catalog,expanded:new Set(catalog.expanded)};tutorialDraft={score:null,history:[],files:{'main.c':''},file:'main.c'};active=true;
+    origin=location.hash || '#study';steps=listSteps();index=0;selectedCourse=null;automaticRun=automatic;catalogSnapshot={...catalog,expanded:new Set(catalog.expanded)};tutorialDraft={score:null,history:[],files:{'main.c':''},file:'main.c'};active=true;menuOpen=false;
     document.getElementById('accountMenu').open=false;
     layer=document.createElement('div');layer.className='codezario-tour';
-    layer.innerHTML='<div class="tour-blocker" aria-hidden="true"></div><div class="tour-halo" aria-hidden="true"></div><section class="tour-card" role="dialog" aria-modal="true" aria-labelledby="codezarioTourTitle" aria-describedby="codezarioTourText"><header><span data-tour-count></span><button type="button" class="tour-skip quiet small" data-tour-skip>Skip tour</button></header><div class="tour-progress"><progress aria-label="Tutorial progress"></progress><span data-tour-percent aria-hidden="true">0%</span></div><h2 id="codezarioTourTitle"></h2><p id="codezarioTourText" data-tour-text></p><footer><button type="button" class="quiet" data-tour-prev>← Back</button><button type="button" class="primary" data-tour-next>Next →</button></footer></section>';
+    layer.innerHTML='<div class="tour-blocker" aria-hidden="true"></div><div class="tour-halo" aria-hidden="true"></div><section class="tour-card" role="dialog" aria-modal="true" aria-labelledby="codezarioTourTitle" aria-describedby="codezarioTourText"><header><button type="button" class="tour-step-toggle quiet" data-tour-toggle aria-expanded="false" aria-controls="tourStepMenu"><span data-tour-count></span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="tour-skip quiet small" data-tour-skip>Skip tour</button></header><div id="tourStepMenu" class="tour-step-menu" data-tour-menu hidden aria-label="Tutorial steps"><label class="sr-only" for="tourStepSearch">Find a tutorial step</label><input type="search" id="tourStepSearch" placeholder="Find a tutorial step" autocomplete="off" data-tour-search><div class="tour-step-list" data-tour-list></div></div><div class="tour-progress"><progress aria-label="Tutorial progress"></progress><span data-tour-percent aria-hidden="true">0%</span></div><h2 id="codezarioTourTitle"></h2><p id="codezarioTourText" data-tour-text></p><footer><button type="button" class="quiet" data-tour-prev>← Back</button><button type="button" class="primary" data-tour-next>Next →</button></footer></section>';
     document.body.append(layer);card=layer.querySelector('.tour-card');halo=layer.querySelector('.tour-halo');
+    card.querySelector('[data-tour-toggle]').onclick=toggleStepMenu;
+    card.querySelector('[data-tour-search]').oninput=e=>drawStepMenu(e.target.value);
     card.querySelector('[data-tour-skip]').onclick=()=>end(false);
     card.querySelector('[data-tour-prev]').onclick=()=>{if(index>0){index--;display();}};
     card.querySelector('[data-tour-next]').onclick=()=>{if(steps[index]?.choice||steps[index]?.click&&!steps[index]?.copyFallback)return;if(index===steps.length-1)end(true);else{index++;display();}};
