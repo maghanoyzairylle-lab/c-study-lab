@@ -82,7 +82,7 @@ const difficultyByModule = [
 ];
 const finalsDifficulties = ['Easy', 'Easy', 'Medium', 'Easy', 'Easy', 'Easy', 'Medium', 'Beginner', 'Medium', 'Hard'];
 const catalog = { query: '', filter: 'all', topic: 'all', expanded: new Set(), scroll: 0, track: '121' };
-const sidebarState = { open: Boolean(read('csit121.study.sidebar', false)), query: '' };
+const sidebarState = { open: Boolean(read('csit121.study.sidebar', false)), query: '', expanded: new Set() };
 let scratchOpen = Boolean(read('csit121.study.scratchOpen', false));
 const paneSizeKey = 'csit121.study.paneSizes';
 let paneSizes = read(paneSizeKey, {});
@@ -424,8 +424,6 @@ function renderWorkspace(item, battle = false) {
     '<div class="pane-bar"><h2>Exercises</h2>' + button('Close', 'closeWorkspaceSidebar', 'small quiet') +
     '</div><div class="sidebar-controls"><label class="sr-only" for="sidebarSearch">Search workspace exercises</label>' +
     '<input id="sidebarSearch" type="search" placeholder="Find an exercise">' +
-    '<div class="sidebar-links"><a href="#playground/c">Blank C playground</a><a href="' +
-    (item?.track === '122' ? '#battle/122' : '#battle') + '">C Battle Royal</a></div>' +
     '</div><nav id="sidebarItems" class="pane-scroll sidebar-items" aria-label="Exercises"></nav></aside>' +
     divider('sidebar-width') + '<div class="workspace-panes" id="workspacePanes"><div class="panes" id="panes">' +
     (item ? '<section class="pane details-pane" id="detailsPane"><header class="pane-bar"><h2>Question</h2></header>' +
@@ -522,9 +520,14 @@ function bindWorkspaceSidebar(w) {
     get('sidebarItems').innerHTML = difficulties.map(level => {
       const group = found.filter(item => difficulty(item) === level);
       if (!group.length) return '';
-      return '<h3>' + level + '</h3>' + group.map(item => '<a href="#exercise/' + item.id + '"' +
+      const open = Boolean(query) || sidebarState.expanded.has(level);
+      const groupId = 'sidebarGroup-' + level.toLowerCase();
+      return '<section class="sidebar-group"><button type="button" class="sidebar-group-toggle" data-sidebar-level="' + level +
+        '" aria-controls="' + groupId + '" aria-expanded="' + open + '"><span>' + level + 
+        ' Exercises</span><span class="sidebar-group-count">' + group.length + '</span><span class="sidebar-chevron" aria-hidden="true"></span></button>' +
+        '<div id="' + groupId + '"' + (open ? '' : ' hidden') + '>' + group.map(item => '<a href="#exercise/' + item.id + '"' +
         (w.id === item.id ? ' aria-current="page"' : '') + '><span>' + escape(item.title) +
-        '</span><small>' + escape(item.module) + '</small></a>').join('');
+        '</span><small>' + escape(item.module) + '</small></a>').join('') + '</div></section>';
     }).join('') || '<p class="muted">No matching exercises.</p>';
   };
   const show = (open, focus = false) => {
@@ -545,6 +548,18 @@ function bindWorkspaceSidebar(w) {
   get('closeWorkspaceSidebar').onclick = () => show(false, true);
   aside.onkeydown = e => { if (e.key === 'Escape') show(false, true); };
   aside.onclick = e => {
+    const groupButton = e.target.closest('[data-sidebar-level]');
+    if (groupButton) {
+      const level = groupButton.dataset.sidebarLevel;
+      const open = groupButton.getAttribute('aria-expanded') !== 'true';
+      groupButton.setAttribute('aria-expanded', String(open));
+      get(groupButton.getAttribute('aria-controls')).hidden = !open;
+      if (!sidebarState.query.trim()) {
+        if (open) sidebarState.expanded.add(level);
+        else sidebarState.expanded.delete(level);
+      }
+      return;
+    }
     if (e.target.closest('a') && matchMedia('(max-width: 850px)').matches) show(false);
   };
   paint();

@@ -372,10 +372,15 @@ html:has(.terminal-fullscreen[open]), body:has(.terminal-fullscreen[open]) { ove
 }
 .sidebar-controls { padding: 10px; border-bottom: 1px solid var(--line); }
 .sidebar-controls input { width: 100%; }
-.sidebar-links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; font-size: 12px; }
-.sidebar-links a { text-decoration: underline; }
 .sidebar-items { padding: 8px; }
-.sidebar-items h3 { padding: 6px 8px; color: var(--orange); }
+.sidebar-group + .sidebar-group { margin-top: 6px; }
+.sidebar-group-toggle { display:flex; align-items:center; gap:8px; width:100%; padding:9px 10px; text-align:left; font-size:13px; font-weight:600; color:var(--text); background:var(--raised); border:1px solid var(--line); border-radius:6px; cursor:pointer; }
+.sidebar-group-toggle:hover { border-color:var(--muted); }
+.sidebar-group-count { margin-left:auto; font-size:11px; color:var(--muted); font-weight:400; }
+.sidebar-chevron { width:6px; height:6px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor; transform:rotate(-45deg); margin-right:3px; }
+.sidebar-group-toggle[aria-expanded="true"] .sidebar-chevron { transform:rotate(45deg); }
+.sidebar-group > div:not([hidden]) { padding-top:4px; }
+.sidebar-group > div[hidden] { display:none; }
 .sidebar-items a { display: block; padding: 6px 8px; border-radius: 5px; font-size: 13px; }
 .sidebar-items a:hover, .sidebar-items a[aria-current="page"] { background: var(--raised); }
 .sidebar-items a small { display: block; color: var(--muted); font-size: 11px; }
