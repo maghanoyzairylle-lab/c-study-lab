@@ -36,6 +36,8 @@ const courseLessonOrder = cStages.flatMap(stage => stage.lessons).filter(index =
 function lessonNumber(index) { return courseLessonOrder.indexOf(index)+1; }
 const lessonPracticeRank = new Map([...new Set(courseLessonOrder.flatMap(i=>studyLessons[i].practice||[]))].map((id,n)=>[id,n]));
 function practiceSort(a,b){ return (lessonPracticeRank.get(a.id)??1e9)-(lessonPracticeRank.get(b.id)??1e9); }
+function lessonExerciseHref(item,index=null){return '#exercise/'+encodeURIComponent(item.id)+(Number.isInteger(index)?'/lesson/'+index:'');}
+function lessonExerciseItems(index){return (studyLessons[index]?.practice||[]).map(id=>allItems.find(x=>x.id===id)).filter(Boolean).sort((a,b)=>difficulties.indexOf(difficulty(a))-difficulties.indexOf(difficulty(b)));}
 function linkedLessonIndex(item){return courseLessonOrder.find(i=>studyLessons[i].practice?.includes(item.id));}
 function linkedLesson(item){const index=linkedLessonIndex(item);return index===undefined?'':('Lesson '+lessonNumber(index)+': '+studyLessons[index].title);}
 
@@ -98,7 +100,7 @@ function highlightedLessonCode(source) {
  }catch{return plain;}
 }
 
-function renderIndividualLesson(index) {
+function renderIndividualLesson(index, focusPractice = false) {
  const lesson=studyLessons[index];if(!lesson)return renderLessons();
  const practiceEnabled=index!==21;
  const topics=lesson.topics.map(t=>Array.isArray(t)?{title:t[0],body:t[1]}:t);
@@ -111,8 +113,8 @@ function renderIndividualLesson(index) {
  const position=courseLessonOrder.indexOf(index);
  const previous=position>0?courseLessonOrder[position-1]:null;
  const next=position>=0&&position+1<courseLessonOrder.length?courseLessonOrder[position+1]:null;
- const linked=(lesson.practice||[]).map(id=>allItems.find(x=>x.id===id)).filter(Boolean).sort((a,b)=>difficulties.indexOf(difficulty(a))-difficulties.indexOf(difficulty(b)));
- const practiceLinks=linked.length?'<section class="lesson-matched"><h2>Try it yourself</h2><p class="muted">Practise the concepts from this lesson.</p><div class="lesson-matched-list">'+linked.map((item,i)=>'<a href="#exercise/'+escape(item.id)+'"><span><small>Exercise '+(i+1)+'</small><strong>'+escape(item.title)+'</strong></span><span class="difficulty-group lesson-level" data-level="'+difficulty(item)+'">'+difficulty(item)+'</span><span aria-hidden="true">→</span></a>').join('')+'</div></section>':'';
+ const linked=lessonExerciseItems(index);
+ const practiceLinks=linked.length?'<section class="lesson-matched"><h2>Try it yourself</h2><p class="muted">Practise the concepts from this lesson.</p><div class="lesson-matched-list">'+linked.map((item,i)=>'<a href="'+escape(lessonExerciseHref(item,index))+'"><span><small>Exercise '+(i+1)+'</small><strong>'+escape(item.title)+'</strong></span><span class="lesson-exercise-badges"><span class="difficulty-group lesson-level" data-level="'+difficulty(item)+'">'+difficulty(item)+'</span>'+(status(item)==='Complete'?'<span class="lesson-completed" aria-label="Completed"><span aria-hidden="true">✓</span> Completed</span>':'')+'</span><span aria-hidden="true">→</span></a>').join('')+'</div></section>':'';
  const lessonNav='<nav class="lesson-next-prev" aria-label="Move through lessons">'+(previous!==null?'<a class="quiet" href="#lesson/'+previous+'">← Lesson '+lessonNumber(previous)+': '+escape(studyLessons[previous].title)+'</a>':'<span></span>')+(next!==null?'<a class="primary" href="#lesson/'+next+'">Next: Lesson '+lessonNumber(next)+' →</a>':'<a class="primary" href="#language/c">Finish course →</a>')+'</nav>';
  const contents='<nav class="lesson-contents" aria-label="In this lesson"><h2>In this lesson</h2>'+topics.map((topic,i)=>'<button type="button" data-lesson-jump="'+i+'">'+escape(topic.title)+'</button>').join('')+'</nav>';
  view.innerHTML='<nav class="lounge-crumb course-backbar lesson-backbar" aria-label="Lesson navigation"><a class="quiet" href="#language/c" aria-label="Back to C course" title="Back to C course">← C course</a></nav><section class="catalog lounge lesson-focus"><div class="lounge-heading"><div><p class="lesson-position">Lesson '+lessonNumber(index)+' of '+courseLessonOrder.length+'</p><h1>'+escape(lesson.title)+'</h1><p class="muted">'+escape(lesson.overview)+'</p></div>'+(practiceEnabled?'<button type="button" class="primary" id="lessonPracticeToggle" aria-expanded="false" aria-controls="scratchPane">Practice</button>':'')+'</div>'+ '<div class="lesson-practice-layout" id="lessonPracticeLayout"><div class="lesson-reading-column">'+goals+'<div class="lesson-reading-layout">'+contents+'<div class="lesson-reading-body">'+topicCards+common+practiceLinks+lessonNav+'<p class="lesson-sources muted">Further reading: <a href="https://www.w3schools.com/c/" target="_blank" rel="noopener noreferrer">W3Schools C tutorial</a> · <a href="https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf" target="_blank" rel="noopener noreferrer">WG14 C standard draft</a>. CodeZario explanations and examples are original.</p></div></div></div>'+(practiceEnabled?renderScratchPane(true):'')+'</div></section>';
@@ -131,6 +133,7 @@ function renderIndividualLesson(index) {
  view.querySelectorAll('[data-copy-lesson-code]').forEach(button=>button.onclick=async()=>{const topic=topics[Number(button.dataset.copyLessonCode)];try{await navigator.clipboard.writeText(topic.code);button.textContent='Copied';}catch{button.textContent='Select and copy';}});
  view.querySelectorAll('[data-lesson-jump]').forEach(button=>button.onclick=()=>document.getElementById('lesson-topic-'+button.dataset.lessonJump)?.scrollIntoView({behavior:'smooth',block:'start'}));
  window.scrollTo(0,0);
+ if(focusPractice)requestAnimationFrame(()=>view.querySelector('.lesson-matched')?.scrollIntoView({block:'start'}));
 }
 
 function renderPlaygroundLounge() {

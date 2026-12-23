@@ -195,3 +195,9 @@
  .course-path .language-title:has(>.language-mark-c){grid-template-columns:32px minmax(0,1fr);column-gap:10px}
  .course-path .language-title>.language-mark-c{width:32px;height:32px;font-size:16px;transform:translateY(3px)}
 }
+
+/* Completion follows the saved full-test result; difficulty remains distinct. */
+.lesson-matched{scroll-margin-top:18px}
+.lesson-exercise-badges{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px}
+.lesson-completed{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--pass);border-radius:999px;background:color-mix(in srgb,var(--pass) 13%,var(--surface));color:var(--pass);font-weight:650;padding:3px 8px;font-size:12px;white-space:nowrap}
+@media(max-width:520px){.lesson-matched-list a{gap:7px}.lesson-exercise-badges{gap:4px}.lesson-completed{font-size:11px;padding:3px 6px}}

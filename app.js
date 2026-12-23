@@ -411,21 +411,22 @@ function codeBlock(text) {
   return '<pre class="transcript">' + escape(text) + '</pre>';
 }
 
-function renderWorkspace(item, battle = false) {
+function renderWorkspace(item, battle = false, lessonOrigin = null) {
   // Fetch the local browser compiler's support files while the learner reads the question.
   request('/api/prewarm').catch(()=>{});
   const isLab = !item;
+  const inLesson = Boolean(item&&!battle&&Number.isInteger(lessonOrigin));
   const id = item?.id || 'playground';
   const data = record(id);
   const files = { ...(data.files || { 'main.c': starter }) };
   const w = workspace = {
-    item, battle, id, data, files, file: Object.hasOwn(files, data.file) ? data.file : 'main.c',
+    item, battle, lessonOrigin:inLesson?lessonOrigin:null, id, data, files, file: Object.hasOwn(files, data.file) ? data.file : 'main.c',
     input: data.input ?? item?.input ?? '', cases: item ? casesFor(item) : [],
     results: (data.resultsFile || 'main.c') === (Object.hasOwn(files, data.file) ? data.file : 'main.c') ? { ...data.results } : {},
     requirement: (data.score?.file || 'main.c') === (Object.hasOwn(files, data.file) ? data.file : 'main.c') ? data.score?.requirement : undefined, openCases: new Set([0]), subtab: 'tests',
     job: null, terminal: null, dirty: Boolean(data.files)
   };
-  const moduleItems = item ? allItems.filter(x => item.track === '122' ? x.track === '122' : x.module === item.module && (x.track||'121')==='121') : [];
+  const moduleItems = inLesson ? lessonExerciseItems(lessonOrigin) : item ? allItems.filter(x => item.track === '122' ? x.track === '122' : x.module === item.module && (x.track||'121')==='121') : [];
   const position = moduleItems.findIndex(x => x.id === id);
   view.innerHTML =
     '<section class="workbench' + (isLab ? ' stand-alone' : '') + (battle ? ' battle-workspace' : '') + '" aria-label="C workspace">' +
@@ -438,10 +439,10 @@ function renderWorkspace(item, battle = false) {
       button('Next', 'battleNext', 'primary small') + '</div>' :
       (isLab ? '<a class="back" href="#playground">← Playground languages</a><span class="crumb playground-title">C Playground</span>' +
         button('Reset layout', 'resetLayout', 'quiet small') :
-        '<div class="exercise-left"><a class="back" href="#language/c/exercises">← Back</a>' + button('Show exercises', 'workspaceSidebarToggle', 'quiet small') + '</div><span class="crumb exercise-title">' +
-        (linkedLesson(item)?'<a href="#lesson/'+linkedLessonIndex(item)+'">'+escape(linkedLesson(item))+'</a>':escape(item.module)) + '</span>' +
+        '<div class="exercise-left">' + (inLesson?'<a class="back" href="#lesson/'+lessonOrigin+'/practice">← Back to lesson</a>':'<a class="back" href="#language/c/exercises">← Back</a>' + button('Show exercises', 'workspaceSidebarToggle', 'quiet small')) + '</div><span class="crumb exercise-title">' +
+        (inLesson?'<a href="#lesson/'+lessonOrigin+'/practice">Lesson '+lessonNumber(lessonOrigin)+': '+escape(studyLessons[lessonOrigin].title)+'</a>':linkedLesson(item)?'<a href="#lesson/'+linkedLessonIndex(item)+'">'+escape(linkedLesson(item))+'</a>':escape(item.module)) + '</span>' +
         '<div class="workspace-actions" role="group" aria-label="Layout controls">' + button('Scratch Playground', 'tab-playground', 'quiet small') + button('Reset layout', 'resetLayout', 'quiet small') + '</div>')) + '</div>' +
-    '<div class="work-layout" id="workLayout">' + (item ? '<aside class="workspace-sidebar pane" id="workspaceSidebar" hidden>' +
+    '<div class="work-layout" id="workLayout">' + (item && !inLesson ? '<aside class="workspace-sidebar pane" id="workspaceSidebar" hidden>' +
     '<div class="pane-bar"><h2>Exercises</h2>' + button('Close', 'closeWorkspaceSidebar', 'small quiet') +
     '</div><div class="sidebar-controls"><label class="sr-only" for="sidebarSearch">Search workspace exercises</label>' +
     '<input id="sidebarSearch" type="search" placeholder="Find an exercise">' +
@@ -483,8 +484,8 @@ function renderWorkspace(item, battle = false) {
     '</div>' + (item ? divider('playground-width') + renderScratchPane() + divider('phone-playground') : '') + '</div></div>' +
     (item ? '<footer class="work-bottom"><span>' + (battle ? 'Random practice · ' + difficulty(item) :
       'Exercise ' + (position + 1) + ' of ' + moduleItems.length) + '</span><div>' +
-      button('Finish practice', 'finish', 'primary') + (!battle && position > 0 ? '<a class="quiet" href="#exercise/' + moduleItems[position - 1].id + '">Previous</a>' : '') +
-      (!battle && position + 1 < moduleItems.length ? '<a class="quiet" href="#exercise/' + moduleItems[position + 1].id + '">Next</a>' : '') +
+      button('Finish practice', 'finish', 'primary') + (!battle && position > 0 ? '<a class="quiet" href="' + escape(lessonExerciseHref(moduleItems[position - 1],inLesson?lessonOrigin:null)) + '">Previous</a>' : '') +
+      (!battle && position + 1 < moduleItems.length ? '<a class="quiet" href="' + escape(lessonExerciseHref(moduleItems[position + 1],inLesson?lessonOrigin:null)) + '">Next</a>' : '') +
       '</div></footer>' : '') + '</section>';
 
   w.installEditor = makeEditor(get('editor'), files[w.file], false, () => {
@@ -526,7 +527,7 @@ function renderWorkspace(item, battle = false) {
   switchMobile(w, isLab ? 'code' : 'details', false);
   renderResults(w);
   enableResizing(w);
-  if (item) bindWorkspaceSidebar(w);
+  if (item && !inLesson) bindWorkspaceSidebar(w);
   window.scrollTo(0, 0);
 }
 
@@ -643,11 +644,14 @@ function draftChanged(w) {
 }
 
 function finishPractice(w) {
+  const fromLesson=Number.isInteger(w.lessonOrigin);
+  const destination=fromLesson?'#lesson/'+w.lessonOrigin+'/practice':'#language/c/exercises';
+  if(fromLesson&&status(w.item)==='Complete'){location.hash=destination;return;}
   const score = w.data.score;
   const summary = score ? 'Last full check: ' + score.passed + ' of ' + score.total + ' tests passed.' :
     'You have not run a full check for this exercise.';
   showDialog('Finish practice', '<p>' + escape(summary) + '</p><p>Your draft and run history stay in this browser.</p>',
-    'Back to study area', () => { location.hash = '#language/c/exercises'; });
+    fromLesson?'Back to lesson':'Back to study area', () => { location.hash = destination; });
 }
 
 function renderFiles(w) {
@@ -1432,6 +1436,11 @@ function renderLessons() {
   window.scrollTo(0,0);
 }
 
+function lessonOriginForRoute(parts,id){
+  if(parts[0]!=='exercise'||parts.length!==4||parts[2]!=='lesson'||!/^\d+$/.test(parts[3]))return null;
+  const index=Number(parts[3]);
+  return studyLessons[index]?.practice?.includes(id)?index:null;
+}
 function validStudyDestination(hash) {
   if(typeof hash !== 'string'||!hash.startsWith('#'))return '#study';
   const path=hash.slice(1),parts=path.split('/');
@@ -1441,8 +1450,8 @@ function validStudyDestination(hash) {
     if(parts.length===3)return hash;
     try{if(allItems.some(item=>item.module===decodeURIComponent(parts.slice(3).join('/'))))return hash;}catch{}
   }
-  if(parts[0]==='lesson'&&parts.length===2&&/^\d+$/.test(parts[1])&&studyLessons[Number(parts[1])])return hash;
-  if(parts[0]==='exercise'&&parts.length===2&&allItems.some(item=>item.id===parts[1]))return hash;
+  if(parts[0]==='lesson'&&(parts.length===2||(parts.length===3&&parts[2]==='practice'))&&/^\d+$/.test(parts[1])&&studyLessons[Number(parts[1])])return hash;
+  if(parts[0]==='exercise'&&allItems.some(item=>item.id===parts[1])&&(parts.length===2||lessonOriginForRoute(parts,parts[1])!==null))return hash;
   if(parts[0]==='battle'){
     const track=parts[1]==='122'?'122':'121',id=track==='122'?parts[2]:parts[1];
     if(id&&allItems.some(item=>item.id===id&&(item.track||'121')===track))return hash;
@@ -1505,10 +1514,10 @@ function route() {
   get('studyLink').setAttribute('aria-current', playgroundRoute ? 'false' : 'page');
   get('playgroundLink').setAttribute('aria-current', playgroundRoute ? 'page' : 'false');
   document.body.classList.toggle('in-workspace', Boolean(item || cPlayground));
-  if (item || cPlayground) renderWorkspace(item, battle);
+  if (item || cPlayground) renderWorkspace(item, battle, lessonOriginForRoute(parts,item?.id));
   else if (playgroundRoute) renderPlaygroundLounge();
   else if (parts[0] === 'language') renderLanguagePath(parts[1],parts[2],parts.slice(3).join('/'));
-  else if (parts[0] === 'lesson' && /^\d+$/.test(parts[1] || '')) renderIndividualLesson(Number(parts[1]));
+  else if (parts[0] === 'lesson' && /^\d+$/.test(parts[1] || '')) renderIndividualLesson(Number(parts[1]),parts[2]==='practice');
   else if (path === 'lessons') renderLessons();
   else if (path === 'finals') renderFinals();
   else if (parts[0] === 'c-foundations' || parts[0] === 'csit122') {
