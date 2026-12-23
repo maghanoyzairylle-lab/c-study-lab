@@ -19,3 +19,13 @@
 .codezario-tour.tour-language-choice,.tour-language-choice .tour-blocker{pointer-events:none;touch-action:auto}
 .tour-language-choice .tour-card{pointer-events:auto}
 .tour-card [hidden]{display:none!important}
+
+/* Larger readable tutorial with visible progress and precise spotlights. */
+.tour-card{width:min(465px,calc(100vw - 28px));padding:23px;border-radius:15px}
+.tour-card h2{font-size:24px;line-height:1.25;margin:0 0 12px}.tour-card p{font-size:16px;line-height:1.62;margin:0 0 20px;color:var(--text)}
+.tour-card header>span{font-size:12px}.tour-card footer button{font-size:14px;min-height:40px;min-width:108px}
+.tour-progress{display:flex;align-items:center;gap:12px;margin:15px 0 19px}.tour-progress progress{flex:1;min-width:0;width:100%;height:10px;margin:0;border:0;border-radius:999px;appearance:none;background:var(--raised);accent-color:var(--blue);overflow:hidden}.tour-progress progress::-webkit-progress-bar{background:var(--raised);border-radius:999px}.tour-progress progress::-webkit-progress-value{background:var(--blue);border-radius:999px}.tour-progress progress::-moz-progress-bar{background:var(--blue);border-radius:999px}.tour-progress [data-tour-percent]{font-size:14px;font-weight:700;color:var(--blue);min-width:45px;text-align:right;font-variant-numeric:tabular-nums}
+.tour-halo{box-sizing:border-box}.codezario-tour.tour-native-dialog{visibility:hidden;pointer-events:none}.tour-copy-target{outline:2px solid var(--blue);outline-offset:3px;box-shadow:0 0 0 5px color-mix(in srgb,var(--blue) 30%,transparent)}
+@media(max-width:600px){.tour-card{width:calc(100vw - 24px);padding:16px;max-height:50dvh;overflow:auto}.tour-card h2{font-size:21px}.tour-card p{font-size:15px;line-height:1.5}.tour-progress{margin:10px 0 12px}.tour-card footer button{min-height:36px}}
+
+.tour-card [data-tour-text]{white-space:pre-line}

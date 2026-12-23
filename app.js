@@ -394,7 +394,7 @@ function renderWorkspace(item, battle = false, lessonOrigin = null) {
       divider('question-width') : '') +
     '<section class="pane code-pane" id="codePane"><header class="pane-bar editor-bar">' +
     (isLab ? '<div class="file-tab-strip"><div id="fileTabs" class="file-tabs"></div>' +
-      '<button id="addFile" type="button" class="small quiet file-add" title="Add an empty C source or header" aria-label="Add an empty C source or header">+</button></div>' :
+      '<button id="addFile" type="button" class="small quiet file-add" title="Add an empty C source or header" aria-label="New tab">New tab</button></div>' :
       '<div id="fileTabs" class="file-tabs"></div>' + button('New tab', 'addFile', 'small quiet')) +
     '<div class="editor-tools">' + button('Settings', 'settings', 'small quiet') +
     button('Download', 'download', 'small quiet') + '</div></header>' +
@@ -563,7 +563,7 @@ function saveDraft(w) {
   w.data.files = { ...w.files };
   w.data.file = w.file;
   w.data.input = w.input;
-  write('csit121.study.records.v1', saved);
+  if(!w.ephemeral)write('csit121.study.records.v1', saved);
   if (workspace === w) get('draftStatus').textContent = 'Draft saved';
   if (w.owner && isActiveRun(w)) refreshRunView(w);
 }
@@ -571,7 +571,7 @@ function saveDraft(w) {
 function draftChanged(w) {
   saveDraft(w);
   w.requirement = undefined;
-  if (!w.item) return;
+  if (!w.item || w.owner) return;
   w.results = {};
   w.data.results = {};
   w.data.resultsFile = w.file;
@@ -591,7 +591,7 @@ function finishPractice(w) {
 }
 
 function renderFiles(w) {
-  const row = get('fileTabs');
+  const row = get(w.owner?'scratchFileTabs':'fileTabs');
   row.replaceChildren();
   Object.keys(w.files).forEach(name => {
     const tab = document.createElement('button');
@@ -602,7 +602,7 @@ function renderFiles(w) {
       if (w.file === name) return;
       w.file = name;
       w.installEditor.set(w.files[name]);
-      if (w.item) {
+      if (w.item && !w.owner) {
         w.results = {};
         w.data.results = {};
         w.data.resultsFile = name;
@@ -610,7 +610,7 @@ function renderFiles(w) {
         renderResults(w);
       }
       renderFiles(w);
-      if (w.dirty) saveDraft(w);
+      if (w.dirty || w.owner) saveDraft(w);
     };
     row.append(tab);
     if (name !== 'main.c' && name === w.file) {
@@ -701,9 +701,10 @@ function resizeWorkspaceEditors(w) {
 
 function renderScratchPane(lessonMode = false) {
   return '<section class="pane scratch-pane" id="scratchPane" aria-label="Scratch Playground" hidden>' +
-    '<header class="pane-bar scratch-bar"><div class="scratch-title"><h2>' + (lessonMode?'Practice':'Scratch Playground') + '</h2><span class="scratch-filename">scratch.c</span></div>' +
+    '<header class="pane-bar scratch-bar"><div class="scratch-title"><h2>' + (lessonMode?'Practice':'Scratch Playground') + '</h2></div>' +
     '<span class="editor-meta" id="scratchStatus" hidden></span>' +
     button('Close', 'scratchClose', 'small quiet') + '</header>' +
+    '<div class="scratch-file-row"><div class="file-tabs" id="scratchFileTabs" aria-label="Practice files"></div>'+button('New tab','scratchAddFile','quiet small')+'</div>' +
     '<div class="scratch-body" id="scratchBody"><div class="scratch-editor-area">' +
     '<div id="scratchEditor" class="code-surface"></div></div>' +
     divider('output-height') +
@@ -718,17 +719,22 @@ function renderScratchPane(lessonMode = false) {
 function initScratch(w) {
   if (w.scratch) return;
   const id = 'scratch:' + w.id;
-  const data = record(id);
+  const temporary=w.lessonPractice&&window.CodeZarioTour?.scratchDraft;
+  const data=temporary||record(id);
+  const files={...(data.files||{'main.c':temporary?'':starter})};
+  if(!Object.hasOwn(files,'main.c'))files['main.c']=temporary?'':starter;
   const scratch = w.scratch = {
-    owner: w, id, data, item: w.item, files: { 'main.c': data.files?.['main.c'] ?? starter },
-    file: 'main.c', input: data.input ?? w.cases[0]?.input ?? '',
+    owner: w, id, data, item: w.item, files, ephemeral:Boolean(temporary),
+    file: Object.hasOwn(files,data.file)?data.file:'main.c', input: data.input ?? w.cases[0]?.input ?? '',
     consoleOutput: data.history.find(entry => !String(entry.label).startsWith('Scratch sample'))?.output || '',
     job: null, terminal: null
   };
-  scratch.installEditor = makeEditor(get('scratchEditor'), scratch.files['main.c'], false, () => {
-    scratch.files['main.c'] = scratch.installEditor.value();
+  scratch.installEditor = makeEditor(get('scratchEditor'), scratch.files[scratch.file], false, () => {
+    scratch.files[scratch.file] = scratch.installEditor.value();
     saveDraft(scratch);
   });
+  renderFiles(scratch);
+  get('scratchAddFile').onclick=()=>addFile(scratch);
   get('scratchRun').onclick = async () => {
     if (scratch.job) return;
     terminalPendingRun = true;
@@ -761,7 +767,7 @@ function refreshRunView(w) {
   get('scratchRun').disabled = Boolean(w.job);
   get('scratchReopen').hidden = !w.terminal;
   const status = get('scratchStatus');
-  const currentStatus = w.job || (w.data.files ? 'Draft saved' : '');
+  const currentStatus = w.job || (w.ephemeral?'Tutorial draft':w.data.files ? 'Draft saved' : '');
   const output = get('scratchOutput');
   const text = w.consoleOutput || 'Run scratch to see output here.';
   status.hidden = !currentStatus;
@@ -1042,12 +1048,23 @@ function renderResults(w) {
     ).join('') : '<p class="blank">Runs and checks will appear here.</p>';
     body.querySelectorAll('[data-history]').forEach(node => node.onclick = () => historyDetail(w, Number(node.dataset.history)));
   } else if (w.subtab === 'help') {
-    const hints = w.item.hints || [(w.item.explanation || 'Read the input and output rules, then trace your code with a sample.').split(/(?<=[.!?])\s/)[0]];
-    body.innerHTML = '<h3>Hints for this exercise</h3><p class="muted">Use the sample to trace what the program should read and print.</p>' +
-      hints.map((hint, i) => '<details class="test-case"><summary>Reveal hint ' + (i + 1) +
-        '</summary><p class="test-content">' + escape(hint) + '</p></details>').join('') +
-      '<p class="muted">The worked answer includes a full explanation.</p>' +
-      (w.item.code ? '<button type="button" class="quiet full" id="helpSolution">Open worked solution</button>' : '');
+    const sample=w.cases[0];
+    const technique=String(w.item.skill||w.item.required||'').toLowerCase();
+    const needsInput=Boolean(w.cases.some(c=>String(c.input||'').trim()));
+    const topicHint=technique.includes('printf')||!needsInput&&w.item.lessonPractice&&w.item.lessonIndex===22?
+      'Start with #include <stdio.h> and int main(void). Put the exact text inside double quotes in printf. Use \\n for a new line and finish each statement with a semicolon.':
+      technique.includes('while')?'Decide which value changes each time and what condition should end the loop. Make sure that value changes inside the loop so it eventually stops.':
+      technique.includes('for')?'Choose the starting value, the stopping condition, and how the counter changes. Trace the first two repetitions by hand.':
+      technique.includes('if')||technique.includes('condition')?'Write down the possible conditions and which output belongs to each. Test a value below, at, and above a boundary.':
+      technique.includes('array')?'Think about how many values are stored. Arrays use indexes starting at zero; the last valid index is one less than the length.':
+      technique.includes('function')?'Identify what the function receives, what it computes, and whether it should return a value or print a result.':
+      'Break the question into small steps. Identify the values, decide what calculation or decision is required, then print the result in the format requested.';
+    const hints=Array.isArray(w.item.hints)?w.item.hints.filter(Boolean):[];
+    body.innerHTML='<section class="practice-help"><h3>How to approach this exercise</h3><ol><li><strong>Read the question.</strong> Identify exactly what the program must do.</li><li><strong>Plan the inputs.</strong> '+(needsInput?'Use the Input example to see the values the program receives. Read them in the order shown.':'This exercise has no input, so do not add scanf or input prompts unless the question asks for them.')+'</li><li><strong>Work out the steps.</strong> '+escape(topicHint)+'</li><li><strong>Compare your output.</strong> Match the requested words, case, punctuation, spaces and line breaks.</li><li><strong>Run, then check.</strong> Try the sample yourself, fix any errors, then use Check code to run the complete tests.</li></ol>'+
+      (sample?'<section class="help-sample"><h3>Walk through the first test</h3><p><strong>Input:</strong> '+(String(sample.input||'').trim()?'These are the values the test supplies.':'No input is entered for this test.')+'</p>'+codeBlock(sample.input||'(No input)')+'<p><strong>Expected console:</strong> This is the console result your program should match.</p>'+codeBlock(formatCaseTranscript(w.item,sample,sample.expected))+'<p>Predict the result on paper, then run your program and compare the two.</p></section>':'')+
+      (hints.length?'<h3>Hints specific to this exercise</h3>'+hints.map((hint,i)=>'<details class="test-case"><summary>Reveal hint '+(i+1)+'</summary><p class="test-content">'+escape(hint)+'</p></details>').join(''):'')+
+      '<h3>If you see an error</h3><p>Read the first error message. For example, <code>main.c:5:12: error: expected ;</code> refers to the file, line 5 and column 12. Look at that line and the one before it. Fix the missing semicolon or other problem, then run again. If the program runs but a test fails, compare Your output with Expected console instead.</p><p class="muted">Still stuck? Read the worked solution after trying the exercise yourself.</p>'+
+      (w.item.code?'<button type="button" class="quiet full" id="helpSolution">Open worked solution</button>':'')+'</section>';
     if (get('helpSolution')) get('helpSolution').onclick = () => {
       switchMobile(w, 'details');
       get('solutionOpen').click();
@@ -1119,7 +1136,7 @@ function outputDiff(expected, actual) {
 function addHistory(w, entry) {
   w.data.history.unshift({ date: new Date().toISOString(), files: { ...w.files }, ...entry });
   w.data.history = w.data.history.slice(0, 12);
-  write('csit121.study.records.v1', saved);
+  if(!w.ephemeral)write('csit121.study.records.v1', saved);
 }
 
 function historyDetail(w, index) {
@@ -1519,3 +1536,4 @@ function showFirstThemePicker(){
 route();
 if(get('accountTour'))get('accountTour').onclick=()=>window.CodeZarioTour?.start();
 showFirstThemePicker();
+

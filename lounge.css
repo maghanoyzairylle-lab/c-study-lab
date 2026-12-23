@@ -201,3 +201,10 @@
 .lesson-exercise-badges{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px}
 .lesson-completed{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--pass);border-radius:999px;background:color-mix(in srgb,var(--pass) 13%,var(--surface));color:var(--pass);font-weight:650;padding:3px 8px;font-size:12px;white-space:nowrap}
 @media(max-width:520px){.lesson-matched-list a{gap:7px}.lesson-exercise-badges{gap:4px}.lesson-completed{font-size:11px;padding:3px 6px}}
+
+/* Keep the larger language picker clear of the course title at every width. */
+#view:has(>.course-path)>.course-backbar{position:static;max-width:1240px;margin-inline:auto;padding:10px 24px 6px}
+#view:has(>.course-path)>.course-backbar>a.choose-language-back{height:auto;min-height:40px;min-width:156px;padding:9px 12px;font-size:13px;justify-content:center;white-space:nowrap}
+@media(min-width:1660px){#view:has(>.course-path)>.course-backbar{position:absolute;top:23px;left:24px;margin:0;padding:0;z-index:1}#view:has(>.course-path .language-mark-c)>.course-backbar{top:23px}}
+@media(max-width:520px){#view:has(>.course-path)>.course-backbar{padding:10px 16px 6px}}
+
