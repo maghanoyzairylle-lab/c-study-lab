@@ -42,3 +42,7 @@
 .tour-card.tour-menu-open>h2,.tour-card.tour-menu-open>[data-tour-text],.tour-card.tour-menu-open>footer{display:none}
 @media(max-width:600px){.tour-step-menu{margin-top:8px}.tour-step-list{max-height:27dvh}.tour-step-option{padding:8px;font-size:13px}.tour-card.tour-menu-open{max-height:65dvh}.tour-card.tour-menu-open .tour-progress{margin-bottom:0}}
 @media(prefers-reduced-motion:reduce){.tour-step-toggle svg{transition:none}}
+
+/* Emphasize the exact control, not the space around it. */
+.tour-halo.tour-tight{box-shadow:0 0 0 9999px rgba(4,8,15,.66);border:2px solid var(--blue)}
+.tour-card [data-tour-text] strong{font-weight:750;color:var(--blue)}

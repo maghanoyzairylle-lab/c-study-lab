@@ -208,3 +208,23 @@
 @media(min-width:1660px){#view:has(>.course-path)>.course-backbar{position:absolute;top:23px;left:24px;margin:0;padding:0;z-index:1}#view:has(>.course-path .language-mark-c)>.course-backbar{top:23px}}
 @media(max-width:520px){#view:has(>.course-path)>.course-backbar{padding:10px 16px 6px}}
 
+
+/* A self-contained output console in lesson Practice. */
+.lesson-practice-layout .scratch-notes:has(.scratch-inline-entry){display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.lesson-practice-layout .scratch-notes:has(.scratch-inline-entry) h3{flex:none;margin:0}
+.lesson-practice-layout .scratch-notes:has(.scratch-inline-entry) #scratchOutput{flex:1;min-height:0;overflow:auto;padding:2px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.scratch-inline-entry{flex:none;display:flex;gap:8px;align-items:center;padding-top:7px;border-top:1px solid var(--line)}.scratch-inline-entry[hidden]{display:none!important}
+.scratch-inline-entry input{min-width:0;flex:1;font-family:monospace;font-size:13px;padding:8px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px}
+.scratch-inline-entry button{flex:none;min-height:34px}.scratch-actions #scratchStop[hidden]{display:none}
+
+/* Readable line explanations, designed to match the selected workspace theme. */
+.lesson-explanation{white-space:pre-line;line-height:1.7}.lesson-explanation strong{color:var(--text);font-weight:750}.lesson-explanation code,.lesson-line-note code{font-family:monospace;background:var(--raised);color:var(--blue);border-radius:4px;padding:2px 4px;overflow-wrap:anywhere}
+.lesson-line-guide{margin-top:16px;padding:15px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}.lesson-line-guide h3{margin:0 0 6px;font-size:18px;color:var(--text)}.lesson-line-guide>p{margin:0 0 12px;line-height:1.55;font-size:13px}
+.lesson-line-list{list-style:none;margin:0;padding:0;display:grid;gap:5px}.lesson-line-row{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1.5fr);align-items:start;gap:9px;padding:10px;border:1px solid var(--line);border-radius:7px;background:var(--surface);font-size:14px;line-height:1.55}.lesson-line-number{color:var(--blue);font-variant-numeric:tabular-nums;font-weight:700;text-align:center;font-size:12px;padding-top:2px}.lesson-line-source{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.6;color:var(--text)}.lesson-line-note{color:var(--text)}
+@media(max-width:1080px){.lesson-line-row{grid-template-columns:24px minmax(0,1fr)}.lesson-line-note{grid-column:2}.lesson-line-guide{padding:12px}}
+
+/* Lesson-level progress is based on passed related exercises, not visits. */
+.stage-topics a.stage-lesson-link{display:grid;grid-template-columns:minmax(0,1fr) minmax(86px,130px) 15px;align-items:center;column-gap:12px;row-gap:5px}.stage-lesson-label{min-width:0;overflow-wrap:anywhere}.stage-lesson-number{margin-right:6px}.stage-lesson-progress{display:flex;align-items:center;justify-content:flex-end;gap:5px;min-width:0}.stage-lesson-progress progress{width:100%;min-width:30px;max-width:85px;height:6px;border:0;border-radius:999px;appearance:none;accent-color:var(--blue);background:var(--raised);overflow:hidden}.stage-lesson-progress progress::-webkit-progress-bar{background:var(--raised);border-radius:999px}.stage-lesson-progress progress::-webkit-progress-value{background:var(--blue);border-radius:999px}.stage-lesson-progress progress::-moz-progress-bar{background:var(--blue);border-radius:999px}.stage-lesson-progress small{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}.stage-lesson-arrow{justify-self:end}
+@media(max-width:520px){.stage-topics a.stage-lesson-link{grid-template-columns:minmax(0,1fr) 18px;gap:8px}.stage-lesson-label{grid-column:1}.stage-lesson-progress{grid-column:1;grid-row:2;justify-content:flex-start}.stage-lesson-arrow{grid-column:2;grid-row:1/3}}
+
+.stage-topics .stage-lesson-label{font-size:13px;font-weight:400;text-transform:none;letter-spacing:normal;color:var(--text)}.stage-topics .stage-lesson-number{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--blue)}

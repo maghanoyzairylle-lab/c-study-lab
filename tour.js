@@ -16,71 +16,76 @@
     const lessonLink=(i)=>'#view .stage-topics a[href="#lesson/'+i+'"]';
     const result=(name)=>'#view [data-result="'+name+'"]';
     const full=[
-      {path:'#study',selector:null,next:'Start tour →',title:'Welcome to CodeZario',body:'CodeZario helps students learn programming from the ground up. Explore guided lessons, practise writing real code, and build confidence one step at a time.'},
-      {path:'#study',selector:'#studyLink',title:'Study area',body:'This is your learning hub. Choose a language, read its lessons, and keep track of your exercise progress.'},
-      {path:'#study',selector:'#view > .catalog.lounge',whole:true,choice:true,title:'Choose a language',body:'Click Open course on any language marked Available now. Courses marked Planned are not ready yet. Your tour will continue in the language you choose.'},
-      {path:coursePath,selector:null,title:'Welcome to the C course',body:'C is a language that teaches you how programs work, including logic, memory and problem-solving. Here you can study the basics, practise exercises, experiment with code and challenge yourself.'},
-      {path:coursePath,selector:courseTab(coursePath),title:'Lesson',body:'The Lesson tab is your step-by-step learning path. It explains C in order, starting with no coding experience and building toward advanced concepts.'},
-      {path:coursePath,selector:courseTab(libraryPath),title:'Lesson exercises',body:'Find all the coding exercises in one library. Practise the concepts from lessons, select a difficulty, and check your answers.'},
-      {path:coursePath,selector:courseTab('#battle'),title:'C Battle Royal',body:'Challenge yourself with randomly selected exercises. It’s a useful way to review what you know without choosing every question yourself.'},
-      {path:coursePath,selector:courseTab(playgroundPath),title:'C Playground',body:'Experiment with your own C programs in a separate workspace. Try ideas and run code freely without changing your exercise answers.'},
-      {path:coursePath,selector:'#view .stage-list',whole:true,title:'Follow the learning path',body:'The numbered lessons are grouped into sections, beginning with programming foundations. Work through them in order so each new topic builds on what you already understand.'},
-      {path:coursePath,selector:lessonLink(intro),click:lessonLink(intro),title:'Start Lesson 1',body:'Click Introduction to C programming. This lesson explains what C is before you start writing your first program.'},
-      {path:introPath,selector:'#view .lesson-focus .lounge-heading',whole:true,title:'Read the lesson introduction',body:'The lesson title and overview explain what you are about to learn. Take your time; no coding knowledge is expected in Lesson 1.'},
-      {path:introPath,selector:'#view .lesson-goals',whole:true,title:'What you will learn',body:'These learning goals tell you what you should understand by the end of this lesson.'},
-      {path:introPath,selector:'#view .lesson-contents',title:'In this lesson',body:'Use this list to jump straight to a topic. You can return to any part of the lesson while you study.',allow:'#view [data-lesson-jump]'},
-      {path:introPath,selector:'#view .lesson-reading-body',whole:true,title:'Read each topic',body:'Every section explains a concept in plain language. Read the explanations and examples at your own pace. Keep going when you feel ready.',allow:'#view [data-lesson-jump],#view [data-copy-lesson-code]'},
-      {path:introPath,selector:'#view .lesson-next-prev a[href="'+lessonPath+'"]',click:'#view .lesson-next-prev a[href="'+lessonPath+'"]',title:'Continue to Lesson 2',body:'You have seen how the introduction works. Click Next: Lesson 2 at the bottom of the page to learn how to write your first C program.'},
-      {path:lessonPath,selector:'#lessonPracticeToggle',click:'#lessonPracticeToggle',title:'Open Practice',body:'Click Practice to open a coding editor next to the lesson. You can experiment without affecting any graded exercise.'},
-      {path:lessonPath,selector:'#lesson-topic-2 .lesson-example',prepare:true,click:'#lesson-topic-2 [data-copy-lesson-code]',copy:true,title:'Copy your first program',body:'Topic 3 shows a complete C program. Click Copy code to copy the whole example, including the header and main function. The tutorial’s temporary editor starts empty.'},
-      {path:lessonPath,selector:'#scratchEditor',prepare:true,title:'Paste the example into Practice',body:'Click inside the empty editor and paste using Ctrl + V (Command + V on Mac). The entire example should appear once. If you make a mistake, select all the code and paste again. Your normal saved Practice draft is untouched.',allow:'#scratchEditor,[data-copy-lesson-code],#scratchRun'},
-      {path:lessonPath,selector:'#scratchRun',prepare:true,title:'Run your practice code',body:'Click Run code to open the terminal and try your program. Type any input it asks for, then close the terminal. You can continue when you are ready.',allow:'#scratchEditor,#scratchRun,[data-copy-lesson-code]'},
-      {path:lessonPath,selector:'#scratchOutput',prepare:true,title:'Read the output',body:'The output should say CodeZario ready! if you ran the example. [Program exited: 0] means it finished successfully. Compare the output with the example, then try changing the printed message.',allow:'#scratchEditor,#scratchRun,[data-copy-lesson-code]'},
-      {path:lessonPath,selector:'#scratchAddFile',prepare:true,title:'New tab in Practice',body:'Use New tab when you want to try a different program or header without replacing the current code. Each source tab is its own runnable program. The tutorial’s practice files are temporary.',allow:'#scratchAddFile,#scratchFileTabs'},
-      {path:lessonPath+'/practice',selector:'#view .lesson-matched',whole:true,title:'Try it yourself',body:'These exercises match this lesson. Solve them to reinforce what you just learned; completed problems will be marked so you can track your progress.'},
-      {path:lessonPath+'/practice',selector:'#view .lesson-matched-list a[href="'+lessonExercise+'"]',click:'#view .lesson-matched-list a[href="'+lessonExercise+'"]',title:'Open a lesson exercise',body:'Click the first exercise to see its instructions, code editor and tests.'},
-      {path:lessonExercise,selector:'#detailsPane',whole:true,title:'Read the question',body:'Read what your program must do, the input it should accept, and its expected output. Use the examples to understand the task before writing your solution.'},
-      {path:lessonExercise,selector:'#codePane',whole:true,title:'Write your solution',body:'Your answer goes in this editor. Code is saved as a draft while you work. Run code lets you test the program with your own input.'},
-      {path:lessonExercise,selector:'#check',allow:'#check,#editor',title:'Check code',body:'Check code runs the exercise’s test cases. Read the results to understand which cases passed and what needs fixing.'},
-      {path:lessonExercise,selector:'#finish',title:'Finish lesson practice',body:'When you are done, Finish practice saves your work and takes you back to the lesson. Passing every required test earns a Completed badge.'},
-      {path:lessonPath+'/practice',selector:'#view .lesson-matched',whole:true,title:'Continue your lesson',body:'Return here to find your next related exercise. The completion badge shows which exercises you have passed. Continue learning at your own pace.'},
-      {path:lessonPath+'/practice',selector:null,title:'Next: the complete exercise library',body:'You have now seen how a lesson and its own exercises work. The course also has a separate library for practising any topic, even outside your current lesson. Let’s explore that next.'},
-      {path:lessonPath+'/practice',selector:'#view .lesson-backbar a',click:'#view .lesson-backbar a',title:'Return to the C course',body:'Click C course at the top of the lesson to see the course navigation again.'},
-      {path:coursePath,selector:courseTab(libraryPath),click:courseTab(libraryPath),title:'Open the exercise library',body:'Click Lesson exercises to browse all the exercises by topic and difficulty, not just the ones attached to a lesson.'},
-      {path:libraryPath,selector:'#view .unified-catalog',whole:true,catalog:true,title:'Browse the exercise library',body:'This is the complete practice library. Pick problems from Beginner, Easy, Medium or Hard, and see your completion progress.'},
-      {path:libraryPath,selector:'#view .cz-select[data-select-id="topicFilter"]',allow:'#view .cz-select[data-select-id="topicFilter"],#search',title:'All topics',body:'Filter exercises by what you want to practise, from the first programming topics to advanced concepts. You can also search for a specific exercise.'},
-      {path:libraryPath,selector:'#addProblem',allow:'#addProblem',title:'Create an exercise',body:'Create your own coding challenge with a question, difficulty, sample inputs and expected outputs. It stays in your personal exercise library.'},
-      {path:libraryPath,selector:'#view #moduleList a[href="'+catalogExercise+'"]',click:'#view #moduleList a[href="'+catalogExercise+'"]',title:'Choose a coding challenge',body:'Click this exercise to open it from the library. You can pick any exercise here when you are practising on your own.',catalog:true},
-      {path:catalogExercise,selector:null,title:'Welcome to the exercise workspace',body:'This is the same question, editor and results layout you used inside a lesson. The difference is that you entered from the complete library, so you can switch to another exercise without going back to a lesson.'},
-      {path:catalogExercise,selector:'#workspaceSidebarToggle',allow:'#workspaceSidebarToggle,#closeWorkspaceSidebar,#sidebarSearch,.sidebar-group-toggle',title:'Show exercises',body:'Click Show exercises to reveal difficulty groups and a search box. This is useful when you want to choose a different question from the library or skip to another challenge.'},
-      {path:catalogExercise,selector:'#addFile',allow:'#addFile',title:'New tab',body:'Create another C source or header file. You can keep different drafts in separate tabs and run the selected C program.'},
-      {path:catalogExercise,selector:'#settings',allow:'#settings',title:'Editor settings',body:'Adjust font size, indent width, editor colors and line wrapping to make coding comfortable for you.'},
-      {path:catalogExercise,selector:'#download',allow:'#download',title:'Download',body:'Save the active code file to your computer. CodeZario will ask you to confirm before starting the download.'},
-      {path:catalogExercise,selector:'#run',allow:'#run,#editor',title:'Run code',body:'Run checks whether your program compiles and lets you interact with it in the console. Use it to try your own inputs before checking the exercise.'},
-      {path:catalogExercise,selector:'#resultsPane',result:'tests',title:'How to read the Tests panel',body:'Input: the values given to your program.\nYour output: what your code printed.\nExpected console: the result it should match.\n\nHello, C! has no input; print the exact message and a newline. Ready means not checked, Passed means it matched, and Mismatch means the outputs differ. Check code runs all tests.',allow:'#resultsBody summary,[data-run-case]'},
-      {path:catalogExercise,selector:'#resultsPane',result:'console',title:'Read the Console',body:'The Console shows the latest run. Its terminal lets you enter values when the program asks for input and shows printed text, errors and the exit status. Program exited: 0 means the program finished normally; it does not automatically mean every exercise test passed.',allow:'#reopenTerminal'},
-      {path:catalogExercise,selector:'#resultsPane',result:'console',title:'Understand compiler errors',body:'Example: main.c:5:12: error: expected semicolon.\n\nmain.c is the filename. 5 is the line and 12 is the column. Read the first error, check that line and the one before it, fix the syntax, and run again. If your program runs but fails a test, compare Your output with Expected console.',allow:'#reopenTerminal'},
-      {path:catalogExercise,selector:'#resultsPane',result:'history',title:'History',body:'History keeps your previous runs and checks. Open a run to see its date, output and the code snapshot used at the time. Compare older and newer attempts so you can see what changed.',allow:'#resultsBody [data-history]'},
-      {path:catalogExercise,selector:'#resultsPane',result:'help',title:'Help',body:'Use Help when you are stuck. It breaks down what the question asks, gives a starting approach, walks through a sample test and suggests how to fix common errors. Reveal exercise-specific hints when available. Try it yourself before opening the full worked solution.',allow:'#resultsBody summary,#helpSolution'},
-      {path:catalogExercise,selector:'#tab-playground',click:'#tab-playground',title:'Open Scratch Playground',body:'Click Scratch Playground to open a separate area for testing an idea without replacing your exercise answer.'},
-      {path:catalogExercise,selector:'#scratchPane',prepareScratch:true,title:'Experiment safely',body:'Use this separate editor to try a small program, New tab to keep another idea, and Run scratch to test it. Use in Code replaces your main answer only if you confirm. Closing Scratch Playground keeps your scratch files.',allow:'#scratchEditor,#scratchAddFile,#scratchFileTabs,#scratchRun,#scratchTransfer'},
+      {path:'#study',selector:null,next:'Start tour →',title:"Welcome to CodeZario",body:"Learn to code from the beginning, even if you have never written a program. Read simple lessons, try real code, and solve small challenges at your own pace."},
+      {path:'#study',selector:'#studyLink',title:"Study area",body:"This is where you learn. Pick a language, read its lessons, and see which exercises you have finished."},
+      {path:'#study',selector:'#view > .catalog.lounge',whole:true,choice:true,title:"Choose a language",body:"Click **Open course** on a language marked Available now. Planned courses are not ready yet. You choose where to start."},
+      {path:coursePath,selector:null,title:"Welcome to the C course",body:"C is a language for giving the computer instructions. Here you can learn one small idea at a time, try programs, and practise solving problems."},
+      {path:coursePath,selector:courseTab(coursePath),title:"Lesson",body:"Start here if you are new. The lessons explain each idea in order, from your first line of code to harder programs."},
+      {path:coursePath,selector:courseTab(libraryPath),title:"Lesson exercises",body:"Here are the coding questions for every lesson. Pick a question, write your answer, and check whether it works."},
+      {path:coursePath,selector:courseTab('#battle'),title:"C Battle Royal",body:"Practise with questions chosen at random. It helps you remember what you learned without knowing which question is next."},
+      {path:coursePath,selector:courseTab(playgroundPath),title:"C Playground",body:"Try your own ideas here. You can write and run any C program without changing your exercise answers."},
+      {path:coursePath,selector:'#view .stage-list',whole:true,title:"Follow the learning path",body:"Start with Lesson 1 and work down the list. Each lesson builds on the one before it. You can return to any lesson when you need help."},
+      {path:coursePath,selector:lessonLink(intro),click:lessonLink(intro),title:"Start Lesson 1",body:"Click **Introduction to C programming**. Learn what a program is and why people use C before writing code."},
+      {path:introPath,selector:'#view .lesson-focus .lounge-heading',whole:true,title:"Read the lesson introduction",body:"This tells you what the lesson is about. You do not need to know any programming yet."},
+      {path:introPath,selector:'#view .lesson-goals',whole:true,title:"What you will learn",body:"These are the things you should understand after reading the lesson. Read them before starting."},
+      {path:introPath,selector:'#view .lesson-contents',title:"In this lesson",body:"This list shows the topics inside the lesson. Click one to jump right to it.",allow:'#view [data-lesson-jump]'},
+      {path:introPath,selector:'#view .lesson-reading-body',whole:true,title:"Read each topic",body:"Read these small sections in order. Look at the examples. Take as much time as you need before moving on.",allow:'#view [data-lesson-jump],#view [data-copy-lesson-code]'},
+      {path:introPath,selector:'#view .lesson-next-prev a[href="'+lessonPath+'"]',click:'#view .lesson-next-prev a[href="'+lessonPath+'"]',title:"Continue to Lesson 2",body:"You're ready to see your first program. Click **Next: Lesson 2** at the bottom of the lesson."},
+      {path:lessonPath,selector:'#lessonPracticeToggle',click:'#lessonPracticeToggle',title:"Open Practice",body:"Click **Practice** to open the editor beside the lesson. This is where you can try C code without changing your graded answers. Start with a small program to see how your instructions become output."},
+      {path:lessonPath,selector:'#lesson-topic-2 .lesson-line-guide',prepare:true,whole:true,title:'Understand your first program',body:'Before writing code, read what each line does. The **header** lets us print, **main** is where the program starts, and **printf** shows a message. The line guide explains the other symbols too.\n\nThe goal is to see how your words turn into something the computer can do. Take your time.'},
+      {path:lessonPath,selector:'#lesson-topic-2 .lesson-example',prepare:true,extra:'#lesson-topic-2 [data-copy-lesson-code]',title:'Read the first example',body:'This example displays the words **CodeZario ready!**. Look at the complete program. Try typing it yourself in Practice so you remember the symbols. You can also use **Copy code** if you need help. Copying is optional.',allow:'#lesson-topic-2 [data-copy-lesson-code]'},
+      {path:lessonPath,selector:'#scratchEditor',prepare:true,title:'Write your first program',body:'Click the empty editor and type the example. If you copied it instead, paste with Ctrl + V (Command + V on Mac). Make sure there is only one main function.\n\nTry to understand each line, not just memorize it.',allow:'#scratchEditor,[data-copy-lesson-code],#scratchRun,#scratchInput,#scratchSend,#scratchStop'},
+      {path:lessonPath,selector:'#scratchRun',prepare:true,title:'Run your practice code',body:'Click **Run code**. This checks your code and runs it. You can watch the result in **Practice output**, just below the editor. No extra window opens.',allow:'#scratchEditor,#scratchRun,#scratchInput,#scratchSend,#scratchStop,[data-copy-lesson-code]'},
+      {path:lessonPath,selector:'#scratchNotes',prepare:true,title:'Read the output',body:'If your first program worked, you should see **CodeZario ready!**. Program exited: 0 means it finished normally. If a program asks for a number or word, type it in the **input box** below and press Enter. Compare the result with the example.',allow:'#scratchEditor,#scratchRun,#scratchInput,#scratchSend,#scratchStop,[data-copy-lesson-code]'},
+      {path:lessonPath,selector:'#scratchAddFile',prepare:true,click:'#scratchAddFile',newTab:true,title:'Create a New tab in Practice',body:'Click **New tab** and name it second.c. A new empty file lets you try another program without losing your first one. Confirm the name to continue.'},
+      {path:lessonPath,selector:'#lesson-topic-4 .lesson-example',prepare:true,ensureSecond:true,extra:'#lesson-topic-4 [data-copy-lesson-code]',title:'Try a different example',body:'This example prints two messages, one on each line. Look at the **\\n** in both print instructions. It moves the next message to a new line. Type the example in your new tab, or copy it if you need help.',allow:'#lesson-topic-4 [data-copy-lesson-code]'},
+      {path:lessonPath,selector:'#scratchEditor',prepare:true,ensureSecond:true,title:'Write and change your second program',body:'Type the second example in this new tab, or paste it if you copied it. Then change the words inside the quotation marks to your own message. You are learning how to make the program do something different.',allow:'#scratchEditor,#scratchFileTabs,#scratchRun,#scratchInput,#scratchSend,#scratchStop,[data-copy-lesson-code]'},
+      {path:lessonPath,selector:'#scratchRun',prepare:true,ensureSecond:true,title:'Run your new tab',body:'Click **Run code** and check the two lines in Practice output. Click the first file tab to see that your original program is still there. You can keep both programs and run whichever tab is selected.',allow:'#scratchEditor,#scratchFileTabs,#scratchRun,#scratchInput,#scratchSend,#scratchStop'},
+      {path:lessonPath+'/practice',selector:'#view .lesson-matched',whole:true,title:"Try it yourself",body:"These questions are about the lesson you just learned. Try them one at a time. A Completed badge shows the ones you passed."},
+      {path:lessonPath+'/practice',selector:'#view .lesson-matched-list a[href="'+lessonExercise+'"]',click:'#view .lesson-matched-list a[href="'+lessonExercise+'"]',title:"Open a lesson exercise",body:"Click the first exercise. You will see a question, a place to write code and a set of tests."},
+      {path:lessonExercise,selector:'#detailsPane',whole:true,title:"Read the question",body:"**Question:** what to do.\n**Input:** what the program receives.\n**Output:** what it should print.\nRead the examples before writing your answer."},
+      {path:lessonExercise,selector:'#codePane',whole:true,title:'Write your solution',body:'Write your answer in this editor. Your work is saved as a draft while you type. Read the question first, then try to write the code yourself.',allow:'#editor'},
+      {path:lessonExercise,selector:'#run',allow:'#run,#editor',title:'Run code in a lesson exercise',body:'Click **Run code** to try your program yourself. The terminal shows what it prints. If it asks for input, type a value and press Enter. Close the terminal when done. Running code lets you try your own examples; it does not check every test.'},
+      {path:lessonExercise,selector:'#check',allow:'#check,#editor',title:'Check code',body:'Click **Check code** to run all the exercise’s tests. This compares your result with the correct answers. Passed means a test worked. If a test fails, compare the outputs and fix your code.'},
+      {path:lessonExercise,selector:'#finish',title:"Finish lesson practice",body:"Click **Finish practice** when you are ready to leave. Your work stays saved and you go back to this lesson. Passing all required tests earns a Completed badge."},
+      {path:lessonPath+'/practice',selector:'#view .lesson-matched',whole:true,title:"Continue your lesson",body:"Your related exercise list is here. Pick another question to practise the same idea or continue the next lesson."},
+      {path:lessonPath+'/practice',selector:null,title:"Next: the complete exercise library",body:"You have seen exercises linked to a lesson. There is also a library with every C question. Let's look at it next."},
+      {path:lessonPath+'/practice',selector:'#view .lesson-backbar a',click:'#view .lesson-backbar a',title:"Return to the C course",body:"Click **C course** at the top to return to the course menu."},
+      {path:coursePath,selector:courseTab(libraryPath),click:courseTab(libraryPath),title:"Open the exercise library",body:"Click **Lesson exercises** to see all C questions, not just the ones in your current lesson."},
+      {path:libraryPath,selector:'#view .unified-catalog',whole:true,catalog:true,title:"Browse the exercise library",body:"Questions are sorted into Beginner, Easy, Medium and Hard. You can see which ones you have completed."},
+      {path:libraryPath,selector:'#view .cz-select[data-select-id="topicFilter"]',allow:'#view .cz-select[data-select-id="topicFilter"],#search',title:"All topics",body:"Choose the topic you want to practise, like loops or arrays. Or type a question's name in the search box."},
+      {path:libraryPath,selector:'#addProblem',allow:'#addProblem',title:"Create an exercise",body:"Make your own question. Add what the program must do, a difficulty, and inputs with the correct outputs. It stays in your exercise library."},
+      {path:libraryPath,selector:'#view #moduleList a[href="'+catalogExercise+'"]',click:'#view #moduleList a[href="'+catalogExercise+'"]',title:"Choose a coding challenge",body:"Click this question to open it. When studying alone, you can choose any question in the library.",catalog:true},
+      {path:catalogExercise,selector:null,title:"Welcome to the exercise workspace",body:"This looks like the lesson exercise. You have a question, an editor, and results. Because you came from the whole library, you can choose a different question here."},
+      {path:catalogExercise,selector:'#workspaceSidebarToggle',allow:'#workspaceSidebarToggle,#closeWorkspaceSidebar,#sidebarSearch,.sidebar-group-toggle',title:"Show exercises",body:"Click **Show exercises** to open the list on the side. You can search or open a difficulty group and pick another question."},
+      {path:catalogExercise,selector:'#addFile',allow:'#addFile',title:"New tab",body:"Open another file to try a different program without replacing the code in the first tab. Select the tab you want to edit and run."},
+      {path:catalogExercise,selector:'#settings',allow:'#settings',title:"Editor settings",body:"Make the code easier to read. Change the text size, spaces used for indentation, editor color, or whether long lines wrap."},
+      {path:catalogExercise,selector:'#download',allow:'#download',title:"Download",body:"Save the selected code file to your computer. CodeZario asks you to confirm first."},
+      {path:catalogExercise,selector:'#run',allow:'#run,#editor',title:"Run code",body:"Click **Run code** to check whether your program can run. Try your own input in the terminal. Then use Check code to see if it answers the question correctly."},
+      {path:catalogExercise,selector:'#resultsPane',result:'tests',title:"How to read the Tests panel",body:"**Input:** what the test gives your program.\n**Your output:** what your code actually prints.\n**Expected console:** what the answer should look like.\n\nHello, C! has no input. Print the exact message and a new line. **Ready** = not checked. **Passed** = correct. **Mismatch** = your output looks different. Check code runs all tests.",allow:'#resultsBody summary,[data-run-case]'},
+      {path:catalogExercise,selector:'#resultsPane',result:'console',title:"Read the Console",body:"The Console shows what happened the last time your code ran. The terminal lets you type input when asked. **Program exited: 0** means the program ended normally, but it may still give a wrong answer.",allow:'#reopenTerminal'},
+      {path:catalogExercise,selector:'#resultsPane',result:'console',title:"Understand compiler errors",body:"**Example:** main.c:5:12: error: expected semicolon.\n\nmain.c is the file. 5 is the line number. 12 is the position on that line. Read the first error. Look at that line and the one just before it. Fix it, then run again. If your program runs but a test fails, compare the two outputs.",allow:'#reopenTerminal'},
+      {path:catalogExercise,selector:'#resultsPane',result:'history',title:"History",body:"Review past runs of your program. Open an entry to see what it printed and the code you used at the time.",allow:'#resultsBody [data-history]'},
+      {path:catalogExercise,selector:'#resultsPane',result:'help',title:"Help",body:"Stuck? Help explains how to start, shows an example test and gives hints. Try the question yourself before opening the complete answer.",allow:'#resultsBody summary,#helpSolution'},
+      {path:catalogExercise,selector:'#tab-playground',click:'#tab-playground',title:"Open Scratch Playground",body:"Click **Scratch Playground** to open a separate editor for trying an idea. It will not replace your exercise answer."},
+      {path:catalogExercise,selector:'#scratchPane',prepareScratch:true,title:"Experiment safely",body:"Try a small program here. Create a new tab or click Run scratch. **Use in Code** moves the scratch code into your answer only if you confirm. Closing it keeps your scratch files.",allow:'#scratchEditor,#scratchAddFile,#scratchFileTabs,#scratchRun,#scratchTransfer'},
 
-      {path:catalogExercise,selector:'#resetLayout',closeScratch:true,allow:'#resetLayout',title:'Reset layout',body:'Restore the workspace to its original panel arrangement if you have resized the editor, question or results.'},
-      {path:catalogExercise,selector:'#finish',title:'Finish practice',body:'Finish practice returns to Lesson exercises in Study area. Your saved drafts and run history stay available.'},
-      {path:libraryPath,selector:courseTab('#battle'),click:courseTab('#battle'),title:'Enter C Battle Royal',body:'Click C Battle Royal to practise random questions. It helps you review your skills without selecting each exercise yourself.'},
-      {path:battlePath,selector:null,title:'Welcome to C Battle Royal',body:'Battle Royal gives you a random coding challenge using the same question, editor and test tools. Use it to practise recalling concepts without knowing the next problem in advance. It is a personal learning challenge, not a timed or competitive match.'},
-      {path:battlePath,selector:'#battleNext',title:'Next challenge',body:'Select Next to move to another random exercise. You can skip a challenge or return to it later without losing your draft.'},
-      {path:battlePath,selector:'#finish',title:'Finish Battle Royal practice',body:'Finish practice returns to Study area. Your results and drafts are kept, even if you are not ready to solve the next challenge.'},
-      {path:coursePath,selector:courseTab(playgroundPath),click:courseTab(playgroundPath),title:'Enter C Playground',body:'Click C Playground to open a blank coding workspace without a required question or graded test.'},
-      {path:playgroundPath,selector:'#codePane',whole:true,title:'Your own coding space',body:'Write any C program here. Playground is separate from your exercise answers, so you can experiment freely.'},
-      {path:playgroundPath,selector:'#addFile',allow:'#addFile',title:'New tab',body:'Click New tab to create another C source or header file. Select its tab to switch what you are editing. Each source program runs independently.'},
-      {path:playgroundPath,selector:'#settings',allow:'#settings',title:'Playground settings',body:'Customize the editor’s font, indentation, colors and wrapping just as you can in the exercise workspace.'},
-      {path:playgroundPath,selector:'#download',allow:'#download',title:'Save your code',body:'Download your selected source file whenever you want to keep a copy. Confirm the filename in the dialog before downloading.'},
-      {path:playgroundPath,selector:'#run',allow:'#run,#editor',title:'Run a program',body:'Run code compiles and executes your program. Try different code and inputs at your own pace.'},
-      {path:playgroundPath,selector:'#resultsPane',result:'console',title:'Playground console',body:'View what your program printed and reopen the terminal when you need to interact with it.'},
-      {path:playgroundPath,selector:'#resultsPane',result:'history',title:'Playground history',body:'Review earlier runs and their code snapshots. Your experiments are saved separately from your exercise progress.'},
-      {path:playgroundPath,selector:'#resetLayout',allow:'#resetLayout',title:'Reset the Playground',body:'Reset layout restores panel sizes without deleting your code or previous runs.'},
-      {path:'#study',selector:'#accountMenu > summary',title:'You’re ready to code',body:'Your profile menu lets you change Appearance and replay the website tutorial anytime. You can now choose what you want to study, at your own pace.'}
+      {path:catalogExercise,selector:'#resetLayout',closeScratch:true,allow:'#resetLayout',title:"Reset layout",body:"If you changed the sizes of the panels, click Reset layout to put them back the way they started. It does not erase your code."},
+      {path:catalogExercise,selector:'#finish',title:"Finish practice",body:"Click Finish practice to go back to Lesson exercises in Study area. Your code and previous results stay saved."},
+      {path:libraryPath,selector:courseTab('#battle'),click:courseTab('#battle'),title:"Enter C Battle Royal",body:"Click **C Battle Royal** to get a random coding question. It helps you remember what you learned."},
+      {path:battlePath,selector:null,title:"Welcome to C Battle Royal",body:"Battle Royal picks a random question for you. Read it, write your code and check it just like other exercises. There is no timer or opponent; it is a way to challenge yourself."},
+      {path:battlePath,selector:'#battleNext',title:"Next challenge",body:"Click Next to get another random question. You can skip a difficult one and come back later; your draft stays saved."},
+      {path:battlePath,selector:'#finish',title:"Finish Battle Royal practice",body:"Finish practice takes you back to Study area. Your answers and results stay saved."},
+      {path:coursePath,selector:courseTab(playgroundPath),click:courseTab(playgroundPath),title:"Enter C Playground",body:"Click **C Playground** to write a program of your own. There is no question or grade here."},
+      {path:playgroundPath,selector:'#codePane',whole:true,title:"Your own coding space",body:"Try an idea in the editor. It is separate from your exercise answers. You can make mistakes and experiment freely."},
+      {path:playgroundPath,selector:'#addFile',allow:'#addFile',title:"New tab",body:"Open another file to try a different program without replacing the code in the first tab. Select the tab you want to edit and run."},
+      {path:playgroundPath,selector:'#settings',allow:'#settings',title:"Playground settings",body:"Change how your editor looks, like the text size, colors and spacing."},
+      {path:playgroundPath,selector:'#download',allow:'#download',title:"Save your code",body:"Click Download if you want a copy of the selected file on your computer. Confirm the filename before downloading."},
+      {path:playgroundPath,selector:'#run',allow:'#run,#editor',title:"Run a program",body:"Click Run code to check and run what you wrote. Try changing the code or giving it different inputs."},
+      {path:playgroundPath,selector:'#resultsPane',result:'console',title:"Playground console",body:"Look here to see what the last program printed. Reopen the terminal if you need to type input."},
+      {path:playgroundPath,selector:'#resultsPane',result:'history',title:"Playground history",body:"See earlier runs and the code you used. These are separate from your lesson exercise results."},
+      {path:playgroundPath,selector:'#resetLayout',allow:'#resetLayout',title:"Reset the Playground",body:"Reset layout puts the editor and output panels back to their original sizes. Your code stays saved."},
+      {path:'#study',selector:'#accountMenu > summary',title:"You’re ready to code",body:"You can now choose what you want to learn. Open your profile to change Appearance or return to any part of this tutorial whenever you need help."}
     ];
     if(courseId==='c')return full;
     const course=languageCourses.find(c=>c.id===courseId);
@@ -105,16 +110,21 @@
     const vw = document.documentElement.clientWidth, vh = window.innerHeight;
     const margin = 12, gap = 14;
     const r = target?.isConnected ? target.getBoundingClientRect() : null;
+    const tight=Boolean(target?.matches('button,a,input,select'));
+    halo.classList.toggle('tour-tight',tight);
+    if(tight)halo.style.borderRadius=getComputedStyle(target).borderRadius;else halo.style.borderRadius='';
+    const pad=tight?0:6;
     const header=document.querySelector('#protectedLab > .header');
     const hr=header?.getBoundingClientRect();
     const headerVisible=hr && hr.bottom>0 && hr.top<vh;
     const inHeader=Boolean(header?.contains(target));
     // Keep the spotlight and its outer glow clear of the navigation divider.
-    const topLimit=headerVisible?(inHeader?Math.max(8,hr.top+8):Math.max(8,hr.bottom+10)):8;
-    const bottomLimit=headerVisible&&inHeader?Math.min(vh-8,hr.bottom-8):vh-8;
+    const edge=tight?2:8;
+    const topLimit=headerVisible?(inHeader?Math.max(edge,hr.top+edge):Math.max(edge,hr.bottom+(tight?1:10))):edge;
+    const bottomLimit=headerVisible&&inHeader?Math.min(vh-edge,hr.bottom-edge):vh-edge;
     const candidate = r && r.width>0 && r.height>0 ? {
-      left:Math.max(8,r.left-6),top:Math.max(topLimit,r.top-6),
-      right:Math.min(vw-8,r.right+6),bottom:Math.min(bottomLimit,r.bottom+6)
+      left:Math.max(edge,r.left-pad),top:Math.max(topLimit,r.top-pad),
+      right:Math.min(vw-edge,r.right+pad),bottom:Math.min(bottomLimit,r.bottom+pad)
     }:null;
     const rect=candidate&&candidate.right>candidate.left&&candidate.bottom>candidate.top?candidate:null;
     halo.hidden=!rect;
@@ -122,7 +132,12 @@
     if (rect) Object.assign(halo.style,{left:rect.left+'px',top:rect.top+'px',width:Math.max(0,rect.right-rect.left)+'px',height:Math.max(0,rect.bottom-rect.top)+'px'});
     const w = card.offsetWidth, h = card.offsetHeight;
     let top = Math.max(margin,(vh-h)/2), left = Math.max(margin,(vw-w)/2);
-    if (rect && steps[index]?.whole && rect.right-rect.left>vw*0.73) {
+    const avoid=target?.closest('#scratchPane')?.getBoundingClientRect();
+    if(rect&&avoid&&avoid.left-gap-w>=margin){
+      left=avoid.left-gap-w;top=Math.max(margin,Math.min(vh-h-margin,rect.top));
+    } else if(rect&&avoid&&avoid.right+gap+w<=vw-margin){
+      left=avoid.right+gap;top=Math.max(margin,Math.min(vh-h-margin,rect.top));
+    } else if (rect && steps[index]?.whole && rect.right-rect.left>vw*0.73) {
       left=Math.max(margin,vw-w-margin);
       top=Math.max(margin,vh-h-margin);
     } else if (rect) {
@@ -180,6 +195,14 @@
     place();schedulePlace();
     search.focus({preventScroll:true});
   }
+  function setTourText(value){
+    const content=card.querySelector('[data-tour-text]');
+    content.replaceChildren();
+    for(const part of String(value).split(/(\*\*[^*]+\*\*)/g)){
+      if(part.startsWith('**')&&part.endsWith('**')){const strong=document.createElement('strong');strong.textContent=part.slice(2,-2);content.append(strong);}
+      else content.append(document.createTextNode(part));
+    }
+  }
   function display() {
     if(!active)return;
     closeStepMenu();
@@ -206,17 +229,24 @@
       const toggle = document.getElementById('lessonPracticeToggle');
       if(toggle?.getAttribute('aria-expanded')==='false') toggle.click();
     }
+    if(step.ensureSecond&&workspace?.scratch?.ephemeral&&workspace.scratch.file==='main.c'){
+      const w=workspace.scratch;
+      const existing=Object.keys(w.files).find(name=>name!=='main.c'&&name.endsWith('.c'));
+      const name=existing||'second.c';
+      if(!Object.hasOwn(w.files,name))w.files[name]='';
+      w.file=name;w.installEditor.set(w.files[name]);renderFiles(w);saveDraft(w);
+    }
     preparing=false;
     copyTarget?.classList.remove('tour-copy-target');copyTarget=null;
     target=step.selector?document.querySelector(step.selector):null;
-    if(step.copy){copyTarget=document.querySelector(step.click);copyTarget?.classList.add('tour-copy-target');}
+    if(step.extra||step.copy){copyTarget=document.querySelector(step.extra||step.click);copyTarget?.classList.add('tour-copy-target');}
     const interactive=Boolean(step.choice||step.click||step.allow);
     layer.classList.toggle('tour-language-choice',interactive);
     card.setAttribute('aria-modal',String(!interactive));
     target?.scrollIntoView({block:step.whole?'start':'center',inline:'nearest',behavior:'instant'});
     card.querySelector('[data-tour-count]').textContent='STEP '+(index+1)+' OF '+steps.length;
     card.querySelector('h2').textContent=step.title;
-    card.querySelector('[data-tour-text]').textContent=step.body;
+    setTourText(step.body);
     card.querySelector('progress').max=steps.length;
     card.querySelector('progress').value=index+1;
     card.querySelector('[data-tour-percent]').textContent=Math.round((index+1)/steps.length*100)+'%';
@@ -264,6 +294,18 @@
       const clicked=event.target.closest?.(step.click);
       event.preventDefault();event.stopImmediatePropagation();
       if(clicked){
+        if(step.newTab){
+          const w=workspace?.scratch;if(!w)return;
+          const prior=new Set(Object.keys(w.files));
+          const previous=steps[index];
+          dialog.addEventListener('close',()=>{
+            if(!active||steps[index]!==previous||workspace?.scratch!==w)return;
+            const created=Object.keys(w.files).find(name=>!prior.has(name)&&name.endsWith('.c'));
+            if(created){index++;display();}
+            else {setTourText('Create a new file ending in .c (for example second.c), or choose a different tutorial step from the step menu.');schedulePlace();}
+          },{once:true});
+          clicked.onclick?.();return;
+        }
         if(step.copy){
           await Promise.resolve(clicked.onclick?.());
           if(!active||steps[index]!==step)return;

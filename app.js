@@ -708,11 +708,11 @@ function renderScratchPane(lessonMode = false) {
     '<div class="scratch-body" id="scratchBody"><div class="scratch-editor-area">' +
     '<div id="scratchEditor" class="code-surface"></div></div>' +
     divider('output-height') +
-    '<aside class="scratch-notes" id="scratchNotes"><h3>Practice output</h3><pre class="transcript" id="scratchOutput" role="log" data-empty>Run scratch to see output here.</pre>' +
-    '<button type="button" id="scratchReopen" class="quiet small" hidden>Reopen terminal</button>' +
+    '<aside class="scratch-notes" id="scratchNotes"><h3>Practice output</h3><pre class="transcript" id="scratchOutput" role="log" data-empty>'+(lessonMode?'Run code to see your program’s output here.':'Run scratch to see output here.')+'</pre>' +
+    (lessonMode?'<div class="scratch-inline-entry" id="scratchInlineEntry" hidden><label class="sr-only" for="scratchInput">Program input</label><input id="scratchInput" type="text" placeholder="Type input and press Enter" autocomplete="off" autocapitalize="off" spellcheck="false" disabled><button type="button" id="scratchSend" class="quiet small" disabled>Enter</button></div>':'<button type="button" id="scratchReopen" class="quiet small" hidden>Reopen terminal</button>') +
     '</aside></div>' +
     '<footer class="pane-actions scratch-actions">' +
-    button(lessonMode?'Run code':'Run scratch', 'scratchRun', 'quiet') + (lessonMode?'':button('Use in Code', 'scratchTransfer', 'quiet')) +
+    button(lessonMode?'Run code':'Run scratch', 'scratchRun', 'quiet') + (lessonMode?'<button type="button" class="quiet small" id="scratchStop" hidden>Stop</button>':button('Use in Code', 'scratchTransfer', 'quiet')) +
     '</footer></section>';
 }
 
@@ -724,7 +724,7 @@ function initScratch(w) {
   const files={...(data.files||{'main.c':temporary?'':starter})};
   if(!Object.hasOwn(files,'main.c'))files['main.c']=temporary?'':starter;
   const scratch = w.scratch = {
-    owner: w, id, data, item: w.item, files, ephemeral:Boolean(temporary),
+    owner: w, id, data, item: w.item, files, ephemeral:Boolean(temporary), inline:Boolean(w.lessonPractice), inlineRun:null,
     file: Object.hasOwn(files,data.file)?data.file:'main.c', input: data.input ?? w.cases[0]?.input ?? '',
     consoleOutput: data.history.find(entry => !String(entry.label).startsWith('Scratch sample'))?.output || '',
     job: null, terminal: null
@@ -737,12 +737,18 @@ function initScratch(w) {
   get('scratchAddFile').onclick=()=>addFile(scratch);
   get('scratchRun').onclick = async () => {
     if (scratch.job) return;
+    if(scratch.inline){await runLessonPractice(scratch);return;}
     terminalPendingRun = true;
     const ready = await refreshRunnerStatus();
+    if(!isActiveRun(scratch))return;
     openTerminal(scratch, true);
     if (ready) interactiveRun(scratch);
   };
-  get('scratchReopen').onclick = () => openTerminal(scratch);
+  if(scratch.inline){
+    get('scratchStop').onclick=()=>stopLessonPractice(scratch);
+    get('scratchSend').onclick=()=>sendLessonInput(scratch);
+    get('scratchInput').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();sendLessonInput(scratch);}};
+  }else get('scratchReopen').onclick = () => openTerminal(scratch);
   if(get('scratchTransfer')) get('scratchTransfer').onclick = () => showDialog('Use scratch code in your answer?',
     '<p>This replaces the exercise’s main.c with your scratch code. Your scratch draft and any other answer files stay available.</p>',
     'Replace main.c', () => {
@@ -765,15 +771,26 @@ function refreshRunView(w) {
   if (!isActiveRun(w)) return;
   if (!w.owner) { renderResults(w); return; }
   get('scratchRun').disabled = Boolean(w.job);
-  get('scratchReopen').hidden = !w.terminal;
+  if(w.inline){
+    const run=w.inlineRun,accepting=Boolean(run?.ready&&!run.stopRequested);
+    get('scratchInlineEntry').hidden=!accepting;
+    get('scratchInput').disabled=!accepting||Boolean(run?.sending);
+    get('scratchSend').disabled=!accepting||Boolean(run?.sending);
+    get('scratchStop').hidden=!w.job;
+    get('scratchStop').disabled=Boolean(run?.stopRequested);
+  }else get('scratchReopen').hidden = !w.terminal;
   const status = get('scratchStatus');
   const currentStatus = w.job || (w.ephemeral?'Tutorial draft':w.data.files ? 'Draft saved' : '');
   const output = get('scratchOutput');
-  const text = w.consoleOutput || 'Run scratch to see output here.';
+  const text = w.consoleOutput || (w.inline?'Run code to see your program’s output here.':'Run scratch to see output here.');
   status.hidden = !currentStatus;
   if (status.textContent !== currentStatus) status.textContent = currentStatus;
   output.toggleAttribute('data-empty', !w.consoleOutput);
-  if (output.textContent !== text) output.textContent = text;
+  if (output.textContent !== text){
+    const atBottom=output.scrollHeight-output.clientHeight-output.scrollTop<30;
+    output.textContent=text;
+    if(w.inline&&atBottom)output.scrollTop=output.scrollHeight;
+  }
 }
 
 function showDialog(title, content, submitLabel, handle) {
@@ -1304,7 +1321,72 @@ function openTerminal(w, runWhenReady = false) {
   };
 }
 
+function plainTerminalText(text) {
+  // Strip ANSI colour/control codes before showing compiler messages as plain text.
+  return String(text).replace(/\x1b\[[0-?]*[ -/]*[@-~]/g,'').replace(/\x1b\][^\x07]*(?:\x07|\x1b\\)/g,'');
+}
+
+// Lesson Practice is self-contained. Other C workspaces retain their existing terminal.
+async function sendLessonInput(w){
+  const run=w.inlineRun;
+  if(!run?.id||!run.ready||run.sending||run.stopRequested||!isActiveRun(w))return;
+  const input=get('scratchInput'),line=input.value;
+  run.sending=true;refreshRunView(w);
+  try{
+    await request('/api/input',{id:run.id,line});
+    if(isActiveRun(w)&&w.inlineRun===run)input.value='';
+  }catch(error){if(isActiveRun(w)&&w.inlineRun===run)paintTerminal(w,w.consoleOutput+'\n'+error.message);}
+  finally{
+    run.sending=false;
+    if(isActiveRun(w)&&w.inlineRun===run){refreshRunView(w);if(run.ready&&!run.stopRequested)input.focus({preventScroll:true});}
+  }
+}
+function stopLessonPractice(w){
+  const run=w?.inlineRun;if(!run||run.stopRequested)return;
+  run.stopRequested=true;run.ready=false;
+  if(run.id)request('/api/stop',{id:run.id}).catch(()=>{});
+  if(isActiveRun(w)){w.job='Stopping…';refreshRunView(w);}
+}
+async function runLessonPractice(w){
+  if(w.job||!isActiveRun(w))return;
+  const files=filesForRun(w),selected=w.file,snapshot={...w.files};
+  if(!files){paintTerminal(w,'This is a header file. Select a .c program tab, then run it.');return;}
+  const run=w.inlineRun={id:null,ready:false,sending:false,stopRequested:false,focused:false};
+  w.job='Preparing compiler…';paintTerminal(w,'Preparing the C compiler…');refreshRunView(w);
+  const input=get('scratchInput');input.value='';
+  try{
+    const ready=await refreshRunnerStatus();
+    if(!isActiveRun(w)||run.stopRequested)return;
+    if(!ready){paintTerminal(w,'The C runner is unavailable in this browser. Reload the page in a current browser and try again.');return;}
+    const handle=await request('/api/start',{files});
+    run.id=w.terminal=handle.id;
+    if(!isActiveRun(w)||run.stopRequested){await request('/api/stop',{id:handle.id}).catch(()=>{});return;}
+    while(isActiveRun(w)&&w.inlineRun===run){
+      const state=await request('/api/run/'+handle.id);
+      if(!isActiveRun(w)||w.inlineRun!==run)return;
+      run.ready=!state.done&&!run.stopRequested&&(state.phase==='running'||!state.phase);
+      const phase=({loading:'Loading the C compiler…',compiling:'Compiling the selected C file…',linking:'Preparing your program…',running:'Program running. Type input below if it asks for any.'})[state.phase]||'Running…';
+      w.job=run.stopRequested?'Stopping…':phase;
+      paintTerminal(w,state.done?state.transcript+'\n[Program exited: '+state.exit+']':state.transcript||phase);
+      if(run.ready&&!run.focused&&!get('scratchPane').hidden){run.focused=true;input.focus({preventScroll:true});}
+      if(state.done){
+        addHistory(w,{label:'Practice run · '+selected,summary:'Exit status '+state.exit,output:w.consoleOutput,files:snapshot,selectedFile:selected});
+        break;
+      }
+      await delay(130);
+    }
+  }catch(error){if(isActiveRun(w)&&w.inlineRun===run)paintTerminal(w,error.message);}
+  finally{
+    if(w.inlineRun===run){
+      if(run.stopRequested&&isActiveRun(w)&&!w.consoleOutput.includes('[Program exited:'))paintTerminal(w,'Program stopped.');
+      w.terminal=null;w.job=null;w.inlineRun=null;
+      if(isActiveRun(w)){input.value='';refreshRunView(w);}
+    }
+  }
+}
+
 function paintTerminal(w, text) {
+  text=plainTerminalText(text);
   w.consoleOutput = text;
   const out = get('terminalOutput');
   const transcript = get('terminalTranscript');
