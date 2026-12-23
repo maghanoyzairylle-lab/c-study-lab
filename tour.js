@@ -3,7 +3,7 @@
 (() => {
   const key = 'codezario.tour.v1';
   let active = false, index = 0, origin = '', layer, card, halo, target = null, frame = 0, steps = [], selectedCourse = null, automaticRun = false;
-  let catalogSnapshot=null, preparing=false, tutorialDraft=null, tracker=null, copyTarget=null, menuOpen=false;
+  let catalogSnapshot=null, preparing=false, tutorialDraft=null, tracker=null, copyTarget=null, menuOpen=false, sidebarShowing=null, dockedSidebar=null, sidebarMaxHeight='';
   function listSteps(courseId='c') {
     const intro=courseLessonOrder[0], practiceLesson=courseLessonOrder[1];
     const introPath='#lesson/'+intro, lessonPath='#lesson/'+practiceLesson;
@@ -55,9 +55,9 @@
       {path:libraryPath,selector:'#view .unified-catalog',whole:true,catalog:true,title:"Browse the exercise library",body:"Questions are sorted into Beginner, Easy, Medium and Hard. You can see which ones you have completed."},
       {path:libraryPath,selector:'#view .cz-select[data-select-id="topicFilter"]',allow:'#view .cz-select[data-select-id="topicFilter"],#search',title:"All topics",body:"Choose the topic you want to practise, like loops or arrays. Or type a question's name in the search box."},
       {path:libraryPath,selector:'#addProblem',allow:'#addProblem',title:"Create an exercise",body:"Make your own question. Add what the program must do, a difficulty, and inputs with the correct outputs. It stays in your exercise library."},
-      {path:libraryPath,selector:'#view #moduleList a[href="'+catalogExercise+'"]',click:'#view #moduleList a[href="'+catalogExercise+'"]',title:"Choose a coding challenge",body:"Click this question to open it. When studying alone, you can choose any question in the library.",catalog:true},
+      {path:libraryPath,selector:'#view #moduleList .item-row:has(a[href="'+catalogExercise+'"])',click:'#view #moduleList a[href="'+catalogExercise+'"]',clickArea:true,title:"Choose a coding challenge",body:"This row shows the exercise name, its progress and the number of tests passed. Click it to open the question. When studying alone, you can choose any exercise in the library.",catalog:true},
       {path:catalogExercise,selector:null,title:"Welcome to the exercise workspace",body:"This looks like the lesson exercise. You have a question, an editor, and results. Because you came from the whole library, you can choose a different question here."},
-      {path:catalogExercise,selector:'#workspaceSidebarToggle',allow:'#workspaceSidebarToggle,#closeWorkspaceSidebar,#sidebarSearch,.sidebar-group-toggle',title:"Show exercises",body:"Click **Show exercises** to open the list on the side. You can search or open a difficulty group and pick another question."},
+      {path:catalogExercise,selector:'#workspaceSidebarToggle',sidebarPreview:true,allow:'#workspaceSidebarToggle,#closeWorkspaceSidebar,#sidebarSearch,.sidebar-group-toggle',title:"Show exercises",body:"Click **Show exercises** to open the list on the side. You can search or open a difficulty group and pick another question."},
       {path:catalogExercise,selector:'#addFile',allow:'#addFile',title:"New tab",body:"Open another file to try a different program without replacing the code in the first tab. Select the tab you want to edit and run."},
       {path:catalogExercise,selector:'#settings',allow:'#settings',title:"Editor settings",body:"Make the code easier to read. Change the text size, spaces used for indentation, editor color, or whether long lines wrap."},
       {path:catalogExercise,selector:'#download',allow:'#download',title:"Download",body:"Save the selected code file to your computer. CodeZario asks you to confirm first."},
@@ -101,6 +101,33 @@
       route();
     }
   }
+  function clearSidebarDock(){
+    if(dockedSidebar){dockedSidebar.style.maxHeight=sidebarMaxHeight;dockedSidebar=null;}
+    layer?.classList.remove('tour-sidebar-dock');
+  }
+  function updateSidebarPreview(vw,vh,margin,gap){
+    const step=steps[index];
+    const sidebar=step?.sidebarPreview?document.querySelector('#workspaceSidebar:not([hidden])'):null;
+    if(!step?.sidebarPreview){sidebarShowing=null;clearSidebarDock();return null;}
+    const showing=Boolean(sidebar);
+    if(showing!==sidebarShowing){
+      sidebarShowing=showing;
+      setTourText(showing?'Here are the exercises. Open a difficulty group, or search for a question. You can scroll through the list while the tutorial stays out of the way. Click **Next** when you are ready.':step.body);
+    }
+    target=sidebar||document.querySelector('#workspaceSidebarToggle');
+    if(!sidebar){clearSidebarDock();return null;}
+    const r=sidebar.getBoundingClientRect();
+    const normalWidth=Math.min(465,vw-28);
+    const sideSpace=vw-r.right-gap-margin;
+    if(sideSpace>=normalWidth){clearSidebarDock();return 'side';}
+    // On narrow screens reserve a bottom strip for the card, rather than covering the exercise list.
+    layer.classList.add('tour-sidebar-dock');
+    if(dockedSidebar!==sidebar){clearSidebarDock();layer.classList.add('tour-sidebar-dock');dockedSidebar=sidebar;sidebarMaxHeight=sidebar.style.maxHeight;}
+    const cardHeight=card.offsetHeight;
+    const available=Math.max(96,vh-cardHeight-margin-gap-Math.max(0,r.top));
+    sidebar.style.maxHeight=Math.floor(available)+'px';
+    return 'dock';
+  }
   function place() {
     frame = 0;
     if (!active || !card) return;
@@ -109,6 +136,7 @@
     if(nativeDialog)return;
     const vw = document.documentElement.clientWidth, vh = window.innerHeight;
     const margin = 12, gap = 14;
+    const sidebarMode=updateSidebarPreview(vw,vh,margin,gap);
     const r = target?.isConnected ? target.getBoundingClientRect() : null;
     const tight=Boolean(target?.matches('button,a,input,select'));
     halo.classList.toggle('tour-tight',tight);
@@ -133,7 +161,11 @@
     const w = card.offsetWidth, h = card.offsetHeight;
     let top = Math.max(margin,(vh-h)/2), left = Math.max(margin,(vw-w)/2);
     const avoid=target?.closest('#scratchPane')?.getBoundingClientRect();
-    if(rect&&avoid&&avoid.left-gap-w>=margin){
+    if(rect&&sidebarMode==='side'){
+      left=rect.right+gap;top=Math.max(margin,Math.min(vh-h-margin,rect.top));
+    } else if(sidebarMode==='dock'){
+      left=Math.max(margin,(vw-w)/2);top=Math.max(margin,vh-h-margin);
+    } else if(rect&&avoid&&avoid.left-gap-w>=margin){
       left=avoid.left-gap-w;top=Math.max(margin,Math.min(vh-h-margin,rect.top));
     } else if(rect&&avoid&&avoid.right+gap+w<=vw-margin){
       left=avoid.right+gap;top=Math.max(margin,Math.min(vh-h-margin,rect.top));
@@ -206,6 +238,7 @@
   function display() {
     if(!active)return;
     closeStepMenu();
+    clearSidebarDock();sidebarShowing=null;
     const step = steps[index];
     preparing=true;
     navigate(step.path);
@@ -260,6 +293,7 @@
   function end(completed=false) {
     if(!active)return;
     active=false;
+    clearSidebarDock();sidebarShowing=null;
     clearInterval(tracker);tracker=null;
     copyTarget?.classList.remove('tour-copy-target');copyTarget=null;
     cancelAnimationFrame(frame);frame=0;
@@ -291,7 +325,7 @@
       selectedCourse=selected.id;steps=listSteps(selected.id);index++;display();return;
     }
     if(step.click){
-      const clicked=event.target.closest?.(step.click);
+      const clicked=event.target.closest?.(step.click)||(step.clickArea&&event.target.closest?.(step.selector)?document.querySelector(step.click):null);
       event.preventDefault();event.stopImmediatePropagation();
       if(clicked){
         if(step.newTab){

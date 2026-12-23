@@ -46,3 +46,13 @@
 /* Emphasize the exact control, not the space around it. */
 .tour-halo.tour-tight{box-shadow:0 0 0 9999px rgba(4,8,15,.66);border:2px solid var(--blue)}
 .tour-card [data-tour-text] strong{font-weight:750;color:var(--blue)}
+
+/* Keep the exercise sidebar entirely visible while the tutorial explains it. */
+.tour-sidebar-dock .tour-card{max-height:min(36dvh,320px);overflow:auto;width:min(465px,calc(100vw - 24px));padding:14px}
+.tour-sidebar-dock .tour-card h2{font-size:20px;margin-bottom:7px}
+.tour-sidebar-dock .tour-card p{font-size:14px;margin-bottom:10px;line-height:1.45}
+.tour-sidebar-dock .tour-progress{margin:8px 0 10px}
+.tour-sidebar-dock .tour-card footer button{min-height:34px}
+
+/* Keep the opened exercise sidebar above Ace editor layers. */
+#workspaceSidebar:not([hidden]){z-index:90;isolation:isolate}
