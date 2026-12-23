@@ -409,7 +409,7 @@ function renderWorkspace(item, battle = false) {
   view.innerHTML =
     '<section class="workbench' + (isLab ? ' stand-alone' : '') + (battle ? ' battle-workspace' : '') + '" aria-label="C workspace">' +
     '<div class="work-top">' +
-    (isLab ? '<a class="back" href="#study">← Study area</a>' + button('Exercises', 'workspaceSidebarToggle', 'quiet small') +
+    (isLab ? '<a class="back" href="#playground">← Playground languages</a><span class="crumb">C Playground</span>' + button('Exercises', 'workspaceSidebarToggle', 'quiet small') +
       button('Reset layout', 'resetLayout', 'quiet small') :
       button('Exercises', 'workspaceSidebarToggle', 'quiet small') +
       '<a class="back" href="' + (item.track === '122' ? '#csit122' : '#c-foundations') + '">← Study area</a><span class="crumb">' +
@@ -422,7 +422,7 @@ function renderWorkspace(item, battle = false) {
     '<div class="pane-bar"><h2>Exercises</h2>' + button('Close', 'closeWorkspaceSidebar', 'small quiet') +
     '</div><div class="sidebar-controls"><label class="sr-only" for="sidebarSearch">Search workspace exercises</label>' +
     '<input id="sidebarSearch" type="search" placeholder="Find an exercise">' +
-    '<div class="sidebar-links"><a href="#playground">Blank playground</a><a href="' +
+    '<div class="sidebar-links"><a href="#playground/c">Blank C playground</a><a href="' +
     (item?.track === '122' ? '#battle/122' : '#battle') + '">C Battle Royal</a></div>' +
     '</div><nav id="sidebarItems" class="pane-scroll sidebar-items" aria-label="Exercises"></nav></aside>' +
     divider('sidebar-width') + '<div class="workspace-panes" id="workspacePanes"><div class="panes" id="panes">' +
@@ -1459,10 +1459,13 @@ function route() {
   }
   if (battle) battleSeen[battleTrack].add(item.id);
   get('studyLink').href = '#study';
-  get('studyLink').setAttribute('aria-current', path !== 'playground' ? 'page' : 'false');
-  get('playgroundLink').setAttribute('aria-current', path === 'playground' ? 'page' : 'false');
-  document.body.classList.toggle('in-workspace', Boolean(item || path === 'playground'));
-  if (item || path === 'playground') renderWorkspace(item, battle);
+  const playgroundRoute = parts[0] === 'playground';
+  const cPlayground = path === 'playground/c';
+  get('studyLink').setAttribute('aria-current', playgroundRoute ? 'false' : 'page');
+  get('playgroundLink').setAttribute('aria-current', playgroundRoute ? 'page' : 'false');
+  document.body.classList.toggle('in-workspace', Boolean(item || cPlayground));
+  if (item || cPlayground) renderWorkspace(item, battle);
+  else if (playgroundRoute) renderPlaygroundLounge();
   else if (parts[0] === 'language') renderLanguagePath(parts[1]);
   else if (parts[0] === 'lesson' && /^\d+$/.test(parts[1] || '')) renderIndividualLesson(Number(parts[1]));
   else if (path === 'lessons') renderLessons();

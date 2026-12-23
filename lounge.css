@@ -50,3 +50,5 @@
 .lesson-practice-heading{margin-top:24px;font-size:18px}
 @media(max-width:870px){.lounge-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lounge-heading,.lounge-shortcuts{align-items:flex-start;flex-direction:column}.stage-card{grid-template-columns:38px minmax(0,1fr)}.stage-action{grid-column:2;justify-self:start}.stage-card>.language-status{grid-column:2;justify-self:start}}
 @media(max-width:520px){.lounge{padding:24px 16px 48px}.lounge-grid{grid-template-columns:1fr}.stage-topics{grid-template-columns:1fr}.stage-card{gap:10px;padding:14px}.language-title .language-mark{width:48px;height:48px}.language-card{padding:16px}.lounge-heading h1{font-size:33px}.stage-copy h2{font-size:17px}}
+
+.playground-lounge .language-card{min-height:206px}.playground-lounge .language-open{margin-top:auto}.playground-unavailable{color:var(--muted);background:var(--raised);cursor:default;justify-content:center;font-weight:500;opacity:.85}

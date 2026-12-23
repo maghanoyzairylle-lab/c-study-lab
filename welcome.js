@@ -50,7 +50,7 @@ function setupThemeCards() {
 
 function render(focusHeading = false) {
   stepsList.hidden = step === 0;
-  welcomeExit.href = account && language === 'c' ? './?v=lounge-v1#study' : 'about.html?v=entrance-20261223-r7';
+  welcomeExit.href = account && language === 'c' ? './?v=play-v1#study' : 'about.html?v=entrance-20261223-r7';
   welcomeExit.textContent = account && language === 'c' ? 'Back to workspace' : 'About CodeZario';
   steps.forEach((entry,index) => {
     if (step === index) entry.setAttribute('aria-current','step');
@@ -88,14 +88,14 @@ function render(focusHeading = false) {
       '<p id="setup-error" class="setup-error" role="alert"></p><div class="setup-actions"><button class="quiet" id="setupBack">Back</button><button class="primary" id="setupContinue">Enter study area</button></div>';
     setupThemeCards();
     document.querySelector('#setupBack').hidden = !language;
-    document.querySelector('#setupBack').onclick = () => { location.assign('./?v=lounge-v1#study'); };
+    document.querySelector('#setupBack').onclick = () => { location.assign('./?v=play-v1#study'); };
     document.querySelector('#setupContinue').onclick = async () => {
       if(!account)return;
       const button=document.querySelector('#setupContinue');
       button.disabled=true;
       try {
         await LabAuth.saveProfile(account.id,theme,'c');
-        location.assign('./?v=lounge-v1#study');
+        location.assign('./?v=play-v1#study');
       }catch(error){
         document.querySelector('#setup-error').textContent=error.message;
         button.disabled=false;
@@ -116,7 +116,7 @@ function render(focusHeading = false) {
       enter.disabled = true;
       try {
         await LabAuth.saveProfile(account.id, theme, language);
-        location.assign('./?v=lounge-v1#study');
+        location.assign('./?v=play-v1#study');
       } catch(error) {
         document.querySelector('#setup-error').textContent = error.message;
         enter.disabled = false;
@@ -136,7 +136,7 @@ showTheme(theme);
       const profile = await LabAuth.profile(account.id);
       let returned=false;
       try {returned=sessionStorage.getItem('codezario-auth-return')==='1';sessionStorage.removeItem('codezario-auth-return');} catch {}
-      if (returned && profile && allowed.has(profile.theme) && profile.language==='c') {location.replace('./?v=lounge-v1#study');return;}
+      if (returned && profile && allowed.has(profile.theme) && profile.language==='c') {location.replace('./?v=play-v1#study');return;}
       if (profile && allowed.has(profile.theme)) showTheme(profile.theme);
       language = profile?.language;
       step = 1;
