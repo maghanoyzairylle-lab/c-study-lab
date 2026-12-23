@@ -8,6 +8,30 @@
   <title>C Study Lab</title>
   <link rel="stylesheet" href="study.css?v=setup-v1">
   <link rel="stylesheet" href="welcome.css?v=1">
+  <style>
+    .account-menu { position:relative; margin-left:auto; min-width:0; flex-shrink:0; }
+    .account-trigger { display:flex; align-items:center; gap:8px; min-height:44px; padding:4px 7px; color:var(--text); cursor:pointer; list-style:none; border:1px solid transparent; border-radius:9px; }
+    .account-trigger::-webkit-details-marker { display:none; }
+    .account-trigger::marker { content:""; }
+    .account-trigger:hover,.account-menu[open] .account-trigger { border-color:var(--line); background:var(--raised); }
+    .account-trigger:focus-visible,.account-action:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+    .account-avatar { position:relative; display:grid; place-items:center; width:32px; height:32px; flex:none; border-radius:50%; background:var(--raised); border:1px solid var(--line); color:var(--blue); font-weight:700; overflow:hidden; }
+    .account-avatar img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+    .account-avatar img[hidden] { display:none; }
+    .account-trigger-name { max-width:130px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; font-weight:600; }
+    .account-panel { position:absolute; z-index:100; right:0; top:calc(100% + 8px); width:min(284px,calc(100vw - 16px)); color:var(--text); background:var(--surface); border:1px solid var(--line); border-radius:12px; box-shadow:0 12px 36px #0004; padding:6px; text-align:left; }
+    .account-info { display:grid; gap:4px; padding:12px; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
+    .account-info strong { font-size:15px; font-weight:650; }
+    .account-info span { font-size:12px; color:var(--muted); }
+    .account-info .account-provider { color:var(--blue); margin-top:4px; }
+    .account-preferences { padding:10px 12px 5px; border-bottom:1px solid var(--line); }
+    .account-label { display:block; font-size:12px; color:var(--muted); margin-bottom:8px; }
+    .account-panel .theme-choice { display:flex; gap:8px; margin:0 0 6px; align-items:center; }
+    .account-panel .theme-choice select { width:100%; max-width:none; min-width:0; padding:9px; font-size:13px; }
+    .account-panel .account-action { display:flex; width:100%; min-height:44px; align-items:center; justify-content:flex-start; padding:8px 10px; border:0; border-radius:6px; background:transparent; color:var(--text); text-decoration:none; font-size:13px; font-weight:500; }
+    .account-panel .account-action:hover { background:var(--raised); }
+    @media(max-width:650px) { .account-trigger-name { display:none; } .account-trigger { padding-inline:4px; gap:4px; } }
+  </style>
   <script defer src="vendor/ace.js"></script>
   <script defer src="vendor/mode-c_cpp.js"></script>
   <script defer src="vendor/theme-tomorrow_night.js"></script>
@@ -24,7 +48,7 @@
   <script defer src="auth-config.js"></script>
   <script defer src="lab-auth.js"></script>
   <script defer src="pages-isolation.js"></script>
-  <script defer src="release-gate.js"></script>
+  <script defer src="release-gate.js?v=account-menu-v1"></script>
 </head>
 <body data-theme="pine">
   <p id="launchStatus" class="setup-shell" role="status">Checking your Study Lab session…</p>
@@ -34,9 +58,27 @@
     <nav aria-label="Main navigation">
       <a id="studyLink" href="#study">Study area</a>
       <a id="playgroundLink" href="#playground">Playground</a>
-      <a href="welcome.html">Setup</a><button class="quiet small" id="accountExit" type="button">Sign out</button>
     </nav>
-    <label class="theme-choice"><span id="themeSwatch" aria-hidden="true"></span><span class="sr-only">Site theme</span><select id="theme"></select></label>
+    <details class="account-menu" id="accountMenu">
+      <summary class="account-trigger" aria-label="Account and settings">
+        <span class="account-avatar" aria-hidden="true"><span id="accountInitials">?</span><img id="accountAvatar" alt="" hidden crossorigin="anonymous" referrerpolicy="no-referrer"></span>
+        <span class="account-trigger-name" id="accountTriggerName">Account</span>
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+      </summary>
+      <section class="account-panel" aria-label="Your account">
+        <div class="account-info">
+          <strong id="accountName">Account</strong>
+          <span id="accountIdentity"></span>
+          <span class="account-provider" id="accountProvider"></span>
+        </div>
+        <div class="account-preferences">
+          <label class="account-label" for="theme">Appearance</label>
+          <div class="theme-choice"><span id="themeSwatch" aria-hidden="true"></span><select id="theme"></select></div>
+          <a class="account-action" href="welcome.html">Setup &amp; preferences</a>
+        </div>
+        <button class="account-action" id="accountExit" type="button">Sign out</button>
+      </section>
+    </details>
   </header>
   <main id="view"></main>
   <dialog id="dialog" aria-labelledby="dialogTitle"><form id="dialogForm"></form></dialog>

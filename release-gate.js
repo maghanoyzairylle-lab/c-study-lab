@@ -1,6 +1,38 @@
 'use strict';
 
 (async()=>{
+  function renderAccount(account) {
+    const menu=document.querySelector('#accountMenu');
+    if (!menu) return;
+    const el=id=>document.getElementById(id);
+    const meta=account.user_metadata || {};
+    const provider=account.app_metadata?.provider || account.identities?.[0]?.provider || '';
+    const names=[meta.full_name,meta.name,meta.user_name,meta.preferred_username,meta.login,account.email?.split('@')[0]];
+    const name=names.find(v=>typeof v==='string' && v.trim())?.trim() || 'Study Lab member';
+    const username=[meta.user_name,meta.preferred_username,meta.login].find(v=>typeof v==='string' && v.trim());
+    const identity=typeof account.email==='string' && account.email ? account.email : username ? '@'+username : '';
+    const providerName=provider==='github'?'GitHub':provider==='email'?'Email':provider==='google'?'Google':provider ? provider.charAt(0).toUpperCase()+provider.slice(1) : '';
+    el('accountName').textContent=name;
+    el('accountTriggerName').textContent=name;
+    el('accountIdentity').textContent=identity;
+    el('accountIdentity').hidden=!identity;
+    el('accountProvider').textContent=providerName ? 'Signed in with '+providerName : 'Signed in';
+    el('accountInitials').textContent=name.split(/\s+/).slice(0,2).map(part=>Array.from(part)[0]?.toUpperCase()||'').join('') || '?';
+    const avatar=el('accountAvatar');
+    // Only use the OAuth identity's GitHub-hosted avatar; initials are always available.
+    try {
+      const url=new URL(meta.avatar_url || meta.picture || '');
+      if (provider==='github' && url.protocol==='https:' && url.hostname==='avatars.githubusercontent.com') {
+        avatar.onload=()=>{avatar.hidden=false;};
+        avatar.onerror=()=>{avatar.hidden=true;};
+        avatar.src=url.href;
+      }
+    } catch {}
+    document.addEventListener('click',event=>{if(menu.open && !menu.contains(event.target)) menu.open=false;});
+    menu.addEventListener('keydown',event=>{
+      if(event.key==='Escape' && menu.open){event.preventDefault();menu.open=false;menu.querySelector('summary').focus();}
+    });
+  }
   const content = document.querySelector('#protectedLab');
   const hold = document.querySelector('#launchStatus');
   const fail = message => { hold.textContent=message; content.hidden=true; };
@@ -11,6 +43,7 @@
     const profile=await LabAuth.profile(account.id);
     if (!profile) return location.replace(new URL('welcome.html',location.href));
     window.studyLabAccountId = account.id;
+    renderAccount(account);
     const prefix='account:'+account.id+':';
     try { localStorage.setItem(prefix+'csit121-theme',profile.theme); } catch {}
     document.querySelector('#accountExit').onclick=async ()=>{
