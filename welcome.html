@@ -58,6 +58,34 @@ body:has(.setup-steps[hidden]) .welcome-footer{border-color:#ffffff17;margin-top
 @media(max-width:900px){body:has(.setup-steps[hidden]) .setup-grid{grid-template-columns:1fr;gap:42px}body:has(.setup-steps[hidden]) .setup-main{grid-column:1;grid-row:1;max-width:560px}body:has(.setup-steps[hidden]) .entry-showcase{grid-column:1;grid-row:2;max-width:680px;width:100%;margin:auto}}
 @media(max-width:480px){body:has(.setup-steps[hidden]) .setup-shell{padding:28px 16px} .terminal-editor{padding:16px 10px;min-height:235px;gap:9px}.terminal-code,.terminal-lines{font-size:11px}.terminal-titlebar{padding:9px 10px;font-size:11px}.entry-language-tab{flex:1 1 auto;padding-inline:9px}.entry-theme-row{align-items:flex-start;flex-direction:column}.entry-themes{gap:9px}}
 
+
+/* All language windows are visible together. */
+body:has(.setup-steps[hidden]) .setup-shell{padding-top:clamp(28px,4vw,56px);max-width:1420px}
+body:has(.setup-steps[hidden]) .setup-grid{grid-template-columns:minmax(0,1.55fr) minmax(0,.84fr);gap:clamp(28px,5vw,75px)}
+.entry-intro{margin-bottom:12px;font-size:11px}
+.stack-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+.stack-window.theme-sample{display:flex;flex-direction:column;min-width:0;min-height:0;height:auto;margin:0;padding:0;border:1px solid var(--line);border-radius:10px;color:var(--text);background:var(--bg);overflow:hidden;box-shadow:0 9px 25px #0003;transition:border-color .15s}
+.stack-primary{grid-column:1/-1}
+.stack-titlebar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--raised);border-bottom:1px solid var(--line);min-height:35px;white-space:nowrap}
+.stack-controls{display:flex;align-items:center;gap:4px;flex:none}
+.stack-controls b{height:6px;width:6px;border-radius:50%;background:#df7771}
+.stack-controls b:nth-child(2){background:#ddae51}.stack-controls b:nth-child(3){background:#65be86}
+.stack-titlebar strong{font:700 12px var(--mono)}
+.stack-file{font:10px var(--mono);color:var(--muted);overflow:hidden;text-overflow:ellipsis;min-width:0}
+.stack-palettes{display:flex;gap:5px;align-items:center;margin-left:auto;flex:none}
+.stack-swatch{display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;width:21px;height:21px;background:var(--surface);padding:2px;min-width:0}
+.stack-swatch[aria-pressed=true]{border-color:var(--blue);outline:1px solid var(--blue)}
+.stack-swatch .theme-sample{display:block;width:14px;height:14px;margin:0;padding:0;border:1px solid var(--line);border-radius:50%;background:linear-gradient(135deg,var(--bg) 0 49%,var(--blue) 50% 100%)}
+.stack-editor{display:flex;gap:9px;padding:10px 10px 9px;min-height:108px;flex:1;align-items:flex-start}
+.stack-primary .stack-editor{min-height:116px;padding:12px 15px}
+.stack-code,.stack-numbers{font:clamp(10px,.89vw,13px)/1.5 var(--mono);margin:0;color:var(--text);white-space:pre;min-width:0}
+.stack-code{flex:1;overflow:auto;scrollbar-width:thin}.stack-numbers{color:var(--muted);opacity:.7;text-align:right;user-select:none}
+.stack-footer{display:flex;justify-content:space-between;align-items:center;gap:6px;background:var(--surface);border-top:1px solid var(--line);padding:7px 10px;font:10px var(--mono);color:var(--muted)}
+.stack-output{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}.stack-output>span{color:var(--blue)}
+.stack-ready{color:var(--blue);font-weight:700;white-space:nowrap}.stack-planned{white-space:nowrap}
+.stack-note{font-size:11px;color:#aebed4;margin-top:12px}
+@media(max-width:900px){body:has(.setup-steps[hidden]) .setup-grid{grid-template-columns:1fr}}
+@media(max-width:530px){.stack-layout{grid-template-columns:1fr;gap:10px}.stack-primary{grid-column:1}.stack-code,.stack-numbers{font-size:12px}.stack-editor,.stack-primary .stack-editor{min-height:0;padding:12px}.stack-titlebar{min-height:41px}.stack-swatch{width:27px;height:27px}.stack-swatch .theme-sample{width:18px;height:18px}}
 </style>
   <script defer src="theme-catalog.js"></script>
   <script defer src="vendor/supabase.js"></script>
@@ -92,81 +120,80 @@ body:has(.setup-steps[hidden]) .welcome-footer{border-color:#ffffff17;margin-top
     </div>
     <p id="preview-caption" class="muted" aria-live="polite"></p><p class="preview-note">Write C programs, compare output, and review solutions at your own pace.</p>
    </aside>
-   <aside class="entry-showcase" aria-label="Preview CodeZario’s editor">
+   <aside class="entry-showcase" aria-label="Multiple CodeZario language previews">
     <p class="entry-intro">Explore your coding workspace</p>
-    <div id="entryPreview" class="entry-terminal theme-sample" data-theme="midnight">
-     <div class="terminal-titlebar"><div class="terminal-controls" aria-hidden="true"><b></b><b></b><b></b></div><span id="entryFilename">main.c</span><strong id="entryLanguageName">C</strong></div>
-     <div class="terminal-editor"><pre class="terminal-lines" id="entryLineNumbers" aria-hidden="true">1</pre><pre class="terminal-code" id="entryCode"><code></code></pre></div>
-     <div class="terminal-output"><div><small>TERMINAL</small><small>Sample output</small></div><span class="prompt" id="entryCommand">$ ./main</span><span class="result" id="entryResult">Hello, world!</span></div>
+    <div class="stack-layout">
+     <section class="stack-window theme-sample stack-primary" data-theme="midnight" aria-label="C code preview">
+      <div class="stack-titlebar"><div class="stack-controls" aria-hidden="true"><b></b><b></b><b></b></div><strong>C</strong><span class="stack-file">main.c</span><div class="stack-palettes" role="group" aria-label="C colors"><button type="button" class="stack-swatch" data-preview-theme="midnight" aria-label="C: Midnight Black" title="Midnight Black" aria-pressed="true"><span class="theme-sample" data-theme="midnight" aria-hidden="true"></span></button><button type="button" class="stack-swatch" data-preview-theme="ocean" aria-label="C: Deep Ocean" title="Deep Ocean" aria-pressed="false"><span class="theme-sample" data-theme="ocean" aria-hidden="true"></span></button></div></div>
+      <div class="stack-editor"><pre class="stack-numbers" aria-hidden="true">1
+2
+3
+4
+5</pre><pre class="stack-code"><code><span class="code-key">#include</span><span class="code-str"> &lt;stdio.h&gt;</span>
+<span class="code-key">int</span> main(<span class="code-key">void</span>) {
+    printf(<span class="code-str">&quot;Hello, world!\n&quot;</span>);
+    <span class="code-key">return </span><span class="code-num">0</span>;
+}</code></pre></div>
+      <div class="stack-footer"><span class="stack-output"><span aria-hidden="true">&gt;</span> Hello, world!</span><span class="stack-ready">Available now</span></div>
+     </section>
+     <section class="stack-window theme-sample" data-theme="pine" aria-label="Python code preview">
+      <div class="stack-titlebar"><div class="stack-controls" aria-hidden="true"><b></b><b></b><b></b></div><strong>Python</strong><span class="stack-file">main.py</span><div class="stack-palettes" role="group" aria-label="Python colors"><button type="button" class="stack-swatch" data-preview-theme="pine" aria-label="Python: Paper &amp; Pine" title="Paper &amp; Pine" aria-pressed="true"><span class="theme-sample" data-theme="pine" aria-hidden="true"></span></button><button type="button" class="stack-swatch" data-preview-theme="espresso" aria-label="Python: Espresso Mint" title="Espresso Mint" aria-pressed="false"><span class="theme-sample" data-theme="espresso" aria-hidden="true"></span></button></div></div>
+      <div class="stack-editor"><pre class="stack-numbers" aria-hidden="true">1
+2</pre><pre class="stack-code"><code><span class="code-comment"># Your first Python program</span>
+print(<span class="code-str">&quot;Hello, world!&quot;</span>)</code></pre></div>
+      <div class="stack-footer"><span class="stack-output"><span aria-hidden="true">&gt;</span> Hello, world!</span><span class="stack-planned">Preview</span></div>
+     </section>
+     <section class="stack-window theme-sample" data-theme="gold" aria-label="JavaScript code preview">
+      <div class="stack-titlebar"><div class="stack-controls" aria-hidden="true"><b></b><b></b><b></b></div><strong>JavaScript</strong><span class="stack-file">main.js</span><div class="stack-palettes" role="group" aria-label="JavaScript colors"><button type="button" class="stack-swatch" data-preview-theme="gold" aria-label="JavaScript: Graphite Gold" title="Graphite Gold" aria-pressed="true"><span class="theme-sample" data-theme="gold" aria-hidden="true"></span></button><button type="button" class="stack-swatch" data-preview-theme="graphite" aria-label="JavaScript: Graphite Coral" title="Graphite Coral" aria-pressed="false"><span class="theme-sample" data-theme="graphite" aria-hidden="true"></span></button></div></div>
+      <div class="stack-editor"><pre class="stack-numbers" aria-hidden="true">1
+2
+3</pre><pre class="stack-code"><code><span class="code-comment">// Your first JavaScript program</span>
+<span class="code-key">const </span>message = <span class="code-str">&quot;Hello, world!&quot;</span>;
+console.log(message);</code></pre></div>
+      <div class="stack-footer"><span class="stack-output"><span aria-hidden="true">&gt;</span> Hello, world!</span><span class="stack-planned">Preview</span></div>
+     </section>
+     <section class="stack-window theme-sample" data-theme="porcelain" aria-label="C++ code preview">
+      <div class="stack-titlebar"><div class="stack-controls" aria-hidden="true"><b></b><b></b><b></b></div><strong>C++</strong><span class="stack-file">main.cpp</span><div class="stack-palettes" role="group" aria-label="C++ colors"><button type="button" class="stack-swatch" data-preview-theme="porcelain" aria-label="C++: Porcelain Blue" title="Porcelain Blue" aria-pressed="true"><span class="theme-sample" data-theme="porcelain" aria-hidden="true"></span></button><button type="button" class="stack-swatch" data-preview-theme="rose" aria-label="C++: Rose Quartz" title="Rose Quartz" aria-pressed="false"><span class="theme-sample" data-theme="rose" aria-hidden="true"></span></button></div></div>
+      <div class="stack-editor"><pre class="stack-numbers" aria-hidden="true">1
+2
+3
+4
+5</pre><pre class="stack-code"><code><span class="code-key">#include</span><span class="code-str"> &lt;iostream&gt;</span>
+<span class="code-key">int</span> main() {
+    std::cout &lt;&lt; <span class="code-str">&quot;Hello, world!\n&quot;</span>;
+    <span class="code-key">return </span><span class="code-num">0</span>;
+}</code></pre></div>
+      <div class="stack-footer"><span class="stack-output"><span aria-hidden="true">&gt;</span> Hello, world!</span><span class="stack-planned">Preview</span></div>
+     </section>
+     <section class="stack-window theme-sample" data-theme="plum" aria-label="Java code preview">
+      <div class="stack-titlebar"><div class="stack-controls" aria-hidden="true"><b></b><b></b><b></b></div><strong>Java</strong><span class="stack-file">Main.java</span><div class="stack-palettes" role="group" aria-label="Java colors"><button type="button" class="stack-swatch" data-preview-theme="plum" aria-label="Java: Plum Slate" title="Plum Slate" aria-pressed="true"><span class="theme-sample" data-theme="plum" aria-hidden="true"></span></button><button type="button" class="stack-swatch" data-preview-theme="ember" aria-label="Java: Ink &amp; Ember" title="Ink &amp; Ember" aria-pressed="false"><span class="theme-sample" data-theme="ember" aria-hidden="true"></span></button></div></div>
+      <div class="stack-editor"><pre class="stack-numbers" aria-hidden="true">1
+2
+3
+4
+5</pre><pre class="stack-code"><code><span class="code-key">public class </span>Main {
+    <span class="code-key">public static void </span>main(String[] args) {
+        System.out.println(<span class="code-str">&quot;Hello, world!&quot;</span>);
+    }
+}</code></pre></div>
+      <div class="stack-footer"><span class="stack-output"><span aria-hidden="true">&gt;</span> Hello, world!</span><span class="stack-planned">Preview</span></div>
+     </section>
     </div>
-    <div class="entry-language-row" id="entryLanguageTabs" role="group" aria-label="Preview a programming language"></div>
-    <p class="entry-language-status" id="entryLanguageStatus" aria-live="polite">C is available now.</p>
-    <div class="entry-theme-row"><span class="entry-theme-label">Choose your colors</span><div class="entry-themes" id="entryThemes" role="group" aria-label="Preview workspace color palettes"></div></div>
+    <p class="stack-note">C is available now. More languages are planned. Try the two color palettes on each editor.</p>
    </aside>
   </div>
   <footer class="welcome-footer" aria-label="Site information"><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></footer>
  </main>
  <noscript><p>This preview needs JavaScript. <a href="./#study">Open the Study area</a>.</p></noscript>
 <script>
-document.addEventListener('DOMContentLoaded', () => {
- const preview=document.getElementById('entryPreview'), themeList=document.getElementById('entryThemes'), tabs=document.getElementById('entryLanguageTabs');
- const languages=[
- {name:'C',file:'main.c',command:'$ gcc main.c -o main && ./main',available:true,lines:[
- [['key','#include'],['str',' <stdio.h>']],
- [],
- [['key','int'],['',' main('],['key','void'],['',') {']],
- [['','    printf('],['str','"Hello, world!\\n"'],['',');']],
- [['','    '],['key','return '],['num','0'],['',';']],
- [['','}']]]},
- {name:'Python',file:'main.py',command:'$ python main.py',lines:[
- [['comment','# Your first Python program']],
- [],
- [['','print('],['str','"Hello, world!"'],['',')']]]},
- {name:'JavaScript',file:'main.js',command:'$ node main.js',lines:[
- [['comment','// Your first JavaScript program']],
- [],
- [['key','const '],['','message = '],['str','"Hello, world!"'],['',';']],
- [['','console.log(message);']]]},
- {name:'C++',file:'main.cpp',command:'$ g++ main.cpp -o main && ./main',lines:[
- [['key','#include'],['str',' <iostream>']],
- [],
- [['key','int'],['',' main() {']],
- [['','    std::cout << '],['str','"Hello, world!\\n"'],['',';']],
- [['','    '],['key','return '],['num','0'],['',';']],
- [['','}']]]},
- {name:'Java',file:'Main.java',command:'$ java Main.java',lines:[
- [['key','public class '],['','Main {']],
- [['','    '],['key','public static void '],['','main(String[] args) {']],
- [['','        System.out.println('],['str','"Hello, world!"'],['',');']],
- [['','    }']],
- [['','}']]]}
- ];
- function showLanguage(lang,button){
-  const code=document.querySelector('#entryCode code');
-  code.replaceChildren();
-  for(let i=0;i<lang.lines.length;i++){
-   if(i)code.append(document.createTextNode('\n'));
-   for(const [kind,value] of lang.lines[i]){
-    const span=document.createElement('span');if(kind)span.className='code-'+kind;span.textContent=value;code.append(span);
-   }
+document.addEventListener('DOMContentLoaded',()=>{
+  for(const window of document.querySelectorAll('.stack-window')){
+    const buttons=[...window.querySelectorAll('.stack-swatch')];
+    for(const button of buttons)button.addEventListener('click',()=>{
+      window.dataset.theme=button.dataset.previewTheme;
+      for(const b of buttons)b.setAttribute('aria-pressed',String(b===button));
+    });
   }
-  document.getElementById('entryLineNumbers').textContent=lang.lines.map((_,i)=>i+1).join('\n');
-  document.getElementById('entryFilename').textContent=lang.file;
-  document.getElementById('entryLanguageName').textContent=lang.name;
-  document.getElementById('entryCommand').textContent=lang.command;
-  document.getElementById('entryLanguageStatus').textContent=lang.available?'C is available now.':lang.name+' preview · Course coming soon';
-  for(const b of tabs.children)b.setAttribute('aria-pressed',String(b===button));
- }
- for(const lang of languages){
-  const b=document.createElement('button');b.type='button';b.className='entry-language-tab';b.textContent=lang.name;b.setAttribute('aria-pressed','false');b.onclick=()=>showLanguage(lang,b);tabs.append(b);
- }
- showLanguage(languages[0],tabs.firstElementChild);
- if(typeof LAB_THEMES==='undefined')return;
- for(const [id,label] of LAB_THEMES){
-  const b=document.createElement('button');b.type='button';b.className='entry-theme-swatch';b.setAttribute('aria-label','Preview '+label);b.title=label;b.setAttribute('aria-pressed',String(id==='midnight'));
-  const swatch=document.createElement('span');swatch.className='theme-sample';swatch.dataset.theme=id;swatch.setAttribute('aria-hidden','true');b.append(swatch);
-  b.onclick=()=>{for(const other of themeList.children)other.setAttribute('aria-pressed',String(other===b));preview.dataset.theme=id;};themeList.append(b);
- }
 });
 </script>
 </body>
