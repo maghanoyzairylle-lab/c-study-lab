@@ -50,7 +50,7 @@ function setupThemeCards() {
 
 function render(focusHeading = false) {
   stepsList.hidden = step === 0;
-  welcomeExit.href = account && language === 'c' ? './#study' : 'about.html';
+  welcomeExit.href = account && language === 'c' ? './#study' : 'about.html?v=entrance-20261223-r7';
   welcomeExit.textContent = account && language === 'c' ? 'Back to workspace' : 'About CodeZario';
   steps.forEach((entry,index) => {
     if (step === index) entry.setAttribute('aria-current','step');
