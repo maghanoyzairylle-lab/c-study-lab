@@ -145,8 +145,20 @@ function renderPlaygroundLounge() {
  window.scrollTo(0,0);
 }
 
+function courseOrderedTopics(items) {
+ const aliases={'For Loops':9,'While Loops':9,'Do-While Loops':9,'Number Problems':9,'Digit Problems':9,'Nested Loops & Patterns':9,'Functions':7,'Arrays':10,'Strings & functions':4,'Pointers':11,'Structs & arrays':12};
+ const rank=topic=>{
+  const exact=courseLessonOrder.find(index=>studyLessons[index].title===topic);
+  const index=exact===undefined?aliases[topic]:exact;
+  if(index!==undefined)return courseLessonOrder.indexOf(index);
+  if(topic==='Mixed Exam Challenges')return courseLessonOrder.length+1;
+  if(topic==='Finals practice')return courseLessonOrder.length+2;
+  return courseLessonOrder.length+3;
+ };
+ return [...new Set(items.map(item=>item.module))].sort((a,b)=>rank(a)-rank(b));
+}
 function renderUnifiedExerciseControls(){
- const topics=[...new Set(allItems.map(item=>item.module))];
+ const topics=courseOrderedTopics(allItems);
  return '<div class="unified-catalog"><div class="unified-catalog-heading"><div><h2>Lesson exercises</h2><p class="muted">Practise C from beginner to intermediate. Filter by topic or progress.</p></div><button class="quiet" id="addProblem" type="button">Create exercise</button></div><div class="catalog-tools"><label class="search"><span class="sr-only">Search exercises</span><input type="search" id="search" placeholder="Search exercises" autocomplete="off"></label><label class="sr-only" for="topicFilter">Topic</label><select id="topicFilter"><option value="all">All topics</option>'+topics.map(topic=>'<option>'+escape(topic)+'</option>').join('')+'</select><label class="sr-only" for="filter">Exercise status</label><select id="filter"><option value="all">All statuses</option><option>Not started</option><option>In progress</option><option>Complete</option></select><span class="progress-note" id="catalogCount"></span></div><div id="moduleList"></div></div>';
 }
 function initializeUnifiedExercises(topicParam){
