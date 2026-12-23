@@ -67,3 +67,8 @@
   .course-path .language-heading { flex-direction:row; align-items:center; }
 }
 @media(max-width:380px) { .course-backbar { padding-inline:4px; } }
+
+/* Tighter course heading, without moving the full-width Back control. */
+.course-path { padding-top:0; }
+.course-path .language-heading { margin-bottom:22px; }
+@media(max-width:570px) { .course-path { padding-top:4px; } }
