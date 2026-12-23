@@ -75,6 +75,8 @@ allItems.push(...intermediateExercises.map((item, i) => ({
   ...item, track: '122', custom: true, m: finalsModule + 1, i
 })));
 
+allItems.push(...lessonPracticeExercises.map(item=>({...item,module:studyLessons[item.lessonIndex].title})));
+
 const difficulties = ['Beginner', 'Easy', 'Medium', 'Hard', 'Unrated'];
 const difficultyByModule = [
   'BBEEE', 'BBEEM', 'BBEEMMM', 'BEEEMMM', 'EEMMMMM', 'EEEEE',
@@ -222,7 +224,7 @@ function renderCatalog() {
 }
 
 function renderModules() {
-  const visible = matchingItems();
+  const visible = matchingItems().sort(practiceSort);
   get('catalogCount').textContent = visible.length + ' of ' + trackItems().length + ' exercises shown';
   get('moduleList').innerHTML = difficulties.map(level => {
     const items = visible.filter(item => difficulty(item) === level);
@@ -276,7 +278,7 @@ function renderQuestion(item, cases) {
   const examples = samples.map((test, i) => {
     const transcript = test.transcript || formatCaseTranscript(item, test, test.expected);
     return '<figure class="sample-run"><figcaption>Sample run ' + (i + 1) + '</figcaption>' +
-      '<p class="muted sample-input-label">Input</p>' + codeBlock(test.input) +
+      '<p class="muted sample-input-label">Input</p>' + codeBlock(test.input || '(No input)') +
       '<p class="muted sample-input-label">Console example (prompts, typed values, and output)</p>' +
       codeBlock(transcript) + '</figure>';
   }).join('');
@@ -423,7 +425,7 @@ function renderWorkspace(item, battle = false) {
     requirement: (data.score?.file || 'main.c') === (Object.hasOwn(files, data.file) ? data.file : 'main.c') ? data.score?.requirement : undefined, openCases: new Set([0]), subtab: 'tests',
     job: null, terminal: null, dirty: Boolean(data.files)
   };
-  const moduleItems = item ? allItems.filter(x => item.track === '122' ? x.track === '122' : x.module === item.module && !x.track) : [];
+  const moduleItems = item ? allItems.filter(x => item.track === '122' ? x.track === '122' : x.module === item.module && (x.track||'121')==='121') : [];
   const position = moduleItems.findIndex(x => x.id === id);
   view.innerHTML =
     '<section class="workbench' + (isLab ? ' stand-alone' : '') + (battle ? ' battle-workspace' : '') + '" aria-label="C workspace">' +
@@ -436,8 +438,8 @@ function renderWorkspace(item, battle = false) {
       button('Next', 'battleNext', 'primary small') + '</div>' :
       (isLab ? '<a class="back" href="#playground">← Playground languages</a><span class="crumb">C Playground</span>' + button('Show exercises', 'workspaceSidebarToggle', 'quiet small') +
         button('Reset layout', 'resetLayout', 'quiet small') :
-        '<a class="back" href="#language/c/exercises">← Back</a>' + button('Show exercises', 'workspaceSidebarToggle', 'quiet small') + '<span class="crumb">' +
-        escape(item.module + ' / ' + difficulty(item)) + '</span>' +
+        '<div class="exercise-left"><a class="back" href="#language/c/exercises">← Back</a>' + button('Show exercises', 'workspaceSidebarToggle', 'quiet small') + '</div><span class="crumb exercise-title">' +
+        (linkedLesson(item)?'<a href="#lesson/'+linkedLessonIndex(item)+'">'+escape(linkedLesson(item))+'</a>':escape(item.module)) + '</span>' +
         '<div class="workspace-actions" role="group" aria-label="Layout controls">' + button('Scratch Playground', 'tab-playground', 'quiet small') + button('Reset layout', 'resetLayout', 'quiet small') + '</div>')) + '</div>' +
     '<div class="work-layout" id="workLayout"><aside class="workspace-sidebar pane" id="workspaceSidebar" hidden>' +
     '<div class="pane-bar"><h2>Exercises</h2>' + button('Close', 'closeWorkspaceSidebar', 'small quiet') +
@@ -535,7 +537,7 @@ function bindWorkspaceSidebar(w) {
   const paint = () => {
     const query = sidebarState.query.trim().toLowerCase();
     const found = allItems.filter(item => [item.title, item.module, difficulty(item)]
-      .some(text => text.toLowerCase().includes(query)));
+      .some(text => text.toLowerCase().includes(query))).sort(practiceSort);
     get('sidebarItems').innerHTML = difficulties.map(level => {
       const group = found.filter(item => difficulty(item) === level);
       if (!group.length) return '';
@@ -757,9 +759,9 @@ function resizeWorkspaceEditors(w) {
   });
 }
 
-function renderScratchPane() {
+function renderScratchPane(lessonMode = false) {
   return '<section class="pane scratch-pane" id="scratchPane" aria-label="Scratch Playground" hidden>' +
-    '<header class="pane-bar scratch-bar"><div class="scratch-title"><h2>Scratch Playground</h2><span class="scratch-filename">scratch.c</span></div>' +
+    '<header class="pane-bar scratch-bar"><div class="scratch-title"><h2>' + (lessonMode?'Practice':'Scratch Playground') + '</h2><span class="scratch-filename">scratch.c</span></div>' +
     '<span class="editor-meta" id="scratchStatus" hidden></span>' +
     button('Close', 'scratchClose', 'small quiet') + '</header>' +
     '<div class="scratch-body" id="scratchBody"><div class="scratch-editor-area">' +
@@ -769,7 +771,7 @@ function renderScratchPane() {
     '<button type="button" id="scratchReopen" class="quiet small" hidden>Reopen terminal</button>' +
     '</aside></div>' +
     '<footer class="pane-actions scratch-actions">' +
-    button('Run scratch', 'scratchRun', 'quiet') + button('Use in Code', 'scratchTransfer', 'quiet') +
+    button(lessonMode?'Run code':'Run scratch', 'scratchRun', 'quiet') + (lessonMode?'':button('Use in Code', 'scratchTransfer', 'quiet')) +
     '</footer></section>';
 }
 
@@ -795,7 +797,7 @@ function initScratch(w) {
     if (ready) interactiveRun(scratch);
   };
   get('scratchReopen').onclick = () => openTerminal(scratch);
-  get('scratchTransfer').onclick = () => showDialog('Use scratch code in your answer?',
+  if(get('scratchTransfer')) get('scratchTransfer').onclick = () => showDialog('Use scratch code in your answer?',
     '<p>This replaces the exercise’s main.c with your scratch code. Your scratch draft and any other answer files stay available.</p>',
     'Replace main.c', () => {
       w.files['main.c'] = scratch.installEditor.value();
@@ -1127,7 +1129,7 @@ function renderTestCase(w, test, index) {
   return '<article class="case-card"><details data-case="' + index + '"' + (w.openCases.has(index) ? ' open' : '') +
     '><summary><span>' + title + '</span><small class="' + (result ? result.passed ? 'passed' : 'failed' : 'muted') +
     '">' + label + '</small></summary><div class="case-inspector">' +
-    '<h3>Input</h3>' + codeBlock(test.input) +
+    '<h3>Input</h3>' + codeBlock(test.input || '(No input)') +
     '<h3>Your output</h3>' + (actual ? codeBlock(actual) : '<p class="muted">No output</p>') +
     '<h3>Expected console</h3>' + codeBlock(expected) +
     (result?.diagnostic ? '<h3>Diagnostics</h3>' + codeBlock(result.diagnostic) : '') +
@@ -1477,8 +1479,8 @@ function route() {
     for (const runner of [workspace, workspace.scratch]) {
       if (runner?.terminal) request('/api/stop', { id: runner.terminal }).catch(() => {});
     }
-    workspace.scratch?.installEditor.destroy();
-    workspace.installEditor.destroy();
+    workspace.scratch?.installEditor?.destroy();
+    workspace.installEditor?.destroy();
     workspace.solutionEditor?.destroy();
     workspace = null;
   }

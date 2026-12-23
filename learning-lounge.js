@@ -34,6 +34,11 @@ const cStages = [
 ];
 const courseLessonOrder = cStages.flatMap(stage => stage.lessons).filter(index => studyLessons[index]);
 function lessonNumber(index) { return courseLessonOrder.indexOf(index)+1; }
+const lessonPracticeRank = new Map([...new Set(courseLessonOrder.flatMap(i=>studyLessons[i].practice||[]))].map((id,n)=>[id,n]));
+function practiceSort(a,b){ return (lessonPracticeRank.get(a.id)??1e9)-(lessonPracticeRank.get(b.id)??1e9); }
+function linkedLessonIndex(item){return courseLessonOrder.find(i=>studyLessons[i].practice?.includes(item.id));}
+function linkedLesson(item){const index=linkedLessonIndex(item);return index===undefined?'':('Lesson '+lessonNumber(index)+': '+studyLessons[index].title);}
+
 
 
 function courseBadge(course) {
@@ -44,7 +49,7 @@ function courseProgress(items) {
  return {done,total:items.length,percent:items.length?Math.round(done/items.length*100):0};
 }
 function renderLanguageLounge() {
- const items=allItems.filter(x=>!x.custom||x.bundled||x.track==='122');
+ const items=allItems.filter(x=>!x.custom||x.bundled||x.lessonPractice||x.track==='122');
  const p=courseProgress(items);
  const resume=allItems.find(x=>status(x)==='In progress');
  view.innerHTML='<section class="catalog lounge"><div class="lounge-heading"><div><h1>Choose your language.</h1><p class="muted">Learn step by step, practise real code, and build confidence.</p></div>'+
@@ -67,7 +72,7 @@ function renderLanguagePath(id,mode='',topicParam='') {
  }else{
   const exerciseMode = mode === 'exercises';
   const lessonTabs = '<nav class="c-course-tools c-course-tabs" aria-label="C course content"><a class="'+(!exerciseMode?'primary':'quiet')+'" href="#language/c"'+(!exerciseMode?' aria-current="page"':'')+'>Lesson</a><a class="'+(exerciseMode?'primary':'quiet')+'" href="#language/c/exercises"'+(exerciseMode?' aria-current="page"':'')+'>Lesson exercises</a><a class="quiet" href="#battle">C Battle Royal</a><a class="quiet" href="#playground/c">C Playground</a></nav>';
-  view.innerHTML=courseBack+'<section class="catalog lounge course-path">'+intro+lessonTabs+(exerciseMode?renderUnifiedExerciseControls():'<div class="stage-list">'+cStages.map((stage,i)=>'<article class="stage-card'+(stage.planned?' stage-planned':'')+'"><div class="stage-number">'+String(i+1).padStart(2,'0')+'</div><div class="stage-copy"><h2>'+escape(stage.title)+'</h2><p class="muted">'+escape(stage.detail)+'</p>'+(!stage.planned?'<div class="stage-topics">'+cStageTopics(stage)+'</div>':'')+'</div><div class="stage-action">'+(stage.planned?'<span class="language-status">Planned</span>':'<a class="quiet" href="'+stage.link[0]+'">'+escape(stage.link[1])+'</a>')+'</div></article>').join('')+'</div><p class="muted roadmap-footer">Follow the numbered lessons in order. All graded exercises live in the Lesson exercises tab.</p>')+'</section>';
+  view.innerHTML=courseBack+'<section class="catalog lounge course-path">'+intro+lessonTabs+(exerciseMode?renderUnifiedExerciseControls():'<div class="stage-list">'+cStages.map((stage,i)=>'<article class="stage-card'+(stage.planned?' stage-planned':'')+'"><div class="stage-number">'+String(i+1).padStart(2,'0')+'</div><div class="stage-copy"><h2>'+escape(stage.title)+'</h2><p class="muted">'+escape(stage.detail)+'</p>'+(!stage.planned?'<div class="stage-topics">'+cStageTopics(stage)+'</div>':'')+'</div><div class="stage-action">'+(stage.planned?'<span class="language-status">Planned</span>':'<a class="quiet" href="'+stage.link[0]+'">'+escape(stage.link[1])+'</a>')+'</div></article>').join('')+'</div><p class="muted roadmap-footer">Follow the numbered lessons in order. Open each lesson for its matching practice exercises, or browse the full Lesson exercises tab.</p>')+'</section>';
   if(exerciseMode)initializeUnifiedExercises(topicParam);
 
  }
@@ -85,9 +90,21 @@ function renderIndividualLesson(index) {
  const position=courseLessonOrder.indexOf(index);
  const previous=position>0?courseLessonOrder[position-1]:null;
  const next=position>=0&&position+1<courseLessonOrder.length?courseLessonOrder[position+1]:null;
+ const linked=(lesson.practice||[]).map(id=>allItems.find(x=>x.id===id)).filter(Boolean);
+ const practiceLinks=linked.length?'<section class="lesson-matched"><h2>Try it yourself</h2><p class="muted">Practise the concepts from this lesson.</p><div class="lesson-matched-list">'+linked.map((item,i)=>'<a href="#exercise/'+escape(item.id)+'"><span><small>Exercise '+(i+1)+'</small><strong>'+escape(item.title)+'</strong></span><span class="difficulty-group lesson-level" data-level="'+difficulty(item)+'">'+difficulty(item)+'</span><span aria-hidden="true">→</span></a>').join('')+'</div></section>':'';
  const lessonNav='<nav class="lesson-next-prev" aria-label="Move through lessons">'+(previous!==null?'<a class="quiet" href="#lesson/'+previous+'">← Lesson '+lessonNumber(previous)+': '+escape(studyLessons[previous].title)+'</a>':'<span></span>')+(next!==null?'<a class="primary" href="#lesson/'+next+'">Next: Lesson '+lessonNumber(next)+' →</a>':'<a class="primary" href="#language/c">Finish course →</a>')+'</nav>';
  const contents='<nav class="lesson-contents" aria-label="In this lesson"><h2>In this lesson</h2>'+topics.map((topic,i)=>'<button type="button" data-lesson-jump="'+i+'">'+escape(topic.title)+'</button>').join('')+'</nav>';
- view.innerHTML='<nav class="lounge-crumb course-backbar" aria-label="Lesson navigation"><a class="quiet" href="#language/c">← Back to C course</a></nav><section class="catalog lounge lesson-focus"><div class="lounge-heading"><div><p class="lesson-position">Lesson '+lessonNumber(index)+' of '+courseLessonOrder.length+'</p><h1>'+escape(lesson.title)+'</h1><p class="muted">'+escape(lesson.overview)+'</p></div><a class="quiet" href="#lessons">All lessons</a></div>'+goals+'<div class="lesson-reading-layout">'+contents+'<div class="lesson-reading-body">'+topicCards+common+lessonNav+'<p class="lesson-sources muted">Further reading: <a href="https://www.w3schools.com/c/" target="_blank" rel="noopener noreferrer">W3Schools C tutorial</a> · <a href="https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf" target="_blank" rel="noopener noreferrer">WG14 C standard draft</a>. CodeZario explanations and examples are original.</p></div></div></section>';
+ view.innerHTML='<nav class="lounge-crumb course-backbar" aria-label="Lesson navigation"><a class="quiet" href="#language/c">← Back to C course</a></nav><section class="catalog lounge lesson-focus"><div class="lounge-heading"><div><p class="lesson-position">Lesson '+lessonNumber(index)+' of '+courseLessonOrder.length+'</p><h1>'+escape(lesson.title)+'</h1><p class="muted">'+escape(lesson.overview)+'</p></div><button type="button" class="primary" id="lessonPracticeToggle" aria-expanded="false" aria-controls="scratchPane">Practice</button></div>'+ '<div class="lesson-practice-layout" id="lessonPracticeLayout"><div class="lesson-reading-column">'+goals+'<div class="lesson-reading-layout">'+contents+'<div class="lesson-reading-body">'+topicCards+common+practiceLinks+lessonNav+'<p class="lesson-sources muted">Further reading: <a href="https://www.w3schools.com/c/" target="_blank" rel="noopener noreferrer">W3Schools C tutorial</a> · <a href="https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf" target="_blank" rel="noopener noreferrer">WG14 C standard draft</a>. CodeZario explanations and examples are original.</p></div></div></div>'+renderScratchPane(true)+'</div></section>';
+ const owner=workspace={id:'lesson:'+index,item:null,cases:[],lessonPractice:true};
+ const toggle=get('lessonPracticeToggle'), pane=get('scratchPane'),layout=get('lessonPracticeLayout');
+ function setPractice(open){
+  toggle.textContent=open?'Hide practice':'Practice';
+  toggle.setAttribute('aria-expanded',String(open));
+  pane.hidden=!open;layout.classList.toggle('practice-open',open);
+  if(open){request('/api/prewarm').catch(()=>{});initScratch(owner);requestAnimationFrame(()=>owner.scratch?.installEditor.resize());if(matchMedia('(max-width:850px)').matches)pane.scrollIntoView({block:'start'});}
+ }
+ toggle.onclick=()=>setPractice(pane.hidden);
+ get('scratchClose').onclick=()=>{setPractice(false);toggle.focus();};
  view.querySelectorAll('[data-copy-lesson-code]').forEach(button=>button.onclick=async()=>{const topic=topics[Number(button.dataset.copyLessonCode)];try{await navigator.clipboard.writeText(topic.code);button.textContent='Copied';}catch{button.textContent='Select and copy';}});
  view.querySelectorAll('[data-lesson-jump]').forEach(button=>button.onclick=()=>document.getElementById('lesson-topic-'+button.dataset.lessonJump)?.scrollIntoView({behavior:'smooth',block:'start'}));
  window.scrollTo(0,0);
