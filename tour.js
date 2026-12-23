@@ -10,8 +10,8 @@
     const exercisePath = exercise ? lessonExerciseHref(exercise, practiceLesson) : '#language/c/exercises';
     return [
       {path:'#study',selector:'#studyLink',title:'Welcome to CodeZario',body:'Study area is your learning hub. Pick a language, follow its lessons and come back whenever you want.'},
-      {path:'#study',selector:'a[href="#language/c"]',title:'Choose a language',body:'C is ready to learn now. The other language cards show the planned courses. Start by opening the C course.'},
-      {path:'#language/c',selector:'a[href="#lesson/'+courseLessonOrder[0]+'"]',title:'Learn in order',body:'The numbered lessons take you from the basics to more advanced concepts. Each lesson explains a topic before asking you to practice.'},
+      {path:'#study',selector:'#view > .catalog.lounge',whole:true,next:'See C example →',title:'Choose a language',body:'Explore the language cards here and choose any available course. The next steps use C as an example only; you can pick your own language after the tour.'},
+      {path:'#language/c',selector:'#view a[href="#lesson/'+courseLessonOrder[0]+'"]',title:'Learn in order',body:'The numbered lessons take you from the basics to more advanced concepts. Each lesson explains a topic before asking you to practice.'},
       {path:'#lesson/'+practiceLesson,selector:'#lessonPracticeToggle',title:'Practice beside your lesson',body:'Open Practice to write and experiment with C while keeping the lesson visible.'},
       {path:'#lesson/'+practiceLesson,selector:'#scratchRun',prepare:true,title:'Run your own code',body:'Write or paste a program in the Practice editor, then choose Run code. Its output is shown below the editor.'},
       {path:'#lesson/'+practiceLesson+'/practice',selector:'.lesson-matched-list a',title:'Try an exercise',body:'At the end of each hands-on lesson, you’ll find related exercises. Choose one to solve it in the coding workspace.'},
@@ -21,7 +21,7 @@
         {path:exercisePath,selector:'#finish',title:'Finish and save your progress',body:'When you pass the tests, select Finish practice to return to the lesson. Your completed exercise is marked automatically.'}
       ] : []),
       {path:'#language/c',selector:'.c-course-tabs a[href="#battle"]',title:'Challenge yourself',body:'C Battle Royal gives you random coding exercises when you want extra practice.'},
-      {path:'#playground',selector:'a[href="#playground/c"]',title:'Explore freely',body:'Playground is a separate space for trying your own programs without affecting exercise answers.'},
+      {path:'#playground',selector:'#view a[href="#playground/c"]',title:'Explore freely',body:'Playground is a separate space for trying your own programs without affecting exercise answers.'},
       {path:'#study',selector:'#accountMenu > summary',title:'You’re ready to code',body:'Your profile menu lets you change Appearance and replay this walkthrough anytime. Enjoy learning!'}
     ];
   }
@@ -47,7 +47,10 @@
     if (rect) Object.assign(halo.style,{left:rect.left+'px',top:rect.top+'px',width:Math.max(0,rect.right-rect.left)+'px',height:Math.max(0,rect.bottom-rect.top)+'px'});
     const w = card.offsetWidth, h = card.offsetHeight;
     let top = Math.max(margin,(vh-h)/2), left = Math.max(margin,(vw-w)/2);
-    if (rect) {
+    if (rect && steps[index]?.whole) {
+      left=Math.max(margin,vw-w-margin);
+      top=Math.max(margin,vh-h-margin);
+    } else if (rect) {
       const center = (rect.left+rect.right)/2;
       left = Math.max(margin,Math.min(vw-w-margin,center-w/2));
       if(rect.bottom+gap+h<=vh-margin) top=rect.bottom+gap;
@@ -68,14 +71,14 @@
       if(toggle?.getAttribute('aria-expanded')==='false') toggle.click();
     }
     target=document.querySelector(step.selector);
-    target?.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+    target?.scrollIntoView({block:step.whole?'start':'center',inline:'nearest',behavior:'instant'});
     card.querySelector('[data-tour-count]').textContent='STEP '+(index+1)+' OF '+steps.length;
     card.querySelector('h2').textContent=step.title;
     card.querySelector('[data-tour-text]').textContent=step.body;
     card.querySelector('progress').max=steps.length;
     card.querySelector('progress').value=index+1;
     card.querySelector('[data-tour-prev]').disabled=index===0;
-    card.querySelector('[data-tour-next]').textContent=index===steps.length-1?'Done':'Next →';
+    card.querySelector('[data-tour-next]').textContent=index===steps.length-1?'Done':(step.next||'Next →');
     place();schedulePlace();
     card.querySelector('[data-tour-next]').focus({preventScroll:true});
   }
