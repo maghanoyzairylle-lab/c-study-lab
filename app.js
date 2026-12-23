@@ -1446,7 +1446,7 @@ async function interactiveRun(w) {
       if (line) line.disabled = !running;
       if (entry) entry.hidden = !running;
       if (line && !entered && running) { line.focus(); entered = true; }
-      const phase = ({loading:'Loading the C compiler…', compiling:'Compiling the selected C file…', linking:'Linking your program…', running:'Program running. Enter input below if prompted.'})[state.phase] || 'Running…';
+      const phase = ({loading:'Loading the C compiler…', compiling:'Compiling the selected C file…', linking:'Linking your program…', running:'Program running. Type input here if needed.\n'})[state.phase] || 'Running…';
       paintTerminal(w, state.done ? state.transcript + '\n[Program exited: ' + state.exit + ']' : state.transcript || phase);
       if (state.done) {
         addHistory(w, { label: 'Terminal run · ' + selected, summary: 'Exit status ' + state.exit, output: w.consoleOutput, files: snapshot, selectedFile: selected });

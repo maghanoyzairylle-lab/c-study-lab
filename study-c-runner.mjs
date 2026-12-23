@@ -31,7 +31,10 @@ function filesFS(files) {
   if(rows.length>10) throw new Error('Use up to ten files.');
   return Object.fromEntries(rows.map(([name,contents])=>{
     if(!/^[a-zA-Z0-9_-]{1,44}\.[ch]$/.test(name)||typeof contents!=='string'||text.encode(contents).length>MAX_SOURCE) throw new Error('Use short .c and .h filenames and files under 24 KB.');
-    return ['/'+name,{path:name,mode:'string',content:contents,timestamps:{access:clock(),modification:clock(),change:clock()}}];
+    // WASI stdout may be buffered even for a terminal. Initialize unbuffered
+    // output before main, preserving learner source and diagnostic line numbers.
+    const source = name==='main.c' ? '#include <stdio.h>\n__attribute__((constructor)) static void __codezario_unbuffered_stdio(void) { setvbuf(stdout, NULL, _IONBF, 0); }\n#line 1 "main.c"\n' + contents : contents;
+    return ['/'+name,{path:name,mode:'string',content:source,timestamps:{access:clock(),modification:clock(),change:clock()}}];
   }));
 }
 function createJob() {
