@@ -316,3 +316,12 @@
 @media(max-width:520px){.lesson-in-progress{font-size:11px;padding:3px 6px}}
 
 .lesson-core-steps{margin:12px 0 16px;padding:12px;border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:6px;background:var(--raised);color:var(--text)}.lesson-core-steps h3{font-size:15px;margin:0 0 8px}.lesson-core-steps ol{padding-left:20px;margin:0 0 8px}.lesson-core-steps li{margin:5px 0}.lesson-core-steps p{font-size:12px;line-height:1.45;margin:0}
+
+/* Quick previous/next navigation beside the Practice control. */
+.lesson-focus>.lounge-heading{flex-wrap:wrap;align-items:flex-end;gap:16px}
+.lesson-focus>.lounge-heading>div:first-child{flex:1 1 360px;min-width:0}
+.lesson-header-actions,.lesson-header-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.lesson-header-actions{max-width:100%;justify-content:flex-end;margin-inline-start:auto}
+.lesson-header-nav a,.lesson-header-actions>button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 12px;white-space:nowrap;text-decoration:none;font-size:13px}
+@media(max-width:870px){.lesson-focus>.lounge-heading>div:first-child{flex:0 1 auto}.lesson-focus>.lounge-heading{align-items:flex-start}.lesson-header-actions{margin-inline-start:0;justify-content:flex-start;width:100%}}
+@media(max-width:520px){.lesson-header-actions,.lesson-header-nav{gap:6px}.lesson-header-nav a,.lesson-header-actions>button{padding-inline:9px}}

@@ -396,8 +396,12 @@ function renderIndividualLesson(index, focusPractice = false) {
  const nextLabel=reading&&!reading.done?'Mark complete &amp; continue to Lesson ':'Next: Lesson ';
  const lessonNav=(reading?'<p class="muted lesson-reading-completion">'+(reading.done?'Reading complete.':'Mark this reading complete when you’re ready for the next lesson.')+'</p>':'')+
   '<nav class="lesson-next-prev" aria-label="Move through lessons">'+(previous!==null?'<a class="quiet" href="#lesson/'+previous+'">← Lesson '+lessonNumber(previous)+': '+escape(studyLessons[previous].title)+'</a>':'')+(next!==null?'<a class="primary" data-lesson-next href="#lesson/'+next+'">'+nextLabel+lessonNumber(next)+' →</a>':'<a class="primary" href="#language/c">Finish course →</a>')+'</nav>';
+ const headingNav='<nav class="lesson-header-nav" aria-label="Previous and next lesson">'+
+  (previous!==null?'<a class="quiet" id="lessonHeaderPrevious" href="#lesson/'+previous+'" title="'+escape('Lesson '+lessonNumber(previous)+': '+studyLessons[previous].title)+'">← Previous lesson</a>':'')+
+  (next!==null?'<a class="quiet" id="lessonHeaderNext" data-lesson-next href="#lesson/'+next+'" title="'+escape('Lesson '+lessonNumber(next)+': '+studyLessons[next].title)+'">'+(reading&&!reading.done?'Complete &amp; next':'Next lesson')+' →</a>':'<a class="quiet" id="lessonHeaderNext" href="#language/c">Finish course →</a>')+'</nav>';
+ const headingActions='<div class="lesson-header-actions">'+headingNav+(practiceEnabled?'<button type="button" class="primary" id="lessonPracticeToggle" aria-expanded="false" aria-controls="scratchPane">Practice</button>':'')+'</div>';
  const contents='<nav class="lesson-contents" aria-label="In this lesson"><h2>In this lesson</h2>'+topics.map((topic,i)=>'<button type="button" data-lesson-jump="'+i+'">'+escape(topic.title)+'</button>').join('')+'</nav>';
- view.innerHTML='<nav class="lounge-crumb course-backbar lesson-backbar" aria-label="Lesson navigation"><a class="quiet" href="#language/c" aria-label="Back to C course" title="Back to C course">← C course</a></nav><section class="catalog lounge lesson-focus"><div class="lounge-heading"><div><p class="lesson-position">Lesson '+lessonNumber(index)+' of '+courseLessonOrder.length+'</p><h1>'+escape(lesson.title)+'</h1><p class="muted">'+escape(lesson.overview)+'</p></div>'+(practiceEnabled?'<button type="button" class="primary" id="lessonPracticeToggle" aria-expanded="false" aria-controls="scratchPane">Practice</button>':'')+'</div>'+ '<div class="lesson-practice-layout" id="lessonPracticeLayout"><div class="lesson-reading-column">'+goals+'<div class="lesson-reading-layout">'+contents+'<div class="lesson-reading-body">'+topicCards+common+challenge+practiceLinks+renderLessonResources(lesson,index)+lessonNav+'</div></div></div>'+(practiceEnabled?renderScratchPane(true):'')+'</div></section>';
+ view.innerHTML='<nav class="lounge-crumb course-backbar lesson-backbar" aria-label="Lesson navigation"><a class="quiet" href="#language/c" aria-label="Back to C course" title="Back to C course">← C course</a></nav><section class="catalog lounge lesson-focus"><div class="lounge-heading"><div><p class="lesson-position">Lesson '+lessonNumber(index)+' of '+courseLessonOrder.length+'</p><h1>'+escape(lesson.title)+'</h1><p class="muted">'+escape(lesson.overview)+'</p></div>'+headingActions+'</div>'+ '<div class="lesson-practice-layout" id="lessonPracticeLayout"><div class="lesson-reading-column">'+goals+'<div class="lesson-reading-layout">'+contents+'<div class="lesson-reading-body">'+topicCards+common+challenge+practiceLinks+renderLessonResources(lesson,index)+lessonNav+'</div></div></div>'+(practiceEnabled?renderScratchPane(true):'')+'</div></section>';
  if(practiceEnabled){
   const owner=workspace={id:'lesson:'+index,item:null,cases:[],lessonPractice:true};
   const toggle=get('lessonPracticeToggle'),pane=get('scratchPane'),layout=get('lessonPracticeLayout');
@@ -524,11 +528,10 @@ function renderIndividualLesson(index, focusPractice = false) {
   // Restore the learner’s own panel preference without moving reading focus or changing the tour.
   if(!window.CodeZarioTour?.active&&read(visibilityKey,false)===true)setPractice(true,{remember:false,focus:false});
  }
- const nextLink=view.querySelector('[data-lesson-next]');
- if(nextLink&&!linked.length)nextLink.addEventListener('click',()=>{
+ if(!linked.length)view.querySelectorAll('[data-lesson-next]').forEach(nextLink=>nextLink.addEventListener('click',()=>{
   if(window.CodeZarioTour?.active)return;
   const completed=read('codezario.lesson.read.v1',{});completed[index]=true;write('codezario.lesson.read.v1',completed);
- });
+ }));
  view.querySelectorAll('[data-copy-lesson-code]').forEach(button=>button.onclick=()=>copyLessonCode(button,topics[Number(button.dataset.copyLessonCode)].code));
  view.querySelectorAll('[data-copy-local-file]').forEach(button=>button.onclick=()=>copyLessonCode(button,button.closest('.lesson-local-file').querySelector('.lesson-code code').textContent));
  view.querySelectorAll('[data-lesson-jump]').forEach(button=>button.onclick=()=>{

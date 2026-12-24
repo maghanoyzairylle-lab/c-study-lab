@@ -2,6 +2,10 @@
 
 All times below are Philippine time (UTC+8). The history is in newest-first order. A tag is an immutable point-in-time source snapshot, not a claim that every browser or learner scenario was tested. The current site before the multi-review rebuild was deployed successfully.
 
+## 2026-12-24: Quick lesson navigation
+
+- Previous and Next lesson controls now appear alongside Practice at the top; the bottom links remain for learners finishing a reading. The tutorial points directly to the header Next lesson control.
+
 ## 2026-12-24: Remember lesson Practice visibility
 
 - Practice stays open for that lesson when returning from an exercise or reloading. Explicitly hiding it is remembered, and tutorial previews never alter the learner’s preference or saved code.
