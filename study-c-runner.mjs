@@ -9,6 +9,32 @@ const pendingBatch = new Set();
 let sysroot;
 // Small in-page cache keyed by exact source and header contents. Never cache failed compilations.
 const compiledPrograms = new Map();
+// Fetch the two large compiler modules before starting their CPU deadline.
+const compilerAssets = new Map();
+async function loadCompilerAsset(job, url) {
+  if (compilerAssets.has(url)) return compilerAssets.get(url);
+  const previous = job.phase;
+  job.phase = 'loading';
+  const controller = new AbortController();
+  job.cancelLoad = () => controller.abort();
+  const timer = setTimeout(() => controller.abort(), 300_000);
+  try {
+    const response = await fetch(url, {signal:controller.signal});
+    if (!response.ok) throw new Error('Compiler download returned HTTP ' + response.status + '.');
+    const data = await response.blob();
+    if (job.stopped) throw new Error(job.reason);
+    const binary = data.type === 'application/wasm' ? data : new Blob([data], {type:'application/wasm'});
+    compilerAssets.set(url,binary);
+    job.phase = previous;
+    return binary;
+  } catch (error) {
+    if (job.stopped) throw new Error(job.reason);
+    throw new Error('The compiler download did not finish. Check your connection and try again.');
+  } finally {
+    clearTimeout(timer);
+    job.cancelLoad = null;
+  }
+}
 const CACHE_LIMIT = 4;
 const CACHE_MAX_BYTES = 8 * 1024 * 1024;
 function cachedProgram(key) {
@@ -74,7 +100,7 @@ function write(job, key, chunk) {
 }
 function snapshot(job) {
   return { output:job.output, diagnostic:plainTerminalText(job.diagnostic), transcript:plainTerminalText(job.transcript),
-    done:job.done, exit:job.exit, phase:job.phase };
+    done:job.done, exit:job.exit, phase:job.phase, outcome:job.outcome };
 }
 async function consumeInput(job, host, eof) {
   const view=new DataView(host.stdinBuffer);
@@ -95,14 +121,15 @@ async function one(job, command, fs, seconds, inputMode) {
   try {
     const target=command.fsPath
       ? (blob=URL.createObjectURL(new Blob([fs[command.fsPath].content],{type:'application/wasm'})))
-      : command.binaryURL;
+      : (blob=URL.createObjectURL(await loadCompilerAsset(job,command.binaryURL)));
+    if(job.stopped) throw new Error(job.reason);
     const host=job.host=new WorkerHost(target,{
       args:[command.binaryName,...(command.args||[])],env:{},fs,isTTY:inputMode==='interactive',
       stdout:chunk=>write(job,inputMode?'output':'diagnostic',chunk),
       stderr:chunk=>write(job,'diagnostic',chunk)
     });
     const run=host.start();
-    const deadline=setTimeout(()=>stop(job, 'Time limit reached.'),seconds*1000);
+    const deadline=setTimeout(()=>stop(job, inputMode ? 'Time limit reached.' : 'Compiler preparation timed out. Try again.'),seconds*1000);
     if(inputMode) void consumeInput(job,host,inputMode==='batch').catch(()=>{});
     try { return await run; }
     finally { clearTimeout(deadline); if(job.host===host) job.host=null; }
@@ -120,7 +147,7 @@ async function execute(job, files, inputMode, filename) {
       job.phase='loading';
       const base=await Promise.race([system(),new Promise((_,reject)=>{
         job.cancelLoad=()=>reject(new Error(job.reason));
-        job.loadTimer=setTimeout(()=>reject(new Error('The compiler download did not finish. Try again.')),25000);
+        job.loadTimer=setTimeout(()=>reject(new Error('The compiler download did not finish. Check your connection and try again.')),90000);
       })]).finally(()=>{
         clearTimeout(job.loadTimer);
         job.cancelLoad=null;
@@ -153,7 +180,14 @@ async function execute(job, files, inputMode, filename) {
     job.exit=job.reason?.includes('Time limit')?124:1;
     const message=job.reason||error?.message||'Compiler failed.';
     job.diagnostic+=message+'\n'; job.transcript+='\n'+message+'\n';
-  } finally {job.phase='done';job.done=true;job.ended=Date.now();}
+  } finally {
+    if (job.reason === 'Stopped.') job.outcome = 'stopped';
+    else if (job.exit === 0) job.outcome = 'exit';
+    else if (job.phase === 'running') job.outcome = 'runtime';
+    else if (!job.stopped && ['compiling', 'linking'].includes(job.phase)) job.outcome = 'compile';
+    else job.outcome = 'unavailable';
+    job.phase='done';job.done=true;job.ended=Date.now();
+  }
 }
 async function request(path, body={}) {
   if(path==='/api/status') return {interactive:available()};

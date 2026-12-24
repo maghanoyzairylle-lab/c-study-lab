@@ -65,30 +65,30 @@ studyLessons.splice(0, studyLessons.length, ...[
   },
   {
     "title": "C syntax and program structure",
-    "overview": "Now that you have seen a first program, learn what the punctuation and words mean. Then practise statements, variables, and comments one step at a time.",
+    "overview": "You’ve run a short program. Now give a number a name, update its value and print it.",
     "goals": [
-      "Write a complete C program",
-      "Use comments, variables and constants",
-      "Understand statements and blocks"
+      "Recognize instructions and blocks",
+      "Give a whole number a name and print it",
+      "Update a value and add a comment"
     ],
     "topics": [
       {
         "title": "Headers and main",
-        "body": "**Syntax** means the writing rules of a language. A **header** tells C about tools the program can use. This example includes <stdio.h> for printf. A **function** is a named group of instructions. C starts this program in main. Follow the line guide from the header to the closing brace.",
+        "body": "C starts this program with the instructions inside `main`. A named group of instructions like `main` is a **function**. The line with `#include <stdio.h>` lets the compiler recognize `printf`. A file such as `stdio.h`, which describes tools you can use, is a **header**.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    printf(\"Ready!\\n\");\n    return 0;\n}",
         "output": "Ready!",
         "lineNotes": [
-          "Include the printing tools. This line makes printf available. You can keep it at the top for now; we will learn headers later.",
-          "A blank line makes the code easier to read. It does not give the computer a new instruction.",
-          "Start the program here. main is the starting place. int means it returns a whole number when it finishes. void inside the parentheses means main receives no starting information in this example. The { opens its group of instructions.",
-          "printf prints Ready!; \\n moves the next output to a new line. The semicolon ends the print instruction.",
-          "Finish main and report that it ran normally by returning the number 0.",
-          "The closing brace tells C that the main group of instructions is finished."
+          "Make `printf` available to the program.",
+          "Add a blank line to make the sections easy to see.",
+          "Begin `main`. The `{` opens its group of instructions.",
+          "Print Ready! and start a new line. The semicolon ends the instruction.",
+          "Report that the program finished normally.",
+          "Close `main` with `}`."
         ]
       },
       {
         "title": "Statements and blocks",
-        "body": "**Statement:** An instruction that performs a job. A print instruction such as `printf(\"Start\\n\");` ends with a semicolon. The computer follows one statement, then the next. **Block:** A group of instructions inside `{` and `}`. Spaces and indentation make blocks easier to read; the braces mark where they begin and end. Some C statements, such as an if block, do not need a separate semicolon after the closing brace.",
+        "body": "A **statement** is an instruction, such as `printf(\"Start\\n\");`. A **block** groups instructions between `{` and `}`. Lines are often moved in from the left to show which block they’re in. The braces tell C where the block begins and ends.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    printf(\"Start\\n\");\n    {\n        printf(\"Inside the block\\n\");\n    }\n    printf(\"Finish\\n\");\n    return 0;\n}",
         "output": "Start\nInside the block\nFinish",
         "lineNotes": [
@@ -106,7 +106,7 @@ studyLessons.splice(0, studyLessons.length, ...[
       },
       {
         "title": "Variables and identifiers",
-        "body": "A **variable** is a named place to store a value. In `int score = 75;`, `int` is the type for a whole number, `score` is its name and 75 is its starting value. Assignment in `score = score + 5;` reads the old score, adds 5 and stores 80. A `const` declaration such as `const int maximum = 100;` prevents reassignment through that name. C distinguishes `score` from `SCORE`.",
+        "body": "A **variable** is a named place to store a value. Start with `int score = 75;`: `int` means whole number, `score` is its name (an **identifier**), and 75 is the starting value. Creating a variable is called a **declaration**. Try reading only that line first. Next, `score = score + 5;` reads 75, adds 5 and stores 80 in the same place. In C, `=` means store the value on its right in the name on its left, not mathematical equality. This is called **assignment**. Finally, `const` marks a value kept fixed; the two `%d` spots in `printf` print the two whole numbers from left to right. Trace the score before and after the change.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    const int maximum = 100;\n    int score = 75;\n    score = score + 5;\n    printf(\"%d of %d\\n\", score, maximum);\n    return 0;\n}",
         "output": "80 of 100",
         "lineNotes": [
@@ -123,11 +123,11 @@ studyLessons.splice(0, studyLessons.length, ...[
       },
       {
         "title": "Comments and compiler messages",
-        "body": "A **comment** explains something to a reader. `//` starts a comment through the end of the line. `/* ... */` can enclose several lines. For example, place `// The starting balance is in pesos.` above the balance declaration to record its unit. Comments leave program output unchanged."
+        "body": "A **comment** is a note for the person reading the code. Start a one-line comment with `//`, for example `// The amount is in pesos.`. The compiler skips the note and the program’s output stays the same."
       },
       {
         "title": "Multiple variables",
-        "body": "You can create more than one variable. Imagine a bus with four seats and three people sitting down. `seats` stores 4; `occupied` stores 3. Subtract occupied from seats and store the answer in empty. Then print empty. Make a prediction before running the code.",
+        "body": "A bus has four seats and three are occupied. Store 4 as `seats` and 3 as `occupied`. Subtract the two to get `empty`. Before looking at the output, predict how many seats are empty.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    int seats = 4;\n    int occupied = 3;\n    int empty = seats - occupied;\n    printf(\"Empty: %d\\n\", empty);\n    return 0;\n}",
         "output": "Empty: 1",
         "lineNotes": [
@@ -144,11 +144,11 @@ studyLessons.splice(0, studyLessons.length, ...[
       }
     ],
     "mistakes": [
-      "Forgetting a semicolon or closing brace.",
-      "Using an uninitialized local variable.",
-      "Changing a variable name's capitalization."
+      "Use the same capitalization every time you refer to a name such as `score`.",
+      "Give a variable a value before trying to print it.",
+      "Finish each `printf` instruction with `;`."
     ],
-    "challenge": "Write a program that subtracts a 40-peso expense from a 200-peso balance.",
+    "challenge": "The score example starts with `score = 75`. If you change `score = score + 5;` to `score = score + 10;`, what will the program print?",
     "practice": [
       "lp-1-1",
       "lp-1-2",
@@ -161,24 +161,29 @@ studyLessons.splice(0, studyLessons.length, ...[
         "title": "W3Schools: C syntax",
         "url": "https://www.w3schools.com/c/c_syntax.php"
       }
-    ]
+    ],
+    "selfCheck": {
+      "question": "The score example starts with `score = 75`. If you change `score = score + 5;` to `score = score + 10;`, what will the program print?",
+      "answer": "`85 of 100`",
+      "explanation": "C reads the old score, adds 10 and saves 85 into `score`. The value named `maximum` stays 100."
+    }
   },
   {
     "title": "Input and output",
-    "overview": "Until now, your programs have used values you wrote into the code. Input lets someone enter their own value while the program is running; output is the information shown back to them.",
+    "overview": "Let someone type a value while the program runs. Read one whole number, then try decimals, letters and two numbers.",
     "goals": [
-      "Understand input, processing and output",
-      "Prompt for and read whole numbers, decimals and one character",
-      "Match format specifiers and understand whitespace"
+      "Read a whole number into a variable",
+      "Match the code for a whole number, decimal or character",
+      "Tell typed input, prompts and program output apart"
     ],
     "topics": [
       {
         "title": "Input, processing and output",
-        "body": "**Input** is data a program receives, such as a typed number. **Processing** is the work it does with that data. **Output** is the text it writes. `scanf` reads from standard input, usually the keyboard in Practice. `printf` writes to **standard output**, often called **stdout**."
+        "body": "Think of a calculator. The number you type is **input**. What the calculator does with that number is its work. The answer it shows is **output**. In C, use `scanf` to read what you type and `printf` to show a result."
       },
       {
         "title": "Printing text and numbers",
-        "body": "To show text, put it inside quotation marks in `printf`. To show a whole number, use `%d` where you want the number to appear, then provide the variable after the text. `\\n` starts a new line. To show an actual percent sign, use `%%`. Run this example to see the difference.",
+        "body": "Place words inside the double quotes in `printf`. To print a whole number, put `%d` where the number should appear. After the quotes, name the variable that holds the number. Use `\\n` to start a new line and `%%` to display one percent sign.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    int completed = 8;\n    printf(\"Completed: %d\\n\", completed);\n    printf(\"Progress: 80%%\\n\");\n    return 0;\n}",
         "output": "Completed: 8\nProgress: 80%",
         "lineNotes": [
@@ -194,28 +199,34 @@ studyLessons.splice(0, studyLessons.length, ...[
       },
       {
         "title": "Reading with scanf",
-        "body": "`scanf(\"%d\", &age)` asks for one decimal integer. The `&` gives scanf the address where it should store the result. `scanf` returns the number of assignments it made. In `if (...)`, the braces run when the condition inside parentheses is true. Here `!= 1` means the read assigned fewer values than required, so the program exits before using age. `%d` can match a numeric prefix, so `18years` may assign 18. Use representable integers for this example and visit Debugging for full-line checks.",
-        "code": "#include <stdio.h>\n\nint main(void) {\n    int age;\n    printf(\"Enter age: \");\n    if (scanf(\"%d\", &age) != 1) {\n        printf(\"Invalid input\\n\");\n        return 1;\n    }\n    printf(\"Age: %d\\n\", age);\n    return 0;\n}",
+        "body": "Load the full example into **Practice**, run it and type `18` when asked. First, follow just the three important instructions below. The complete program also has a safety check that stops a failed read. You can learn that check later in Conditions; you do not need to understand it to try valid input now.",
+        "coreSteps": ["Create: `int age;` makes a place for a whole number.", "Read: `scanf(\"%d\", &age)` reads a whole number. `&age` tells C where to save it.", "Print: `printf(\"Age: %d\\n\", age);` displays the saved number."],
+        "code": "#include <stdio.h>\n\nint main(void) {\n    int age;\n    printf(\"Enter age: \");\n    int readCount = scanf(\"%d\", &age);\n\n    /* Safety check for a failed read */\n    if (readCount != 1) {\n        printf(\"Invalid input\\n\");\n        return 1;\n    }\n\n    printf(\"Age: %d\\n\", age);\n    return 0;\n}",
         "output": "Enter age: Age: 18\n",
         "input": "18\n",
         "lineNotes": [
-          "Make printf and scanf available.",
-          "A blank line for readability.",
-          "Begin main.",
-          "Make a whole-number variable called age; it will receive the user's input.",
-          "Show a message telling the user what to type.",
-          "Try to assign one integer to age. Enter the block if scanf reports fewer than one assignment.",
-          "Print the message for an input that scanf could not assign.",
-          "End early with an error code.",
-          "End the safety block.",
-          "Show the value stored in age.",
-          "Finish successfully.",
-          "Close main."
-        ]
+          "Make `printf` and `scanf` available.",
+          "Leave a blank line before the instructions.",
+          "Begin the main group of instructions.",
+          "Make a place named `age` to store a whole number.",
+          "Ask the person running the program to type an age.",
+          "Read one whole number into `age`. Save the count of values stored so the safety check can use it.",
+          "Leave a blank line before the safety check.",
+          "This note marks the safety check. Focus first on reading and printing the number.",
+          "`!= 1` means the count was not one. If the read failed, run the instructions in the braces.",
+          "Print a message explaining that the read failed.",
+          "Stop the program before it tries to print an unset value. A result of 1 signals an error.",
+          "Close the safety check.",
+          "Leave a blank line before printing the result.",
+          "Print the value stored in `age`.",
+          "Finish normally.",
+          "Close `main`."
+        ],
+        "safetyNote": "`scanf` reports how many values it successfully stored. Here the program expects one. If `readCount != 1`, it reports a failed read and stops before using `age`. This is a preview of `if` in Conditions. Use small whole numbers in this lesson. `%d` can read 18 from `18years`, and a number too large for `int` is unsafe to read with `%d`. Debugging shows how to check the whole line."
       },
       {
         "title": "Format specifiers",
-        "body": "**Format specifiers** are small codes beginning with `%`. They tell C which kind of value to read or print. `%d` means a whole number; `%c` means one character. For a decimal number stored as double, read with `%lf` and print with `%f`. Use `%.2f` to print two digits after the decimal point.",
+        "body": "The small codes that begin with `%` tell C what kind of value to read or print. They’re called **format specifiers**. A number such as 12.346 can go in a `double`. Read it with `%lf`. Print it with `%.2f` to get two digits after the decimal point. Here the output is 12.35.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    double price;\n    printf(\"Enter price:\\n\");\n    if (scanf(\"%lf\", &price) != 1)\n        return 1;\n    printf(\"Price: %.2f\\n\", price);\n    return 0;\n}",
         "output": "Enter price:\nPrice: 12.35\n",
         "input": "12.346\n",
@@ -234,7 +245,7 @@ studyLessons.splice(0, studyLessons.length, ...[
       },
       {
         "title": "Reading a single character",
-        "body": "A `char` variable holds one character like A or 7. `%c` reads one character. The space before `%c` tells scanf to skip any leftover spaces or newlines. Try typing your initial in the output panel. We will learn how to read whole words later.",
+        "body": "A `char` stores one character, such as `Z` or `7`. `%c` reads one character. The leading space in `\" %c\"` lets C skip spaces, tabs or line breaks before that character. Try typing a space followed by your initial.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    char initial;\n    printf(\"Enter one letter:\\n\");\n    if (scanf(\" %c\", &initial) != 1)\n        return 1;\n    printf(\"Initial: %c\\n\", initial);\n    return 0;\n}",
         "input": "Z\n",
         "output": "Enter one letter:\nInitial: Z\n",
@@ -253,11 +264,11 @@ studyLessons.splice(0, studyLessons.length, ...[
       },
       {
         "title": "Exact output and prompts",
-        "body": "A **prompt** is text the program prints to ask for input. It counts as stdout. The Practice panel can show typed input on the screen as **echo**. Only text written by the program belongs in expected stdout. In the age example, after you type 18, a terminal can show `Enter age: 18` on one line and `Age: 18` on the next. The program itself prints `Enter age: Age: 18` followed by a newline. For graded exercises, add prompts only when the required output shows them."
+        "body": "A **prompt** is text the program writes to ask for input. It counts as program output. Practice often also displays what you typed, called **echo**. In the age example, Practice can show `Enter age: 18` and then `Age: 18`. The program itself writes `Enter age: ` followed by `Age: 18` on the same line. The typed 18 and the Enter key made the line break in the displayed conversation. In Practice, type input yourself. Check code supplies the test input automatically. For graded answers, print prompts only if the task asks for them."
       },
       {
         "title": "Read two integers in one call",
-        "body": "Each `%d` reads one integer and uses one address. The first goes into `a`, the second into `b`. The space between conversions accepts whitespace including spaces, tabs or newlines. Check for two assignments before printing. Enter `12 5` or enter 12 and 5 on successive lines. This example prints one result line with the numbers in input order.",
+        "body": "The first `%d` reads into `a` and the second reads into `b`. Try `12 5` on one line or enter 12 and 5 on separate lines. The program prints the two values on one line. The `!= 2` safety check stops the program if fewer than two values were stored.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    int a, b;\n    if (scanf(\"%d %d\", &a, &b) != 2)\n        return 1;\n    printf(\"%d %d\\n\", a, b);\n    return 0;\n}",
         "input": "12 5\n",
         "output": "12 5\n",
@@ -275,11 +286,11 @@ studyLessons.splice(0, studyLessons.length, ...[
       }
     ],
     "mistakes": [
-      "Using the wrong scanf format.",
-      "Forgetting & on scalar inputs.",
-      "Adding extra text that the test did not request."
+      "Place `&` before a single number or character variable in `scanf`, as in `&age`.",
+      "Press Enter after you type into Practice.",
+      "Print the result the exercise asks for. Add a prompt only when the exercise asks for one."
     ],
-    "challenge": "Read two integers and print Sum: followed by their total.",
+    "challenge": "In the last example, type `12` and press Enter, then type `5` and press Enter. What single line does the program print?",
     "practice": [
       "lp-2-1",
       "lp-2-2",
@@ -296,7 +307,12 @@ studyLessons.splice(0, studyLessons.length, ...[
         "title": "cppreference: scanf and its return value",
         "url": "https://en.cppreference.com/c/io/fscanf"
       }
-    ]
+    ],
+    "selfCheck": {
+      "question": "In the last example, type `12` and press Enter, then type `5` and press Enter. What single line does the program print?",
+      "answer": "`12 5`",
+      "explanation": "`scanf` stores the two numbers in order even across a line break. The single space in `printf` puts the two numbers on one line."
+    }
   },
   {
     "title": "Operators",
@@ -727,20 +743,20 @@ studyLessons.splice(0, studyLessons.length, ...[
   },
   {
     "title": "Types and conversion",
-    "overview": "Different kinds of information need different storage. A score is a whole number, a price can include a decimal point, and an initial is one character. C calls these kinds of values data types. Build from these familiar examples to conversion and range.",
+    "overview": "A count of seats, a price and a letter need different kinds of storage. Learn how to choose the type and keep the decimal part of a result.",
     "goals": [
-      "Choose integer, floating-point and character types",
-      "Use casts and constants",
-      "Avoid overflow and truncated averages"
+      "Choose a type for a whole number, decimal or character",
+      "Try division with whole numbers and with a decimal",
+      "Recognize when a large result needs a wider type"
     ],
     "topics": [
       {
         "title": "Integer types and sizes",
-        "body": "A **type** describes the kind of value a variable holds and the operations it supports. `int` stores whole numbers. `short`, `long` and `long long` provide different minimum ranges, and the actual ranges depend on the implementation. **Unsigned** integer types store nonnegative values and arithmetic wraps within their range. `sizeof` gives the size in C bytes. A `char` always occupies one C byte, which holds at least eight bits."
+        "body": "A **type** tells C what kind of value you want to store. Use `int` for a whole number, such as the 4 in `int seats = 4;`. Every type has a smallest and largest value it can store. You’ll see `long long` below for a result that can be much larger."
       },
       {
         "title": "Decimals, characters and booleans",
-        "body": "`double` holds a floating-point value such as 7.5. `char` can hold a character such as 'Z'. In C11, `<stdbool.h>` supplies the name `bool` and the values `true` and `false`. Use 0 or 1 for the active field here. The expression `activeInput != 0` compares with zero to make the Boolean value.",
+        "body": "Use `double` for a value with a fraction, such as 7.5. Use `char` for one character, such as `'Z'`. For a setting that’s either on or off, `bool` can hold true or false. In the sample, 1 means active and 0 means inactive. Read the three declarations first and trace where `Z`, `7.5` and `1` go.",
         "code": "#include <stdio.h>\n#include <stdbool.h>\n\nint main(void) {\n    double distance;\n    char initial;\n    int activeInput;\n    printf(\"Enter initial, distance and active (0 or 1):\\n\");\n    if (scanf(\"%c %lf %d\", &initial, &distance, &activeInput) != 3)\n        return 1;\n    bool active = activeInput != 0;\n    printf(\"%c %.1f %d\\n\", initial, distance, active);\n    return 0;\n}",
         "output": "Enter initial, distance and active (0 or 1):\nZ 7.5 1\n",
         "input": "Z 7.5 1\n",
@@ -759,11 +775,12 @@ studyLessons.splice(0, studyLessons.length, ...[
           "Print Z, the distance to one decimal place, and the Boolean as 0 or 1.",
           "Finish main successfully.",
           "Close main."
-        ]
+        ],
+        "safetyNote": "In C11, `<stdbool.h>` supplies `bool`, `true` and `false`. The expression `activeInput != 0` asks whether the input is different from zero. Its result is true for 1 and false for 0. The read check stops early if `scanf` stores fewer than three values."
       },
       {
         "title": "Implicit and explicit conversion",
-        "body": "Use 11 and 4 to compare the two calculations. `sum / count` divides two integers and yields 2. Saving that result to a `double` converts 2 to 2.00 after the division. A **cast** is an explicit conversion. In `(double)sum / count`, the cast converts 11 before division, giving 2.75. For this example use a sum from -100 to 100 and a count from 1 to 100.",
+        "body": "`/` means divide. With two whole-number values, `11 / 4` gives 2 because C drops the fraction. Putting that 2 into a `double` afterwards only changes how it’s stored. To keep the fraction, write `(double)sum / count`. This converts the 11 before the division and gives 2.75. A conversion you request with `(double)` is called a **cast**. Try `11 4` before changing the two values.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    int sum, count;\n    printf(\"Enter sum and nonzero count:\\n\");\n    if (scanf(\"%d %d\", &sum, &count) != 2)\n        return 1;\n    if (count == 0)\n        return 1;\n    double wrong = sum / count;\n    double average = (double)sum / count;\n    printf(\"%.2f %.2f\\n\", wrong, average);\n    return 0;\n}",
         "output": "Enter sum and nonzero count:\n2.00 2.75\n",
         "input": "11 4\n",
@@ -782,11 +799,12 @@ studyLessons.splice(0, studyLessons.length, ...[
           "Show both results to two decimal places.",
           "Finish main successfully.",
           "Close main."
-        ]
+        ],
+        "safetyNote": "Use a sum from -100 to 100 and a count from 1 to 100 in this example. The first safety check stops if the two values were not read. The second stops if `count == 0`, which means count is equal to zero. Division by zero is unsafe."
       },
       {
         "title": "Constants, range, and overflow",
-        "body": "**Range** means the smallest through largest values a type can store. Signed integer arithmetic that exceeds that range has **undefined behavior**. These products can reach one trillion, so the example uses `long long` and checks that both values lie from -1000000 through 1000000. The check assumes the typed integers already fit in `long long`. Debugging shows how to parse text that might exceed the type itself.",
+        "body": "A type’s **range** is the set of values it can store. The sample multiplies 100000 by 100000. The answer is 10000000000, which is too large for an `int` on many systems. The example uses `long long` for both inputs and the result so the multiplication has enough room. It also shows `const int limit = 100`, a whole-number value kept fixed.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    const int limit = 100;\n    long long a, b;\n    printf(\"Enter two numbers from -1000000 to 1000000:\\n\");\n    if (scanf(\"%lld %lld\", &a, &b) != 2)\n        return 1;\n    if (a < -1000000 || a > 1000000 || b < -1000000 || b > 1000000)\n        return 1;\n    long long big = a * b;\n    printf(\"%d %lld\\n\", limit, big);\n    return 0;\n}",
         "output": "Enter two numbers from -1000000 to 1000000:\n100 10000000000\n",
         "input": "100000 100000\n",
@@ -805,19 +823,20 @@ studyLessons.splice(0, studyLessons.length, ...[
           "Print the int with %d and the long long with %lld.",
           "Finish main successfully.",
           "Close main."
-        ]
+        ],
+        "safetyNote": "Enter whole numbers from -1000000 to 1000000. In the range check, `||` means “or.” Any out-of-range input stops the program before multiplication. The check assumes the text already fits in `long long`. To handle unchecked text that might be too large for a type, use the full-line technique in Debugging."
       },
       {
         "title": "Matching types to formats",
-        "body": "Read and print an `int` with `%d`, `unsigned int` with `%u`, `long long` with `%lld` and `size_t` with `%zu`. `size_t` is the unsigned type returned by `sizeof`. Use `%c` for one character and `%s` for a string. Read into a `double` with `%lf` and print it with `%f` or `%.2f`. Printing can round the display while leaving the stored value unchanged."
+        "body": "Start with the common pairs. Use `%d` for an `int` and `%c` for a `char`. For a `double`, read with `%lf` and print with `%f` or `%.2f`. A larger whole-number type such as `long long` uses `%lld`. For reference, `%u` is for `unsigned int`, `%zu` is for `size_t` and `%s` is for text. Printing with fewer digits can change the display while leaving the stored value as it was."
       }
     ],
     "mistakes": [
-      "Casting after integer division.",
-      "Assuming every int is four bytes.",
-      "Letting a signed intermediate calculation overflow."
+      "Putting `(double)` around the result after the whole-number division is already finished.",
+      "Using the same printing code for every type. For example, use `%lld` for `long long`.",
+      "Assuming `int` can hold any whole number."
     ],
-    "challenge": "Average 1, 2 and 2 to two decimal places without integer truncation.",
+    "challenge": "Predict the results of `1 / 4` and `(double)1 / 4`. What changes when the first number is converted before the division?",
     "practice": [
       "lp-6-1",
       "lp-6-2",
@@ -828,7 +847,12 @@ studyLessons.splice(0, studyLessons.length, ...[
         "title": "W3Schools: C data types",
         "url": "https://www.w3schools.com/c/c_data_types.php"
       }
-    ]
+    ],
+    "selfCheck": {
+      "question": "Predict the results of `1 / 4` and `(double)1 / 4`. What changes when the first number is converted before the division?",
+      "answer": "`1 / 4` gives `0`. `(double)1 / 4` gives `0.25`.",
+      "explanation": "With two whole numbers, C drops the fractional part. Converting one number to `double` first lets C keep the fraction."
+    }
   },
   {
     "title": "Functions",
@@ -2588,110 +2612,111 @@ studyLessons.splice(0, studyLessons.length, ...[
   },
   {
     "title": "Introduction to C programming",
-    "overview": "Start with the difference between the instructions you write and the program you run. Read one six-line C example and predict the message it displays.",
+    "overview": "Start with a set of directions you already understand. Then see how three words in a C program become a message on the screen.",
     "goals": [
-      "Understand what a program and the C language are",
-      "Recognize things people build with C",
-      "Explain why C is useful and how it differs from C++",
-      "See what a small C program looks like"
+      "Explain what a program is",
+      "Spot the message in a short C program",
+      "Know what you’ll do in your first Practice run"
     ],
     "topics": [
       {
         "title": "What is a program?",
-        "body": "Imagine giving someone directions to make a sandwich: get bread, add filling, and put the slices together. A computer needs instructions in a similar way. A **program** is a list of instructions a computer follows. The act of writing those instructions is programming."
+        "body": "Imagine showing someone how to make a sandwich. Get two slices of bread, add the filling, then put the slices together. The order matters. A **program** gives a computer instructions to follow in the same way. Writing those instructions is **programming**."
       },
       {
         "title": "What is the C language?",
-        "body": "**C** is a language for giving instructions to computers. Instead of writing a sentence like 'show a message,' you use C's rules and symbols. You will write those rules in a file ending in `.c`. You do not need to know them yet."
+        "body": "**C** is one language people use to write programs. It has a particular way to write an instruction such as “show a message.” You’ll see that instruction in the example below."
       },
       {
         "title": "Source, compiler and program",
-        "body": "**Source code** is the text you write. A **compiler** checks that C code follows the language rules and translates it. **Running** means carrying out the translated instructions. The message those instructions write is **output**. CodeZario puts the build and run steps behind one button."
+        "body": "The instructions you write are called **code**. When you select Run in Practice, CodeZario uses a **compiler** to translate the code so it can run. **Output** is what the program writes, such as a message on the screen."
       },
       {
         "title": "Where is C used?",
-        "body": "C began at Bell Labs in the early 1970s as part of the development of Unix. It is used in things such as operating systems, small devices and tools that talk to computer hardware. Picture a washing machine checking whether its door is closed before it starts. C can help write the instructions for tasks like that."
+        "body": "A washing machine can follow a program that checks whether the door is closed before starting. C is used in devices like these and in the software that helps computers run."
       },
       {
         "title": "Why learn C?",
-        "body": "C helps you learn how to give clear instructions, store information, make choices and repeat tasks. Later you will learn how computers manage memory. Those ideas are useful in many languages. You can learn them one at a time; you do not have to remember every rule today."
+        "body": "With C, you can start by displaying a message. Later you’ll store a score, make a choice and repeat an action. Those same ideas appear in many other languages."
       },
       {
         "title": "C and C++ are different languages",
-        "body": "C and C++ look similar, but they are separate languages with different rules. C++ grew from C and adds tools for organizing bigger programs. Some of those tools have names such as classes and templates. You do not need to learn them now. This course teaches C."
+        "body": "If you see the name C++, it refers to a separate programming language. This course uses C."
       },
       {
         "title": "A first look at C code",
-        "body": "Read the text between the quotation marks and guess what the program displays. The line guide names each part so you can recognize it in Lesson 2. A short program like this is enough to see the cycle from source code to output.",
+        "body": "Look for the line with `printf`. For now, read that word as “print these words.” Find the words in quotation marks and predict what the screen will show. You can load and run the example now, or continue to Lesson 2 to write your own first program.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    printf(\"Welcome to C!\\n\");\n    return 0;\n}",
         "output": "Welcome to C!",
         "lineNotes": [
-          "Include the printing tools. This line makes printf available. You can keep it at the top for now; we will learn headers later.",
-          "A blank line makes the code easier to read. It does not give the computer a new instruction.",
-          "Start the program here. main is the starting place. int means it returns a whole number when it finishes. void inside the parentheses means main receives no starting information in this example. The { opens its group of instructions.",
-          "Display the words Welcome to C! and move to a new line.",
-          "Finish main and report that it ran normally by returning the number 0.",
-          "The closing brace tells C that the main group of instructions is finished."
+          "Give the program access to the tool that prints a message.",
+          "Leave a blank line so the code is easier to read.",
+          "Start the group of instructions the program follows.",
+          "Display Welcome to C! and then start a new line.",
+          "Report that the program finished normally.",
+          "Close the group of instructions."
         ]
       },
       {
         "title": "What comes next?",
-        "body": "The next lesson will teach you how to open Practice, type a short program and run it. Then you will learn why the brackets, punctuation and other parts are there. You can move slowly and repeat an example whenever you need to."
+        "body": "Continue to Lesson 2 when you’re ready. There you’ll run a short program, change one word and run it again."
       }
     ],
     "mistakes": [
-      "Thinking that C and C++ are the same language.",
-      "Trying to memorize the code before learning what each part does.",
-      "Assuming programming requires advanced math or prior experience."
+      "Start by finding the message that gets printed. You can come back to the other lines after your first run."
     ],
-    "challenge": "Name one place C is used. Then find the line in the example that writes the welcome message and predict what changes if you replace Welcome with Hello.",
+    "challenge": "In the first example, change just the word `Welcome` to `Hello` in your head. What would the program show?",
     "practice": [],
     "resourceLinks": [
       {
         "title": "Dennis Ritchie: The Development of the C Language",
         "url": "https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html"
       }
-    ]
+    ],
+    "selfCheck": {
+      "question": "In the first example, change just the word `Welcome` to `Hello` in your head. What would the program show?",
+      "answer": "`Hello to C!`",
+      "explanation": "`printf` writes the words inside the quotation marks. Changing those words changes the message."
+    }
   },
   {
     "title": "Get started: your first C program",
-    "overview": "Make your computer display its first message. Read the simple line guide, type your program, and run it right here in CodeZario.",
+    "overview": "Run one program that prints a message. Make one small edit, run it again, and look for the change in Practice output.",
     "goals": [
-      "Find the Practice editor and output",
-      "Understand what each line of the first program does",
-      "Type and run a simple program",
-      "Change a message and see what happens"
+      "Run one C program in Practice",
+      "Change the printed words and run again",
+      "Read simple punctuation and tell Run code from Check code"
     ],
     "topics": [
       {
         "title": "Get your workspace ready",
-        "body": "Click **Practice** near the top of this page. An editor appears beside the lesson, or below it on a small screen. An editor is a place to type code. The first tab is `main.c`; the `.c` ending means it contains C code. You can keep several programs using New tab."
+        "body": "Select **Practice** to open the **editor**, the area where you can type and change code. The `main.c` tab holds your program. **Practice output** shows messages below the editor."
       },
       {
         "title": "How running a program works",
-        "body": "**Run code** asks CodeZario to check, build and run the instructions. **Practice output** displays what your program writes, along with runner messages such as its exit status. Later, when a program asks for input, this panel also lets you type a reply."
+        "body": "**Run code** builds your code and runs it once. `Program exited: 0` means the program finished normally. You’ll still need to look for the message you wanted to print. In an exercise, **Check code** supplies the test inputs and compares the program’s results with the expected answers."
       },
       {
         "title": "Write and run your first program",
-        "body": "Your goal is to see how written instructions turn into a message on the screen. Read the short line-by-line guide below the example first. Then type the example into Practice yourself, which helps you remember the symbols. If you prefer, use Copy code and paste into an empty file, or replace all starter code first. Select Run code. Look for `CodeZario ready!` in Practice output.",
+        "body": "Load the example into **Practice**, or type the example in an empty Practice tab. Before running, find the line that contains `CodeZario ready!` in the editor. Select **Run code**. Look for `CodeZario ready!` in **Practice output**.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    printf(\"CodeZario ready!\\n\");\n    return 0;\n}",
         "output": "CodeZario ready!",
         "lineNotes": [
-          "Include the printing tools. This line makes printf available. You can keep it at the top for now; we will learn headers later.",
-          "A blank line makes the code easier to read. It does not give the computer a new instruction.",
-          "Start the program here. main is the starting place. int means it returns a whole number when it finishes. void inside the parentheses means main receives no starting information in this example. The { opens its group of instructions.",
-          "Print the words inside the quotes. The \\n adds a line break afterward. The semicolon marks the end of this print instruction.",
-          "Finish main and report that it ran normally by returning the number 0.",
-          "The closing brace tells C that the main group of instructions is finished."
+          "Make `printf`, the tool that prints text, available.",
+          "Separate the printing tools from the start of the program.",
+          "Begin the main group of instructions. The opening brace `{` marks its start.",
+          "Print the words between the double quotes. `\\n` starts a new line. The semicolon `;` ends the instruction.",
+          "Return 0 to say the program finished normally.",
+          "The closing brace `}` marks the end of the main group."
         ]
       },
       {
         "title": "Understand the parts",
-        "body": "Let's slow down. A C program needs a starting point and instructions. The first example's **line guide** explains the header, the main function, the curly braces, the print instruction and the return value. Don't try to memorize all the technical names yet. Think of each line as doing a small job."
+        "body": "In `printf(\"CodeZario ready!\\n\");`, the two double quotes enclose the message. The round brackets `(` and `)` enclose what you give to `printf`. The semicolon `;` ends the instruction. The curly braces `{` and `}` mark where the main group starts and ends. The rules for where these symbols go are called **syntax**."
       },
       {
         "title": "Change the printed message",
-        "body": "Try changing what the computer says. Inside the quotation marks, replace the message with your own words. `\\n` means move to a new line. Run the example and notice that it prints two separate lines. Use New tab to try it without changing your first program.",
+        "body": "In your first program, replace only `CodeZario ready!` with `Hello, coder!`. Keep the double quotes, `\\n` and the punctuation around them. Run it again and find your new message. Once that works, try a second `printf` line like the example below.",
         "code": "#include <stdio.h>\nint main(void) {\n    printf(\"I am learning C!\\n\");\n    printf(\"This is my second line.\\n\");\n    return 0;\n}",
         "output": "I am learning C!\nThis is my second line.",
         "lineNotes": [
@@ -2705,7 +2730,7 @@ studyLessons.splice(0, studyLessons.length, ...[
       },
       {
         "title": "What happens without a newline?",
-        "body": "This example contains three print instructions. The first one does not have `\\n`, so the next message starts on the same line. Predict what will appear, then run it. The computer follows the instructions from top to bottom.",
+        "body": "`\\n` starts a new line. In the example, the first `printf` leaves the next word on the same line. Notice the space after `Hello`. Predict what the first line would look like if you removed that space.",
         "code": "#include <stdio.h>\nint main(void) {\n    printf(\"Hello \");\n    printf(\"student!\\n\");\n    printf(\"Welcome to C.\\n\");\n    return 0;\n}",
         "output": "Hello student!\nWelcome to C.",
         "lineNotes": [
@@ -2720,7 +2745,7 @@ studyLessons.splice(0, studyLessons.length, ...[
       },
       {
         "title": "Print a percent sign",
-        "body": "The quoted text passed to `printf` is a **format string**. A `%` introduces a special instruction inside that string. Use `%%` to print one percent sign. Predict the displayed text before trying the example. The two percent signs in the source become one on the screen.",
+        "body": "Inside the quotes in `printf`, C uses `%` as the start of a special printing instruction. Write two percent signs, `%%`, when you want the screen to show one `%`.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    printf(\"Battery: 75%%\\n\");\n    return 0;\n}",
         "output": "Battery: 75%\n",
         "lineNotes": [
@@ -2734,16 +2759,15 @@ studyLessons.splice(0, studyLessons.length, ...[
       },
       {
         "title": "If the program fails to compile",
-        "body": "Errors are normal, even for experienced programmers. In Practice output, look for the first error message and its line number. Check the quotes, closing braces and semicolon at the end of the print instruction. Try removing one semicolon from a copy of your code, run it, then put the semicolon back and run again."
+        "body": "If the compiler can’t translate the program, read the first message in Practice output. If it says it expected `;`, look at the indicated line and the one above it. Check for the closing double quote, `)`, and `;` at the end of the `printf` line. Fix one thing and run again."
       }
     ],
     "mistakes": [
-      "Pasting a full program inside another main function. Replace all the starter code before pasting.",
-      "Leaving out the quotation marks around the message.",
-      "Forgetting the semicolon after printf.",
-      "Mistaking the editor's code for the output shown below it."
+      "Pasting a complete program inside an existing program. Use an empty tab or select and replace all the starter text.",
+      "Deleting a double quote or the semicolon when editing a message.",
+      "Reading only the exit message. Look for the actual words your program prints."
     ],
-    "challenge": "Use two printf calls to display your name and a course you want to learn. Add a third line that displays 100%.",
+    "challenge": "The first call prints `Hello ` and the next call prints `student!` followed by a newline. What appears on the first line?",
     "practice": [
       "lp-22-1",
       "lp-22-2",
@@ -2760,6 +2784,11 @@ studyLessons.splice(0, studyLessons.length, ...[
         "title": "W3Schools: Printing text in C",
         "url": "https://www.w3schools.com/c/c_output.php"
       }
-    ]
+    ],
+    "selfCheck": {
+      "question": "The first call prints `Hello ` and the next call prints `student!` followed by a newline. What appears on the first line?",
+      "answer": "`Hello student!`",
+      "explanation": "The first call leaves the cursor on the same line after a space. The next call prints `student!` and then adds a line break."
+    }
   }
 ]);

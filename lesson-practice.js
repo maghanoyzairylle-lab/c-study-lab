@@ -3,14 +3,14 @@ const lessonPracticeExercises = [
   {
     "id": "lp-22-1",
     "title": "Hello, C!",
-    "question": "Using printf, print these exact lines:\nHello, C!\n\nSelf-check: Put the text in a printf format string and finish the line with \\n.",
+    "question": "Use printf to display Hello, C! on one line.\n\nSelf-check: Check that the words appear between double quotes in your code.",
     "custom": true,
     "lessonPractice": true,
     "track": "121",
     "lessonIndex": 22,
     "difficulty": "Beginner",
     "inputNotes": "No input.",
-    "outputNotes": "Print the requested output and finish with a newline.",
+    "outputNotes": "Match the requested words, spaces and line breaks between lines. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n\nint main(void) {\n    printf(\"Hello, C!\\n\");\n    return 0;\n}\n",
     "cases": [
       {
@@ -19,19 +19,23 @@ const lessonPracticeExercises = [
         "transcript": "Hello, C!\n"
       }
     ],
-    "explanation": "printf displays the text inside its quotes. The \\n moves the cursor to the next line; return 0 ends the program successfully."
+    "explanation": "printf displays the text inside its quotes. The \\n moves the cursor to the next line; return 0 ends the program successfully.",
+    "hints": [
+      "Keep the header and main function. Add a printf instruction on the blank line inside the braces. Put the exact requested words between double quotes.",
+      "Use \\n before the final quote for a line break. The semicolon goes after the closing parenthesis."
+    ]
   },
   {
     "id": "lp-22-2",
     "title": "Two lines",
-    "question": "Using printf, print these exact lines:\nHello\nWorld\n\nSelf-check: Count two line endings in the format strings.",
+    "question": "Print Hello on the first line and World on the second.\n\nSelf-check: Find the line break after Hello in your code.",
     "custom": true,
     "lessonPractice": true,
     "track": "121",
     "lessonIndex": 22,
     "difficulty": "Beginner",
     "inputNotes": "No input.",
-    "outputNotes": "Print the requested output and finish with a newline.",
+    "outputNotes": "Match the requested words, spaces and line breaks between lines. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n\nint main(void) {\n    printf(\"Hello\\n\");\n    printf(\"World\\n\");\n    return 0;\n}\n",
     "cases": [
       {
@@ -40,19 +44,22 @@ const lessonPracticeExercises = [
         "transcript": "Hello\nWorld\n"
       }
     ],
-    "explanation": "The first printf displays Hello and a newline. The second printf starts on the next line, displays World, and adds another newline."
+    "explanation": "The first printf displays Hello and a newline. The second printf starts on the next line, displays World, and adds another newline.",
+    "hints": [
+      "Type \\n after Hello inside the quotes. It moves the next word to a new line."
+    ]
   },
   {
     "id": "lp-22-3",
     "title": "One line, two calls",
-    "question": "Using printf, print these exact lines:\nLearn C\n\nSelf-check: Use two printf calls. The first ends with the space after Learn and the second ends with \\n.",
+    "question": "Use two printf calls to print Learn C on one line.\n\nSelf-check: The first call ends with a space after Learn. Only the second call adds a line break.",
     "custom": true,
     "lessonPractice": true,
     "track": "121",
     "lessonIndex": 22,
     "difficulty": "Beginner",
     "inputNotes": "No input.",
-    "outputNotes": "Print the requested output and finish with a newline.",
+    "outputNotes": "Match the requested words, spaces and line breaks between lines. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n\nint main(void) {\n    printf(\"Learn \");\n    printf(\"C\\n\");\n    return 0;\n}\n",
     "cases": [
       {
@@ -61,19 +68,22 @@ const lessonPracticeExercises = [
         "transcript": "Learn C\n"
       }
     ],
-    "explanation": "The first printf displays Learn followed by a space, but no newline. The second printf continues on the same line and then ends it."
+    "explanation": "The first printf displays Learn followed by a space, but no newline. The second printf continues on the same line and then ends it.",
+    "hints": [
+      "Keep the space after Learn inside the quotes. Without it, the two words join together."
+    ]
   },
   {
     "id": "lp-22-4",
     "title": "A percent sign",
-    "question": "Using printf, print these exact lines:\n100%\n\nSelf-check: Put %% in the printf format string for one percent sign on screen.",
+    "question": "Use printf to show 100%.\n\nSelf-check: Find two percent signs together in your code, for the one percent sign you print.",
     "custom": true,
     "lessonPractice": true,
     "track": "121",
     "lessonIndex": 22,
     "difficulty": "Beginner",
     "inputNotes": "No input.",
-    "outputNotes": "Print the requested output and finish with a newline.",
+    "outputNotes": "Match the requested words, spaces and line breaks between lines. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n\nint main(void) {\n    printf(\"100%%\\n\");\n    return 0;\n}\n",
     "cases": [
       {
@@ -82,19 +92,22 @@ const lessonPracticeExercises = [
         "transcript": "100%\n"
       }
     ],
-    "explanation": "In a printf format string, %% prints one literal percent sign. The \\n ends the output line."
+    "explanation": "In a printf format string, %% prints one literal percent sign. The \\n ends the output line.",
+    "hints": [
+      "With printf, write %% inside the quotes for one percent sign on screen."
+    ]
   },
   {
     "id": "lp-22-5",
     "title": "Three-line profile",
-    "question": "Using printf, print these exact lines:\nName: Alex\nCourse: C\nLevel: Beginner\n\nSelf-check: Confirm the program uses printf and makes three lines.",
+    "question": "Print Name: Alex, Course: C and Level: Beginner on three separate lines, in that order.\n\nSelf-check: Count the three lines in your output.",
     "custom": true,
     "lessonPractice": true,
     "track": "121",
     "lessonIndex": 22,
     "difficulty": "Beginner",
     "inputNotes": "No input.",
-    "outputNotes": "Print the requested output and finish with a newline.",
+    "outputNotes": "Match the requested words, spaces and line breaks between lines. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n\nint main(void) {\n    printf(\"Name: Alex\\n\");\n    printf(\"Course: C\\n\");\n    printf(\"Level: Beginner\\n\");\n    return 0;\n}\n",
     "cases": [
       {
@@ -103,19 +116,22 @@ const lessonPracticeExercises = [
         "transcript": "Name: Alex\nCourse: C\nLevel: Beginner\n"
       }
     ],
-    "explanation": "Each printf writes one of the required profile lines. Putting \\n at the end of each makes the three lines separate."
+    "explanation": "Each printf writes one of the required profile lines. Putting \\n at the end of each makes the three lines separate.",
+    "hints": [
+      "Compare the colon and space after each label. Put a line break after Name: Alex and after Course: C."
+    ]
   },
   {
     "id": "lp-1-1",
     "title": "A score variable",
-    "question": "Declare an int score equal to 10 and print it.\n\nSelf-check: Check that printf receives the variable score.",
+    "question": "Create a whole-number variable named score. Give it the value 10 and print it.\n\nCheck code compares your printed result to 10. Self-check the technique by finding score both in the declaration and after the quoted text in printf.",
     "custom": true,
     "lessonPractice": true,
     "track": "121",
     "lessonIndex": 1,
     "difficulty": "Beginner",
     "inputNotes": "No input.",
-    "outputNotes": "Print the requested output and finish with a newline.",
+    "outputNotes": "Match the requested words, spaces and line breaks between lines. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n\nint main(void) {\n    int score = 10;\n    printf(\"%d\\n\", score);\n    return 0;\n}\n",
     "cases": [
       {
@@ -124,7 +140,11 @@ const lessonPracticeExercises = [
         "transcript": "10\n"
       }
     ],
-    "explanation": "int score = 10 declares a whole-number variable. The %d placeholder in printf displays its stored value."
+    "explanation": "int score = 10 declares a whole-number variable. The %d placeholder in printf displays its stored value.",
+    "hints": [
+      "Start with int score = 10; inside main.",
+      "In the print instruction, %d marks where the number will appear. Pass score after the quoted text so printf reads the stored value."
+    ]
   },
   {
     "id": "lp-1-2",
@@ -136,7 +156,7 @@ const lessonPracticeExercises = [
     "lessonIndex": 1,
     "difficulty": "Beginner",
     "inputNotes": "No input.",
-    "outputNotes": "Print the requested output and finish with a newline.",
+    "outputNotes": "Match the requested words, spaces and line breaks between lines. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n\nint main(void) {\n    int score = 7;\n    score = 12;\n    printf(\"%d\\n\", score);\n    return 0;\n}\n",
     "cases": [
       {
@@ -145,7 +165,10 @@ const lessonPracticeExercises = [
         "transcript": "12\n"
       }
     ],
-    "explanation": "The declaration gives score an initial value of 7. The assignment score = 12 replaces it; printf reads the new value."
+    "explanation": "The declaration gives score an initial value of 7. The assignment score = 12 replaces it; printf reads the new value.",
+    "hints": [
+      "Set the starting value in the declaration. To change the same variable later, write its name and the new value with =."
+    ]
   },
   {
     "id": "lp-1-3",
@@ -157,7 +180,7 @@ const lessonPracticeExercises = [
     "lessonIndex": 1,
     "difficulty": "Beginner",
     "inputNotes": "No input.",
-    "outputNotes": "Print the requested output and finish with a newline.",
+    "outputNotes": "Match the requested words, spaces and line breaks between lines. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n\nint main(void) {\n    int x = 3, y = 8;\n    printf(\"%d %d\\n\", x, y);\n    return 0;\n}\n",
     "cases": [
       {
@@ -166,7 +189,10 @@ const lessonPracticeExercises = [
         "transcript": "3 8\n"
       }
     ],
-    "explanation": "The two int variables store 3 and 8. The two %d placeholders print them in order, with a space between."
+    "explanation": "The two int variables store 3 and 8. The two %d placeholders print them in order, with a space between.",
+    "hints": [
+      "Use two %d spots with one space between them. Give printf x before y."
+    ]
   },
   {
     "id": "lp-1-4",
@@ -178,7 +204,7 @@ const lessonPracticeExercises = [
     "lessonIndex": 1,
     "difficulty": "Beginner",
     "inputNotes": "No input.",
-    "outputNotes": "Print the requested output and finish with a newline.",
+    "outputNotes": "Match the requested words, spaces and line breaks between lines. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n\nint main(void) {\n    const int limit = 100;\n    printf(\"%d\\n\", limit);\n    return 0;\n}\n",
     "cases": [
       {
@@ -187,7 +213,10 @@ const lessonPracticeExercises = [
         "transcript": "100\n"
       }
     ],
-    "explanation": "const int limit declares a fixed whole-number value. printf can read it, but later assignments to limit are not allowed."
+    "explanation": "const int limit declares a fixed whole-number value. printf can read it, but later assignments to limit are not allowed.",
+    "hints": [
+      "Place const before int on the line that creates limit. Pass limit to printf."
+    ]
   },
   {
     "id": "lp-1-5",
@@ -199,7 +228,7 @@ const lessonPracticeExercises = [
     "lessonIndex": 1,
     "difficulty": "Beginner",
     "inputNotes": "No input.",
-    "outputNotes": "Print the requested output and finish with a newline.",
+    "outputNotes": "Match the requested words, spaces and line breaks between lines. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n\nint main(void) {\n    // Print the status.\n    printf(\"Ready\\n\");\n    return 0;\n}\n",
     "cases": [
       {
@@ -208,19 +237,22 @@ const lessonPracticeExercises = [
         "transcript": "Ready\n"
       }
     ],
-    "explanation": "The // comment is a note for people reading the source; it is ignored by the compiler. Only the printf statement appears in the output."
+    "explanation": "The // comment is a note for people reading the source; it is ignored by the compiler. Only the printf statement appears in the output.",
+    "hints": [
+      "Begin a note with //. Put printf on a separate line so it does not become part of the comment."
+    ]
   },
   {
     "id": "lp-2-1",
     "title": "Echo an integer",
-    "question": "Read one integer and print it unchanged.\n\nSelf-check: Check that scanf fills the integer you pass to printf.",
+    "question": "Read one whole number and print the same number. For example, input -9 gives the one output line -9.\n\nSelf-check: Make sure scanf stores the input in the same variable you give to printf.",
     "custom": true,
     "lessonPractice": true,
     "track": "121",
     "lessonIndex": 2,
     "difficulty": "Beginner",
     "inputNotes": "One integer.",
-    "outputNotes": "Print only the result requested, followed by a newline. The sample transcript may show typed input first. Grading compares the text your program writes to standard output.",
+    "outputNotes": "Print only the requested result. Grading uses what your program prints. The sample conversation can also show the typed input. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    printf(\"%d\\n\", n);\n    return 0;\n}\n",
     "cases": [
       {
@@ -239,7 +271,11 @@ const lessonPracticeExercises = [
         "transcript": "0\n0\n"
       }
     ],
-    "explanation": "scanf stores the typed integer in n using &n. printf displays the same integer without changing it."
+    "explanation": "scanf stores the typed integer in n using &n. printf displays the same integer without changing it.",
+    "hints": [
+      "Use %d to read the number and give scanf the variable’s location. For a variable named n, write &n.",
+      "Check code supplies the input itself. Print the number without a label or a prompt."
+    ]
   },
   {
     "id": "lp-2-2",
@@ -251,7 +287,7 @@ const lessonPracticeExercises = [
     "lessonIndex": 2,
     "difficulty": "Beginner",
     "inputNotes": "Two representable integers, separated by whitespace. They can appear on separate lines.",
-    "outputNotes": "Print only the result requested, followed by a newline. The sample transcript may show typed input first. Grading compares the text your program writes to standard output.",
+    "outputNotes": "Print only the requested result. Grading uses what your program prints. The sample conversation can also show the typed input. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n\nint main(void) {\n    int a, b;\n    scanf(\"%d%d\", &a, &b);\n    printf(\"%d %d\\n\", a, b);\n    return 0;\n}\n",
     "cases": [
       {
@@ -271,7 +307,11 @@ const lessonPracticeExercises = [
         "transcript": "9 -8\n9 -8\n"
       }
     ],
-    "explanation": "scanf reads the two integers into separate variables. printf uses two %d placeholders with a space."
+    "explanation": "scanf reads the two integers into separate variables. printf uses two %d placeholders with a space.",
+    "hints": [
+      "Give scanf one %d and one variable location for each number. The numbers can arrive on separate lines.",
+      "Print the first number, one space and the second number."
+    ]
   },
   {
     "id": "lp-2-3",
@@ -283,7 +323,7 @@ const lessonPracticeExercises = [
     "lessonIndex": 2,
     "difficulty": "Beginner",
     "inputNotes": "One non-whitespace character, optionally preceded by spaces or a tab.",
-    "outputNotes": "Print only the result requested, followed by a newline. The sample transcript may show typed input first. Grading compares the text your program writes to standard output.",
+    "outputNotes": "Print only the requested result. Grading uses what your program prints. The sample conversation can also show the typed input. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n\nint main(void) {\n    char c;\n    scanf(\" %c\", &c);\n    printf(\"%c\\n\", c);\n    return 0;\n}\n",
     "cases": [
       {
@@ -303,7 +343,10 @@ const lessonPracticeExercises = [
         "transcript": "7\n7\n"
       }
     ],
-    "explanation": "The leading space in \" %c\" skips whitespace, so scanf reads the requested character. printf uses %c to display that character."
+    "explanation": "The leading space in \" %c\" skips whitespace, so scanf reads the requested character. printf uses %c to display that character.",
+    "hints": [
+      "Write a space just before %c in scanf to skip the spaces and tabs that come before the character."
+    ]
   },
   {
     "id": "lp-2-4",
@@ -315,7 +358,7 @@ const lessonPracticeExercises = [
     "lessonIndex": 2,
     "difficulty": "Beginner",
     "inputNotes": "One decimal number.",
-    "outputNotes": "Print only the result requested, followed by a newline. The sample transcript may show typed input first. Grading compares the text your program writes to standard output.",
+    "outputNotes": "Print only the requested result. Grading uses what your program prints. The sample conversation can also show the typed input. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n\nint main(void) {\n    double n;\n    scanf(\"%lf\", &n);\n    printf(\"%.2f\\n\", n);\n    return 0;\n}\n",
     "cases": [
       {
@@ -334,7 +377,10 @@ const lessonPracticeExercises = [
         "transcript": "0\n0.00\n"
       }
     ],
-    "explanation": "scanf uses %lf to read a double. printf uses %.2f to display exactly two digits after the decimal point."
+    "explanation": "scanf uses %lf to read a double. printf uses %.2f to display exactly two digits after the decimal point.",
+    "hints": [
+      "Read the value into a double with %lf. Use %.2f in printf to display two decimal places."
+    ]
   },
   {
     "id": "lp-2-5",
@@ -346,7 +392,7 @@ const lessonPracticeExercises = [
     "lessonIndex": 2,
     "difficulty": "Beginner",
     "inputNotes": "Two integers from -1000 through 1000, separated by whitespace.",
-    "outputNotes": "Print only the result requested, followed by a newline. The sample transcript may show typed input first. Grading compares the text your program writes to standard output.",
+    "outputNotes": "Print only the requested result. Grading uses what your program prints. The sample conversation can also show the typed input. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n\nint main(void) {\n    int a, b;\n    scanf(\"%d%d\", &a, &b);\n    printf(\"%d\\n\", a + b);\n    return 0;\n}\n",
     "cases": [
       {
@@ -365,19 +411,22 @@ const lessonPracticeExercises = [
         "transcript": "0 0\n0\n"
       }
     ],
-    "explanation": "Read both values into a and b, add them with +, then print the resulting whole number."
+    "explanation": "Read both values into a and b, add them with +, then print the resulting whole number.",
+    "hints": [
+      "First read into two different variables. Add their values and print the result, without printing an input prompt."
+    ]
   },
   {
     "id": "lp-6-1",
     "title": "Fractional division",
-    "question": "Read two positive integers and use a cast to print their quotient with two decimal places.\n\nSelf-check: Locate the cast before the division sign. Check that 1 divided by 4 gives 0.25.",
+    "question": "Read two positive whole numbers. Use a cast before dividing and print the answer with two digits after the decimal point.\n\nCheck code compares the printed answer. Self-check the technique by finding the cast on an input before the division.",
     "custom": true,
     "lessonPractice": true,
     "track": "121",
     "lessonIndex": 6,
     "difficulty": "Beginner",
     "inputNotes": "Two positive integers from 1 through 100.",
-    "outputNotes": "Print only the result requested, followed by a newline. The sample transcript may show typed input first. Grading compares the text your program writes to standard output.",
+    "outputNotes": "Print only the requested result. Grading uses what your program prints. The sample conversation can also show the typed input. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n\nint main(void) {\n    int a, b;\n    scanf(\"%d%d\", &a, &b);\n    printf(\"%.2f\\n\", (double)a / b);\n    return 0;\n}\n",
     "cases": [
       {
@@ -396,7 +445,11 @@ const lessonPracticeExercises = [
         "transcript": "7 5\n1.40\n"
       }
     ],
-    "explanation": "Casting a to double before dividing tells C to calculate a fractional quotient instead of using integer division. %.2f prints two decimal places."
+    "explanation": "Casting a to double before dividing tells C to calculate a fractional quotient instead of using integer division. %.2f prints two decimal places.",
+    "hints": [
+      "Try input 1 4. Output 0.00 suggests the division happened while both values were whole numbers.",
+      "Put (double) before one input in the calculation. Use %.2f to show two decimal places."
+    ]
   },
   {
     "id": "lp-6-2",
@@ -408,7 +461,7 @@ const lessonPracticeExercises = [
     "lessonIndex": 6,
     "difficulty": "Beginner",
     "inputNotes": "Two positive integers from 1 through 1000000.",
-    "outputNotes": "Print only the result requested, followed by a newline. The sample transcript may show typed input first. Grading compares the text your program writes to standard output.",
+    "outputNotes": "Print only the requested result. Grading uses what your program prints. The sample conversation can also show the typed input. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n\nint main(void) {\n    long long a, b;\n    scanf(\"%lld%lld\", &a, &b);\n    printf(\"%lld\\n\", a * b);\n    return 0;\n}\n",
     "cases": [
       {
@@ -427,7 +480,10 @@ const lessonPracticeExercises = [
         "transcript": "50000 50000\n2500000000\n"
       }
     ],
-    "explanation": "Using long long for both inputs lets the multiplication retain a larger result. %lld is the matching input and output format."
+    "explanation": "Using long long for both inputs lets the multiplication retain a larger result. %lld is the matching input and output format.",
+    "hints": [
+      "Declare both inputs as long long before multiplying. Use %lld to read and print values of that type."
+    ]
   },
   {
     "id": "lp-6-3",
@@ -439,7 +495,7 @@ const lessonPracticeExercises = [
     "lessonIndex": 6,
     "difficulty": "Beginner",
     "inputNotes": "Two positive integers from 1 through 100.",
-    "outputNotes": "Print only the result requested, followed by a newline. The sample transcript may show typed input first. Grading compares the text your program writes to standard output.",
+    "outputNotes": "Print only the requested result. Grading uses what your program prints. The sample conversation can also show the typed input. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n\nint main(void) {\n    int a, b;\n    scanf(\"%d%d\", &a, &b);\n    printf(\"%d\\n\", a / b);\n    return 0;\n}\n",
     "cases": [
       {
@@ -458,7 +514,10 @@ const lessonPracticeExercises = [
         "transcript": "7 5\n1\n"
       }
     ],
-    "explanation": "Because both operands are int, division discards the fractional part of a positive quotient. The result is printed as an integer."
+    "explanation": "Because both operands are int, division discards the fractional part of a positive quotient. The result is printed as an integer.",
+    "hints": [
+      "With two int values, dividing 5 by 2 gives 2. Print that whole-number result with %d."
+    ]
   },
   {
     "id": "lp-3-1",
@@ -470,7 +529,7 @@ const lessonPracticeExercises = [
     "lessonIndex": 3,
     "difficulty": "Beginner",
     "inputNotes": "Two integers separated by whitespace. The first is from 0 through 100 and the second is from 1 through 100.",
-    "outputNotes": "Print only the result requested, followed by a newline. The sample transcript may show typed input first. Grading compares the text your program writes to standard output.",
+    "outputNotes": "Print only the requested result. Grading uses what your program prints. The sample conversation can also show the typed input. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n\nint main(void) {\n    int a, b;\n    scanf(\"%d%d\", &a, &b);\n    printf(\"%d\\n\", a + b);\n    return 0;\n}\n",
     "cases": [
       {
@@ -501,7 +560,7 @@ const lessonPracticeExercises = [
     "lessonIndex": 3,
     "difficulty": "Beginner",
     "inputNotes": "Two integers separated by whitespace. The first is from 0 through 100 and the second is from 1 through 100.",
-    "outputNotes": "Print only the result requested, followed by a newline. The sample transcript may show typed input first. Grading compares the text your program writes to standard output.",
+    "outputNotes": "Print only the requested result. Grading uses what your program prints. The sample conversation can also show the typed input. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n\nint main(void) {\n    int a, b;\n    scanf(\"%d%d\", &a, &b);\n    printf(\"%d\\n\", a - b);\n    return 0;\n}\n",
     "cases": [
       {
@@ -532,7 +591,7 @@ const lessonPracticeExercises = [
     "lessonIndex": 3,
     "difficulty": "Beginner",
     "inputNotes": "Two integers separated by whitespace. The first is from 0 through 100 and the second is from 1 through 100.",
-    "outputNotes": "Print only the result requested, followed by a newline. The sample transcript may show typed input first. Grading compares the text your program writes to standard output.",
+    "outputNotes": "Print only the requested result. Grading uses what your program prints. The sample conversation can also show the typed input. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n\nint main(void) {\n    int a, b;\n    scanf(\"%d%d\", &a, &b);\n    printf(\"%d\\n\", a * b);\n    return 0;\n}\n",
     "cases": [
       {
@@ -563,7 +622,7 @@ const lessonPracticeExercises = [
     "lessonIndex": 3,
     "difficulty": "Beginner",
     "inputNotes": "Two integers separated by whitespace. The first is from 0 through 100 and the second is from 1 through 100.",
-    "outputNotes": "Print only the result requested, followed by a newline. The sample transcript may show typed input first. Grading compares the text your program writes to standard output.",
+    "outputNotes": "Print only the requested result. Grading uses what your program prints. The sample conversation can also show the typed input. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n\nint main(void) {\n    int a, b;\n    scanf(\"%d%d\", &a, &b);\n    printf(\"%d\\n\", a % b);\n    return 0;\n}\n",
     "cases": [
       {
@@ -594,7 +653,7 @@ const lessonPracticeExercises = [
     "lessonIndex": 3,
     "difficulty": "Beginner",
     "inputNotes": "Two integers separated by whitespace. The first is from 0 through 100 and the second is from 1 through 100.",
-    "outputNotes": "Print only the result requested, followed by a newline. The sample transcript may show typed input first. Grading compares the text your program writes to standard output.",
+    "outputNotes": "Print only the requested result. Grading uses what your program prints. The sample conversation can also show the typed input. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n\nint main(void) {\n    int a, b;\n    scanf(\"%d%d\", &a, &b);\n    printf(\"%d\\n\", a > b);\n    return 0;\n}\n",
     "cases": [
       {
@@ -625,7 +684,7 @@ const lessonPracticeExercises = [
     "lessonIndex": 0,
     "difficulty": "Beginner",
     "inputNotes": "Two nonnegative whole-number dimensions from 0 through 100.",
-    "outputNotes": "Print only the result requested, followed by a newline. The sample transcript may show typed input first. Grading compares the text your program writes to standard output.",
+    "outputNotes": "Print only the requested result. Grading uses what your program prints. The sample conversation can also show the typed input. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n\nint main(void) {\n    int l, w;\n    scanf(\"%d%d\", &l, &w);\n    printf(\"%d\\n\", l * w);\n    return 0;\n}\n",
     "cases": [
       {
@@ -656,7 +715,7 @@ const lessonPracticeExercises = [
     "lessonIndex": 0,
     "difficulty": "Beginner",
     "inputNotes": "Two integers from -100 through 100.",
-    "outputNotes": "Print only the result requested, followed by a newline. The sample transcript may show typed input first. Grading compares the text your program writes to standard output.",
+    "outputNotes": "Print only the requested result. Grading uses what your program prints. The sample conversation can also show the typed input. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n\nint main(void) {\n    int a, b;\n    scanf(\"%d%d\", &a, &b);\n    int total = a;\n    total += b;\n    total += 5;\n    printf(\"%d\\n\", total);\n    return 0;\n}\n",
     "cases": [
       {
@@ -687,7 +746,7 @@ const lessonPracticeExercises = [
     "lessonIndex": 5,
     "difficulty": "Easy",
     "inputNotes": "One integer from -1000 through 1000.",
-    "outputNotes": "Print only the result requested, followed by a newline. The sample transcript may show typed input first. Grading compares the text your program writes to standard output.",
+    "outputNotes": "Print only the requested result. Grading uses what your program prints. The sample conversation can also show the typed input. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    printf(\"%d\\n\", abs(n));\n    return 0;\n}\n",
     "cases": [
       {
@@ -718,7 +777,7 @@ const lessonPracticeExercises = [
     "lessonIndex": 11,
     "difficulty": "Easy",
     "inputNotes": "One integer from -1000 through 1000.",
-    "outputNotes": "Print only the result requested, followed by a newline. The sample transcript may show typed input first. Grading compares the text your program writes to standard output.",
+    "outputNotes": "Print only the requested result. Grading uses what your program prints. The sample conversation can also show the typed input. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    int *p = &n;\n    *p += 5;\n    printf(\"%d\\n\", n);\n    return 0;\n}\n",
     "cases": [
       {
@@ -749,7 +808,7 @@ const lessonPracticeExercises = [
     "lessonIndex": 11,
     "difficulty": "Easy",
     "inputNotes": "Two integers from -1000 through 1000.",
-    "outputNotes": "Print only the result requested, followed by a newline. The sample transcript may show typed input first. Grading compares the text your program writes to standard output.",
+    "outputNotes": "Print only the requested result. Grading uses what your program prints. The sample conversation can also show the typed input. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n\nint main(void) {\n    int a, b;\n    scanf(\"%d%d\", &a, &b);\n    int *p = &a, *q = &b;\n    printf(\"%d\\n\", *p + *q);\n    return 0;\n}\n",
     "cases": [
       {
@@ -780,7 +839,7 @@ const lessonPracticeExercises = [
     "lessonIndex": 12,
     "difficulty": "Medium",
     "inputNotes": "Two whole-number dimensions from 0 through 100.",
-    "outputNotes": "Print only the result requested, followed by a newline. The sample transcript may show typed input first. Grading compares the text your program writes to standard output.",
+    "outputNotes": "Print only the requested result. Grading uses what your program prints. The sample conversation can also show the typed input. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n\nint main(void) {\n    struct Rectangle {\n        int width, height;\n    } r;\n    scanf(\"%d%d\", &r.width, &r.height);\n    printf(\"%d\\n\", r.width * r.height);\n    return 0;\n}\n",
     "cases": [
       {
@@ -811,7 +870,7 @@ const lessonPracticeExercises = [
     "lessonIndex": 12,
     "difficulty": "Easy",
     "inputNotes": "No input.",
-    "outputNotes": "Print the requested output and finish with a newline.",
+    "outputNotes": "Match the requested words, spaces and line breaks between lines. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n\nint main(void) {\n    enum Status { OFF, ON };\n    enum Status s = ON;\n    printf(\"%d\\n\", s);\n    return 0;\n}\n",
     "cases": [
       {
@@ -832,7 +891,7 @@ const lessonPracticeExercises = [
     "lessonIndex": 13,
     "difficulty": "Medium",
     "inputNotes": "One integer, 0–20.",
-    "outputNotes": "Print only the result requested, followed by a newline. The sample transcript may show typed input first. Grading compares the text your program writes to standard output.",
+    "outputNotes": "Print only the requested result. Grading uses what your program prints. The sample conversation can also show the typed input. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n\nint sum(int n) {\n    return n == 0 ? 0 : n + sum(n - 1);\n}\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    printf(\"%d\\n\", sum(n));\n    return 0;\n}\n",
     "cases": [
       {
@@ -863,7 +922,7 @@ const lessonPracticeExercises = [
     "lessonIndex": 13,
     "difficulty": "Medium",
     "inputNotes": "One integer, 0–10.",
-    "outputNotes": "Print only the result requested, followed by a newline. The sample transcript may show typed input first. Grading compares the text your program writes to standard output.",
+    "outputNotes": "Print only the requested result. Grading uses what your program prints. The sample conversation can also show the typed input. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n\nint fact(int n) {\n    return n <= 1 ? 1 : n * fact(n - 1);\n}\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    printf(\"%d\\n\", fact(n));\n    return 0;\n}\n",
     "cases": [
       {
@@ -894,7 +953,7 @@ const lessonPracticeExercises = [
     "lessonIndex": 14,
     "difficulty": "Medium",
     "inputNotes": "Two integers from -1000 through 1000.",
-    "outputNotes": "Print only the result requested, followed by a newline. The sample transcript may show typed input first. Grading compares the text your program writes to standard output.",
+    "outputNotes": "Print only the requested result. Grading uses what your program prints. The sample conversation can also show the typed input. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int *p = malloc(2 * sizeof *p);\n    if (!p)\n        return 1;\n    scanf(\"%d%d\", p, p + 1);\n    printf(\"%d\\n\", p[0] + p[1]);\n    free(p);\n    return 0;\n}\n",
     "cases": [
       {
@@ -925,7 +984,7 @@ const lessonPracticeExercises = [
     "lessonIndex": 14,
     "difficulty": "Medium",
     "inputNotes": "No input.",
-    "outputNotes": "Print the requested output and finish with a newline.",
+    "outputNotes": "Match the requested words, spaces and line breaks between lines. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int *p = calloc(3, sizeof *p);\n    if (!p)\n        return 1;\n    printf(\"%d %d %d\\n\", p[0], p[1], p[2]);\n    free(p);\n    return 0;\n}\n",
     "cases": [
       {
@@ -946,7 +1005,7 @@ const lessonPracticeExercises = [
     "lessonIndex": 15,
     "difficulty": "Medium",
     "inputNotes": "No input.",
-    "outputNotes": "Print the requested output and finish with a newline.",
+    "outputNotes": "Match the requested words, spaces and line breaks between lines. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n\nint main(void) {\n    FILE *f = fopen(\"lesson.txt\", \"w\");\n    if (!f)\n        return 1;\n    fputs(\"Hello\", f);\n    fclose(f);\n    f = fopen(\"lesson.txt\", \"r\");\n    if (!f)\n        return 1;\n    char word[16];\n    if (fscanf(f, \"%15s\", word) == 1)\n        printf(\"%s\\n\", word);\n    fclose(f);\n    return 0;\n}\n",
     "cases": [
       {
@@ -967,7 +1026,7 @@ const lessonPracticeExercises = [
     "lessonIndex": 17,
     "difficulty": "Easy",
     "inputNotes": "One integer from -1000 through 1000.",
-    "outputNotes": "Print only the result requested, followed by a newline. The sample transcript may show typed input first. Grading compares the text your program writes to standard output.",
+    "outputNotes": "Print only the requested result. Grading uses what your program prints. The sample conversation can also show the typed input. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n#define RATE 5\n\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    printf(\"%d\\n\", n * RATE);\n    return 0;\n}\n",
     "cases": [
       {
@@ -998,7 +1057,7 @@ const lessonPracticeExercises = [
     "lessonIndex": 18,
     "difficulty": "Medium",
     "inputNotes": "Two unsigned integers from 0 through 7.",
-    "outputNotes": "Print only the result requested, followed by a newline. The sample transcript may show typed input first. Grading compares the text your program writes to standard output.",
+    "outputNotes": "Print only the requested result. Grading uses what your program prints. The sample conversation can also show the typed input. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n\nint main(void) {\n    unsigned a, b;\n    scanf(\"%u%u\", &a, &b);\n    printf(\"%u\\n\", a & b);\n    return 0;\n}\n",
     "cases": [
       {
@@ -1029,7 +1088,7 @@ const lessonPracticeExercises = [
     "lessonIndex": 18,
     "difficulty": "Medium",
     "inputNotes": "Two unsigned integers from 0 through 7.",
-    "outputNotes": "Print only the result requested, followed by a newline. The sample transcript may show typed input first. Grading compares the text your program writes to standard output.",
+    "outputNotes": "Print only the requested result. Grading uses what your program prints. The sample conversation can also show the typed input. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n\nint main(void) {\n    unsigned a, b;\n    scanf(\"%u%u\", &a, &b);\n    printf(\"%u\\n\", a | b);\n    return 0;\n}\n",
     "cases": [
       {
@@ -1060,7 +1119,7 @@ const lessonPracticeExercises = [
     "lessonIndex": 18,
     "difficulty": "Medium",
     "inputNotes": "Two unsigned integers from 0 through 7.",
-    "outputNotes": "Print only the result requested, followed by a newline. The sample transcript may show typed input first. Grading compares the text your program writes to standard output.",
+    "outputNotes": "Print only the requested result. Grading uses what your program prints. The sample conversation can also show the typed input. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n\nint main(void) {\n    unsigned a, b;\n    scanf(\"%u%u\", &a, &b);\n    printf(\"%u\\n\", a ^ b);\n    return 0;\n}\n",
     "cases": [
       {
@@ -1091,7 +1150,7 @@ const lessonPracticeExercises = [
     "lessonIndex": 18,
     "difficulty": "Medium",
     "inputNotes": "An unsigned value from 0 through 7, then a shift count from 0 through 7.",
-    "outputNotes": "Print only the result requested, followed by a newline. The sample transcript may show typed input first. Grading compares the text your program writes to standard output.",
+    "outputNotes": "Print only the requested result. Grading uses what your program prints. The sample conversation can also show the typed input. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n\nint main(void) {\n    unsigned a, b;\n    scanf(\"%u%u\", &a, &b);\n    printf(\"%u\\n\", a << b);\n    return 0;\n}\n",
     "cases": [
       {
@@ -1123,7 +1182,7 @@ const lessonPracticeExercises = [
     "lessonIndex": 18,
     "difficulty": "Medium",
     "inputNotes": "An unsigned value from 0 through 7, then a shift count from 0 through 7.",
-    "outputNotes": "Print only the result requested, followed by a newline. The sample transcript may show typed input first. Grading compares the text your program writes to standard output.",
+    "outputNotes": "Print only the requested result. Grading uses what your program prints. The sample conversation can also show the typed input. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n\nint main(void) {\n    unsigned a, b;\n    scanf(\"%u%u\", &a, &b);\n    printf(\"%u\\n\", a >> b);\n    return 0;\n}\n",
     "cases": [
       {
@@ -1155,7 +1214,7 @@ const lessonPracticeExercises = [
     "lessonIndex": 19,
     "difficulty": "Medium",
     "inputNotes": "Five integers followed by a target.",
-    "outputNotes": "Print only the result requested, followed by a newline. The sample transcript may show typed input first. Grading compares the text your program writes to standard output.",
+    "outputNotes": "Print only the requested result. Grading uses what your program prints. The sample conversation can also show the typed input. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n\nint main(void) {\n    int a[5], v, found = -1;\n    for (int i = 0; i < 5; i++)\n        scanf(\"%d\", &a[i]);\n    scanf(\"%d\", &v);\n    for (int i = 0; i < 5; i++)\n        if (a[i] == v) {\n            found = i;\n            break;\n        }\n    printf(\"%d\\n\", found);\n    return 0;\n}\n",
     "cases": [
       {
@@ -1187,7 +1246,7 @@ const lessonPracticeExercises = [
     "lessonIndex": 19,
     "difficulty": "Medium",
     "inputNotes": "Five integers.",
-    "outputNotes": "Print only the result requested, followed by a newline. The sample transcript may show typed input first. Grading compares the text your program writes to standard output.",
+    "outputNotes": "Print only the requested result. Grading uses what your program prints. The sample conversation can also show the typed input. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n\nint main(void) {\n    int a[5];\n    for (int i = 0; i < 5; i++)\n        scanf(\"%d\", &a[i]);\n    for (int i = 0; i < 4; i++) {\n        int m = i;\n        for (int j = i + 1; j < 5; j++)\n            if (a[j] < a[m])\n                m = j;\n        int t = a[i];\n        a[i] = a[m];\n        a[m] = t;\n    }\n    for (int i = 0; i < 5; i++)\n        printf(\"%d%s\", a[i], i == 4 ? \"\\n\" : \" \");\n    return 0;\n}\n",
     "cases": [
       {
@@ -1219,7 +1278,7 @@ const lessonPracticeExercises = [
     "lessonIndex": 20,
     "difficulty": "Hard",
     "inputNotes": "Three integers.",
-    "outputNotes": "Print only the result requested, followed by a newline. The sample transcript may show typed input first. Grading compares the text your program writes to standard output.",
+    "outputNotes": "Print only the requested result. Grading uses what your program prints. The sample conversation can also show the typed input. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n\nint main(void) {\n    int stack[3], top = 0, v;\n    for (int i = 0; i < 3; i++) {\n        scanf(\"%d\", &v);\n        stack[top++] = v;\n    }\n    while (top > 0) {\n        --top;\n        printf(\"%d%s\", stack[top], top ? \" \" : \"\\n\");\n    }\n    return 0;\n}\n",
     "cases": [
       {
@@ -1251,7 +1310,7 @@ const lessonPracticeExercises = [
     "lessonIndex": 20,
     "difficulty": "Hard",
     "inputNotes": "Three integers.",
-    "outputNotes": "Print only the result requested, followed by a newline. The sample transcript may show typed input first. Grading compares the text your program writes to standard output.",
+    "outputNotes": "Print only the requested result. Grading uses what your program prints. The sample conversation can also show the typed input. A final line break is recommended. The checker accepts the last line with or without it.",
     "code": "#include <stdio.h>\n\nint main(void) {\n    int queue[3], head = 0, tail = 0;\n    while (tail < 3) {\n        scanf(\"%d\", &queue[tail]);\n        tail++;\n    }\n    while (head < tail) {\n        printf(\"%d%s\", queue[head], head == tail - 1 ? \"\\n\" : \" \");\n        head++;\n    }\n    return 0;\n}\n",
     "cases": [
       {

@@ -42,6 +42,25 @@ function linkedLessonIndex(item){return courseLessonOrder.find(i=>studyLessons[i
 function linkedLesson(item){const index=linkedLessonIndex(item);return index===undefined?'':('Lesson '+lessonNumber(index)+': '+studyLessons[index].title);}
 
 
+function unfinishedCourseExercise(items){
+ const unfinished=items.filter(item=>status(item)==='In progress');
+ // Prefer the most recent actual saved work; retain the legacy ordering only
+ // where old records have no usable activity or history timestamp.
+ let newest=null, timestamp=0;
+ for(const item of unfinished){
+  const time=typeof exerciseDraftRecency==='function'?exerciseDraftRecency(item):0;
+  if(time>timestamp){newest=item;timestamp=time;}
+ }
+ return newest||unfinished.find(item=>record(item.id).files)||unfinished[0];
+}
+function resumeCourseExercise(item){
+ const href=typeof exerciseResumeHref==='function'?exerciseResumeHref(item):lessonExerciseHref(item,linkedLessonIndex(item));
+ const index=Number(href.split('/lesson/')[1]);
+ const context=Number.isInteger(index)&&studyLessons[index]
+  ?'C course · Lesson '+lessonNumber(index)+': '+studyLessons[index].title
+  :'C exercises';
+ return {href,context};
+}
 
 function courseBadge(course) {
  return '<span class="language-mark language-mark-'+course.accent+'" aria-hidden="true">'+escape(course.mark)+'</span>';
@@ -50,39 +69,89 @@ function courseProgress(items) {
  const done=items.filter(x=>status(x)==='Complete').length;
  return {done,total:items.length,percent:items.length?Math.round(done/items.length*100):0};
 }
+function renderLoungeResume() {
+ const resume=unfinishedCourseExercise(allItems);
+ if(!resume) return '';
+ const destination=resumeCourseExercise(resume);
+ return '<div class="lounge-resume"><a class="quiet" href="'+escape(destination.href)+'">Resume '+escape(resume.title)+'</a><p class="muted">'+escape(destination.context)+'</p></div>';
+}
 function renderLanguageLounge() {
  const items=allItems.filter(x=>!x.custom||x.bundled||x.lessonPractice||x.track==='122');
  const p=courseProgress(items);
- const resume=allItems.find(x=>status(x)==='In progress');
  view.innerHTML='<section class="catalog lounge"><div class="lounge-heading"><div><h1>Choose your language.</h1><p class="muted">Learn step by step, practise real code, and build confidence.</p></div>'+
- (resume?'<a class="quiet" href="#exercise/'+escape(resume.id)+'">Continue an unfinished exercise</a>':'')+'</div>'+
+ renderLoungeResume()+'</div>'+
  '<div class="lounge-grid">'+languageCourses.map(course=>'<article class="language-card'+(course.available?' language-card-active':'')+'"><div class="language-card-top">'+courseBadge(course)+'<span class="language-status'+(course.available?' language-status-live':'')+'">'+(course.available?'Available now':'Planned')+'</span></div><h2>'+escape(course.name)+'</h2><p>'+escape(course.description)+'</p>'+
  (course.available?'<div class="language-progress"><div class="language-progress-label"><span>'+p.done+' / '+p.total+' exercises complete</span><strong>'+p.percent+'%</strong></div><progress value="'+p.done+'" max="'+Math.max(1,p.total)+'" aria-label="C exercise progress"></progress></div>':'<p class="language-plan-note">Explore the proposed learning path.</p>')+
- '<a class="'+(course.available?'primary ':'quiet ')+'language-open" href="#language/'+course.id+'">'+(course.available?'Open C course':'View roadmap')+' <span aria-hidden="true">→</span></a></article>').join('')+'</div></section>';
+ '<a class="'+(course.available?'primary ':'quiet ')+'language-open" href="#language/'+course.id+'">'+(course.available?'Choose C':'View roadmap')+' <span aria-hidden="true">→</span></a></article>').join('')+'</div></section>';
  window.scrollTo(0,0);
 }
 function lessonCompletion(index){
  const items=lessonExerciseItems(index);
  if(items.length){const done=items.filter(item=>status(item)==='Complete').length;return {done,total:items.length,label:done+' / '+items.length+' exercises complete'};}
- const completed=Boolean(read('codezario.lesson.read.v1',{})[index]);return {done:completed?1:0,total:1,label:completed?'Lesson read':'Continue to the next lesson to finish'};
+ const completed=Boolean(read('codezario.lesson.read.v1',{})[index]);
+ return {done:completed?1:0,total:1,reading:true,label:completed?'Reading complete':'Reading to do'};
+}
+function courseStartAction(){
+ const exercise=unfinishedCourseExercise(allItems.filter(item=>lessonPracticeRank.has(item.id)));
+ if(exercise){
+  const {href,context}=resumeCourseExercise(exercise);
+  return {href,label:'Continue learning',detail:'Resume '+exercise.title,context};
+ }
+ const steps=courseLessonOrder.map(index=>({
+  index,...lessonCompletion(index),draft:Boolean(record('scratch:lesson:'+index).files)
+ }));
+ const latest=steps.findLastIndex(step=>step.done>0||step.draft);
+ const remaining=steps.slice(Math.max(0,latest)).find(step=>step.done<step.total)||steps.find(step=>step.done<step.total);
+ if(!remaining)return {href:'#lessons',label:'Review C lessons',detail:'Course complete'};
+ return {href:'#lesson/'+remaining.index,label:latest<0?'Start Lesson 1':'Continue learning',
+  detail:latest<0?studyLessons[remaining.index].title:'Lesson '+lessonNumber(remaining.index)+': '+studyLessons[remaining.index].title};
+}
+function renderCourseStart(){
+ const {href,label,detail,context}=courseStartAction();
+ return '<div class="course-start"><a class="primary" data-course-start href="'+escape(href)+'">'+escape(label)+' <span aria-hidden="true">→</span></a>'+
+  '<p><strong>'+escape(detail)+'</strong>'+(context?'<small class="muted">'+escape(context)+'</small>':'')+'</p></div>';
+}
+function refreshCourseResumeLinks() {
+ // A separate tab can save a newer draft while the learner is on this page.
+ // Refresh just the resume controls, without moving scroll or disturbing the course.
+ const update=(current,markup,parent)=>{
+  const fragment=document.createElement('template');
+  fragment.innerHTML=markup;
+  const next=fragment.content.firstElementChild;
+  if(current){
+   if(!next){current.remove();return;}
+   if(current.outerHTML===next.outerHTML)return;
+   const focused=current.contains(document.activeElement);
+   current.replaceWith(next);
+   if(focused)next.querySelector('a')?.focus({preventScroll:true});
+  }else if(next&&parent)parent.append(next);
+ };
+ const courseStart=view.querySelector('.course-path .course-start');
+ if(courseStart) update(courseStart,renderCourseStart());
+ const loungeHeading=view.querySelector('.lounge:not(.course-path) .lounge-heading');
+ if(loungeHeading&&view.querySelector('.language-card-active')) {
+  update(loungeHeading.querySelector('.lounge-resume'),renderLoungeResume(),loungeHeading);
+ }
 }
 function cStageTopics(stage) {
  return stage.lessons.filter(i=>studyLessons[i]).map(i=>{
   const p=lessonCompletion(i);
-  return '<a href="#lesson/'+i+'" class="stage-lesson-link"><span class="stage-lesson-label"><span class="stage-lesson-number">Lesson '+lessonNumber(i)+'</span> '+escape(studyLessons[i].title)+'</span><span class="stage-lesson-progress" title="'+escape(p.label)+'"><progress max="'+p.total+'" value="'+p.done+'" aria-label="'+escape(p.label)+'"></progress><small>'+p.done+'/'+p.total+'</small></span><span class="stage-lesson-arrow" aria-hidden="true">→</span></a>';
+  const progress=p.reading?'<small class="stage-reading-status">'+p.label+'</small>':
+   '<progress max="'+p.total+'" value="'+p.done+'" aria-label="'+escape(p.label)+'"></progress><small>'+p.done+'/'+p.total+'</small>';
+  return '<a href="#lesson/'+i+'" class="stage-lesson-link"><span class="stage-lesson-label"><span class="stage-lesson-number">Lesson '+lessonNumber(i)+'</span> '+escape(studyLessons[i].title)+'</span><span class="stage-lesson-progress" title="'+escape(p.label)+'">'+progress+'</span><span class="stage-lesson-arrow" aria-hidden="true">→</span></a>';
  }).join('');
 }
 function renderLanguagePath(id,mode='',topicParam='') {
  const course=languageCourses.find(x=>x.id===id);
  if(!course)return renderLanguageLounge();
  const courseBack='<nav class="lounge-crumb course-backbar" aria-label="Course navigation"><a class="quiet choose-language-back" href="#study">← Choose your language</a></nav>';
- const intro='<div class="lounge-heading language-heading"><div class="language-title">'+courseBadge(course)+'<div>'+(course.available?'':'<p class="course-kicker">PLANNED ROADMAP</p>')+'<h1>'+escape(course.name)+(course.available?' Programming Language':'')+'</h1><p class="muted">'+escape(course.description+(course.available?' Build your skills one lesson at a time, then reinforce them through hands-on coding exercises and challenges.':''))+'</p></div></div></div>';
+ const intro='<div class="lounge-heading language-heading"><div class="language-title">'+courseBadge(course)+'<div>'+(course.available?'':'<p class="course-kicker">PLANNED ROADMAP</p>')+'<h1>'+escape(course.name)+(course.available?' Programming Language':'')+'</h1><p class="muted">'+escape(course.description+(course.available?' Build your skills one lesson at a time, then reinforce them through hands-on coding exercises and challenges.':''))+'</p></div></div>'+(course.available&&mode!=='exercises'?renderCourseStart():'')+'</div>';
  if(!course.available){
   view.innerHTML=courseBack+'<section class="catalog lounge course-path">'+intro+'<p class="roadmap-notice">This course is planned. Lessons, exercises and a code runner are not yet available.</p><div class="stage-list">'+course.levels.map((level,i)=>'<article class="stage-card stage-planned"><div class="stage-number">'+String(i+1).padStart(2,'0')+'</div><div class="stage-copy"><h2>'+escape(level[0])+'</h2><p class="muted">'+escape(level[1])+'</p></div><span class="language-status">Planned</span></article>').join('')+'</div></section>';
  }else{
   const exerciseMode = mode === 'exercises';
-  const lessonTabs = '<nav class="c-course-tools c-course-tabs" aria-label="C course content"><a class="'+(!exerciseMode?'primary':'quiet')+'" href="#language/c"'+(!exerciseMode?' aria-current="page"':'')+'>Lesson</a><a class="'+(exerciseMode?'primary':'quiet')+'" href="#language/c/exercises"'+(exerciseMode?' aria-current="page"':'')+'>Lesson exercises</a><a class="quiet" href="#battle">C Battle Royal</a><a class="quiet" href="#playground/c">C Playground</a></nav>';
-  view.innerHTML=courseBack+'<section class="catalog lounge course-path">'+intro+lessonTabs+(exerciseMode?renderUnifiedExerciseControls():'<div class="stage-list">'+cStages.map((stage,i)=>'<article class="stage-card'+(stage.planned?' stage-planned':'')+'"><div class="stage-number">'+String(i+1).padStart(2,'0')+'</div><div class="stage-copy"><h2>'+escape(stage.title)+'</h2><p class="muted">'+escape(stage.detail)+'</p>'+(!stage.planned?'<div class="stage-topics">'+cStageTopics(stage)+'</div>':'')+'</div><div class="stage-action">'+(stage.planned?'<span class="language-status">Planned</span>':'<a class="quiet" href="'+stage.link[0]+'">'+escape(stage.link[1])+'</a>')+'</div></article>').join('')+'</div><p class="muted roadmap-footer">Follow the numbered lessons in order. Open each lesson for its matching practice exercises, or browse the full Lesson exercises tab.</p>')+'</section>';
+  const lessonTabs = '<nav class="c-course-tools c-course-tabs" aria-label="C course content"><a class="quiet" href="#language/c"'+(!exerciseMode?' aria-current="page"':'')+'>Lesson</a><a class="quiet" href="#language/c/exercises"'+(exerciseMode?' aria-current="page"':'')+'>Lesson exercises</a><a class="quiet" href="#battle">C Battle Royal</a><a class="quiet" href="#playground/c">C Playground</a></nav>';
+  view.innerHTML=courseBack+'<section class="catalog lounge course-path">'+intro+lessonTabs+(exerciseMode?renderUnifiedExerciseControls():'<div class="stage-list">'+cStages.map((stage,i)=>'<article class="stage-card'+(stage.planned?' stage-planned':'')+'"><div class="stage-number">'+String(i+1).padStart(2,'0')+'</div><div class="stage-copy"><h2>'+escape(stage.title)+'</h2><p class="muted">'+escape(stage.detail)+'</p>'+(!stage.planned?'<div class="stage-topics">'+cStageTopics(stage)+'</div>':'')+'</div>'+(i?'<div class="stage-action"><a class="quiet" href="'+stage.link[0]+'">'+escape(stage.link[1])+'</a></div>':'')+'</article>').join('')+'</div><p class="muted roadmap-footer">Follow the numbered lessons in order. Open each lesson for its matching practice exercises, or browse the full Lesson exercises tab.</p>')+'</section>';
   if(exerciseMode)initializeUnifiedExercises(topicParam);
 
  }
@@ -293,24 +362,40 @@ function bindLessonPracticeResize(layout,pane,owner,compact) {
  return sync;
 }
 
+function renderLessonSelfCheck(lesson){
+ const check=lesson.selfCheck;
+ const question=check?.question||check?.prompt||lesson.challenge;
+ if(!question)return '';
+ const answer=check?.answer?'<details class="lesson-answer"><summary>Reveal answer</summary><p>'+lessonReadableText(check.answer)+'</p>'+
+  (check.explanation?'<p>'+lessonReadableText(check.explanation)+'</p>':'')+'</details>':'';
+ return '<section class="lesson-challenge"><h2>Optional self-check</h2><p>'+lessonReadableText(question)+'</p>'+answer+'</section>';
+}
+
 function renderIndividualLesson(index, focusPractice = false) {
  const lesson=studyLessons[index];if(!lesson)return renderLessons();
  const topics=lesson.topics.map(t=>Array.isArray(t)?{title:t[0],body:t[1]}:t);
  const practiceEnabled=index!==21||topics.some(topic=>topic.code);
  const goals=lesson.goals?.length?'<section class="lesson-goals"><h2>What you will learn</h2><ul>'+lesson.goals.map(goal=>'<li>'+escape(goal)+'</li>').join('')+'</ul></section>':'';
  const topicCards=topics.map((topic,i)=>{
-  const tryExample=practiceEnabled?'<div class="lesson-example-actions"><button type="button" class="quiet small" data-try-lesson-example="'+i+'" aria-controls="scratchPane">Try in Practice</button></div>':'';
+  const tryExample=practiceEnabled?'<div class="lesson-example-actions"><p class="muted">Load a copy or write the code yourself. Select Run code to see the output.</p>'+
+   '<div class="lesson-example-options"><button type="button" class="quiet small" data-write-lesson-example="'+i+'" aria-controls="scratchPane">Write it yourself</button>'+
+   '<button type="button" class="quiet small" data-load-lesson-example="'+i+'" aria-controls="scratchPane">Load example in Practice</button></div></div>':'';
   const example=topic.code?'<div class="lesson-example"><div class="lesson-example-head"><strong>Example program</strong><button type="button" class="quiet small" data-copy-lesson-code="'+i+'">Copy code</button></div><pre class="lesson-code ace-study" tabindex="0" aria-label="Example C code"><code>'+highlightedLessonCode(topic.code)+'</code></pre>'+(topic.input?'<p class="lesson-example-label">Input <span>Practice echoes what you type.</span></p><pre class="lesson-output">'+escape(topic.input.trimEnd())+'</pre>':'')+'<p class="lesson-example-label">Program output (excluding typed input)</p><pre class="lesson-output">'+escape((topic.output??'').trimEnd())+'</pre>'+tryExample+'</div>':'';
-  return '<article class="lesson-topic" id="lesson-topic-'+i+'"><div class="lesson-topic-heading"><span class="stage-number">'+String(i+1).padStart(2,'0')+'</span><h2 tabindex="-1">'+escape(topic.title)+'</h2></div><p class="lesson-explanation">'+lessonReadableText(topic.body)+'</p>'+example+lessonLineGuide(topic)+renderLessonLocalExample(topic.localExample)+'</article>';
+  const core=Array.isArray(topic.coreSteps)?'<section class="lesson-core-steps" aria-label="Core instructions"><h3>Three steps to focus on</h3><ol>'+topic.coreSteps.map(step=>'<li>'+lessonReadableText(step)+'</li>').join('')+'</ol><p class="muted">These are parts of the complete example below, not a separate program. Scroll inside the editor, or drag the bottom of the Practice panel down to make it taller.</p></section>':'';
+  const safety=topic.safetyNote?'<details class="lesson-answer"><summary>Optional safety note</summary><p>'+lessonReadableText(topic.safetyNote)+'</p></details>':'';
+  return '<article class="lesson-topic" id="lesson-topic-'+i+'"><div class="lesson-topic-heading"><span class="stage-number">'+String(i+1).padStart(2,'0')+'</span><h2 tabindex="-1">'+escape(topic.title)+'</h2></div><p class="lesson-explanation">'+lessonReadableText(topic.body)+'</p>'+core+example+lessonLineGuide(topic)+safety+renderLessonLocalExample(topic.localExample)+'</article>';
  }).join('');
  const common=lesson.mistakes?.length?'<section class="lesson-callout"><h2>Common mistakes</h2><ul>'+lesson.mistakes.map(x=>'<li>'+escape(x)+'</li>').join('')+'</ul></section>':'';
- const challenge=lesson.challenge?'<section class="lesson-challenge"><h2>Optional self-check</h2><p>'+lessonReadableText(lesson.challenge)+'</p></section>':'';
+ const challenge=renderLessonSelfCheck(lesson);
  const position=courseLessonOrder.indexOf(index);
  const previous=position>0?courseLessonOrder[position-1]:null;
  const next=position>=0&&position+1<courseLessonOrder.length?courseLessonOrder[position+1]:null;
  const linked=lessonExerciseItems(index);
- const practiceLinks=linked.length?'<section class="lesson-matched"><h2>Try it yourself</h2><p class="muted">Practise the concepts from this lesson.</p><div class="lesson-matched-list">'+linked.map((item,i)=>'<a href="'+escape(lessonExerciseHref(item,index))+'"><span><small>Exercise '+(i+1)+'</small><strong>'+escape(item.title)+'</strong></span><span class="lesson-exercise-badges"><span class="difficulty-group lesson-level" data-level="'+difficulty(item)+'">'+difficulty(item)+'</span>'+(status(item)==='Complete'?'<span class="lesson-completed" aria-label="Completed"><span aria-hidden="true">✓</span> Completed</span>':'')+'</span><span aria-hidden="true">→</span></a>').join('')+'</div></section>':'';
- const lessonNav='<nav class="lesson-next-prev" aria-label="Move through lessons">'+(previous!==null?'<a class="quiet" href="#lesson/'+previous+'">← Lesson '+lessonNumber(previous)+': '+escape(studyLessons[previous].title)+'</a>':'<span></span>')+(next!==null?'<a class="primary" data-lesson-next href="#lesson/'+next+'">Next: Lesson '+lessonNumber(next)+' →</a>':'<a class="primary" href="#language/c">Finish course →</a>')+'</nav>';
+ const practiceLinks=linked.length?'<section class="lesson-matched"><h2>Try it yourself</h2><p class="muted">Practise the concepts from this lesson.</p><div class="lesson-matched-list">'+linked.map((item,i)=>'<a href="'+escape(lessonExerciseHref(item,index))+'"><span><small>Exercise '+(i+1)+'</small><strong>'+escape(item.title)+'</strong></span><span class="lesson-exercise-badges"><span class="difficulty-group lesson-level" data-level="'+difficulty(item)+'">'+difficulty(item)+'</span>'+(status(item)==='Complete'?'<span class="lesson-completed" aria-label="Completed"><span aria-hidden="true">✓</span> Completed</span>':status(item)==='In progress'?'<span class="lesson-in-progress">In progress</span>':'')+'</span><span aria-hidden="true">→</span></a>').join('')+'</div></section>':'';
+ const reading=linked.length||window.CodeZarioTour?.active?null:lessonCompletion(index);
+ const nextLabel=reading&&!reading.done?'Mark complete &amp; continue to Lesson ':'Next: Lesson ';
+ const lessonNav=(reading?'<p class="muted lesson-reading-completion">'+(reading.done?'Reading complete.':'Mark this reading complete when you’re ready for the next lesson.')+'</p>':'')+
+  '<nav class="lesson-next-prev" aria-label="Move through lessons">'+(previous!==null?'<a class="quiet" href="#lesson/'+previous+'">← Lesson '+lessonNumber(previous)+': '+escape(studyLessons[previous].title)+'</a>':'')+(next!==null?'<a class="primary" data-lesson-next href="#lesson/'+next+'">'+nextLabel+lessonNumber(next)+' →</a>':'<a class="primary" href="#language/c">Finish course →</a>')+'</nav>';
  const contents='<nav class="lesson-contents" aria-label="In this lesson"><h2>In this lesson</h2>'+topics.map((topic,i)=>'<button type="button" data-lesson-jump="'+i+'">'+escape(topic.title)+'</button>').join('')+'</nav>';
  view.innerHTML='<nav class="lounge-crumb course-backbar lesson-backbar" aria-label="Lesson navigation"><a class="quiet" href="#language/c" aria-label="Back to C course" title="Back to C course">← C course</a></nav><section class="catalog lounge lesson-focus"><div class="lounge-heading"><div><p class="lesson-position">Lesson '+lessonNumber(index)+' of '+courseLessonOrder.length+'</p><h1>'+escape(lesson.title)+'</h1><p class="muted">'+escape(lesson.overview)+'</p></div>'+(practiceEnabled?'<button type="button" class="primary" id="lessonPracticeToggle" aria-expanded="false" aria-controls="scratchPane">Practice</button>':'')+'</div>'+ '<div class="lesson-practice-layout" id="lessonPracticeLayout"><div class="lesson-reading-column">'+goals+'<div class="lesson-reading-layout">'+contents+'<div class="lesson-reading-body">'+topicCards+common+challenge+practiceLinks+renderLessonResources(lesson,index)+lessonNav+'</div></div></div>'+(practiceEnabled?renderScratchPane(true):'')+'</div></section>';
  if(practiceEnabled){
@@ -331,7 +416,18 @@ function renderIndividualLesson(index, focusPractice = false) {
   controls.className='lesson-practice-controls';
   header.append(controls,back,status);
   controls.append(close);
-  get('scratchRun').classList.add('primary');
+  const run=get('scratchRun'),actions=run.closest('.scratch-actions');
+  const exampleStatus=get('lessonExampleStatus')||document.createElement('p');
+  exampleStatus.classList.add('muted','lesson-example-status');
+  exampleStatus.setAttribute('role','status');
+  exampleStatus.tabIndex=-1;
+  exampleStatus.hidden=true;
+  actions.append(exampleStatus);
+  run.classList.add('primary');
+  run.addEventListener('click',()=>{exampleStatus.hidden=true;});
+  pane.querySelector('.scratch-body').before(actions);
+  const output=get('scratchOutput');
+  output.tabIndex=0;
   const syncGrips=bindLessonPracticeResize(layout,pane,owner,compact);
   const input=get('scratchInput');
   input.placeholder='Type input';
@@ -382,11 +478,39 @@ function renderIndividualLesson(index, focusPractice = false) {
    if(compact.matches&&example.offsetHeight>visibleHeight-24)exampleButton.scrollIntoView({block:'center'});
    else example.scrollIntoView({block:compact.matches?'start':'nearest'});
   };
-  layout.querySelectorAll('[data-try-lesson-example]').forEach(button=>button.onclick=()=>{
+  function openFromExample(button){
+   exampleStatus.hidden=true;
    if(exampleButton===button&&!pane.hidden){focusDestination(heading,pane);return;}
    exampleButton=button;
    back.hidden=false;
    setPractice(true);
+  }
+  layout.querySelectorAll('[data-write-lesson-example]').forEach(button=>button.onclick=()=>openFromExample(button));
+  let loadingExample=false;
+  layout.querySelectorAll('[data-load-lesson-example]').forEach(button=>button.onclick=async()=>{
+   if(loadingExample)return;
+   openFromExample(button);
+   loadingExample=true;
+   button.disabled=true;
+   const {code,input,title}=topics[Number(button.dataset.loadLessonExample)];
+   let result;
+   try{
+    result=typeof loadLessonPracticeExample==='function'
+     ?await loadLessonPracticeExample(owner,{code,input,title})
+     :{error:'Copy the example code into a new Practice tab to run it.'};
+   }catch{
+    result={error:'The example could not load. You can copy it into a new Practice tab.'};
+   }finally{
+    loadingExample=false;
+    button.disabled=false;
+   }
+   if(!pane.isConnected||pane.hidden||exampleButton!==button)return;
+   exampleStatus.textContent=result.error||result.filename+' is ready to run.';
+   exampleStatus.hidden=false;
+   const target=result.error?exampleStatus:run;
+   target.focus({preventScroll:true});
+   target.scrollIntoView({block:'nearest'});
+   refresh();
   });
   owner.sizeObserver=new ResizeObserver(()=>{
    if(pane.hidden||compactDock===compact.matches)return;

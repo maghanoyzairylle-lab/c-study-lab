@@ -2,6 +2,16 @@
 
 All times below are Philippine time (UTC+8). The history is in newest-first order. A tag is an immutable point-in-time source snapshot, not a claim that every browser or learner scenario was tested. The current site before the multi-review rebuild was deployed successfully.
 
+## 2026-12-24: Beginner-first navigation and five independent review loops
+
+- Entry: language-neutral account creation, language choice before any C demo, optional Website tutorial and Quick Start, real Lesson 1-first path and contextual Continue learning. Only the most recently edited unfinished workspace is resumed; legacy drafts remain intact.
+- Learning: original beginner-friendly language, clearly separated syntax concepts, safe example loading into separate editor tabs, clearer input/output and compiler error guidance, and honest completion/automatic versus manual checking.
+- Workspace: truly inline lesson Practice, clearer current/previous output labels in Practice, Console and reopened terminal, mobile question and save visibility, keyboard focus and result navigation, responsive exercise search, and separate cold compiler loading from actual runtime limits.
+- Full tutorial: 69 steps with seven searchable chapters, explicit optional actions, visible code references for both example programs, actual output and failure comparison, Edit code recovery, exact control/field labels, scroll guidance, and pause/resume by step number only. Quick Start remains 11 steps and never opens automatically. Tutorial drafts and assessment results remain temporary.
+- Evaluation: the initial independent ten-persona audit plus five additional full feedback cycles, with the same ten simulated learner perspectives and a separate build critic. Actual browser tests included C compilation and interactive input, failed and corrected test checks, cross-tab and legacy saved records, independent desktop and touch-emulated phone/tablet/compact viewport review, and complete 69-step walkthrough navigation. Physical devices and Safari/WebKit were not independently verified.
+- Inventory retained: 23 lessons, 134 original exercises, 18 themes, and five language listings (C available now). No monetization, payment, or real user records were altered.
+- Previous verified release: [codezario-2026-12-24-verified-swarm](https://github.com/maghanoyzairylle-lab/c-study-lab/tree/codezario-2026-12-24-verified-swarm). The new release checkpoint will be `codezario-2026-12-24-beginner-verified` once Pages is confirmed.
+
 ## 2026-12-24: Independent review and verified rebuild
 
 - Curriculum: 23 lessons, 120 topics, 80 complete examples with line-by-line explanations, optional self-checks, targeted reading references and two local projects. All original 134 exercise IDs, reference solutions and expected outputs retained.

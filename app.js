@@ -36,6 +36,7 @@ const legacyOutputFormatKey = 'csit121.study.outputFormat';
 let legacyRecords = read(legacyRecordsKey, {});
 let legacyOutputFormat = read(legacyOutputFormatKey, 1);
 const learnerRecords = new Map();
+let latestExerciseActivity = 0;
 const tutorialResumeKey = accountStorageKey('codezario.tour.origin');
 let learnerRoute = '#study';
 let learnerRouteInitialized = false;
@@ -212,6 +213,13 @@ function persistRecord(state) {
       get('announcement').textContent = 'This draft changed in another tab. Copy your changes before reloading.';
       return;
     }
+    // Only actual learner record writes count as activity, never passive navigation or a tour.
+    // Keep the timestamp on each independent exercise record, so concurrent distinct drafts
+    // do not have to race over a shared list. The existing stale-record guard runs first.
+    if (allItems.some(item => item.id === state.id)) {
+      latestExerciseActivity = Math.max(Date.now(), latestExerciseActivity + 1);
+      state.data.lastActivityAt = latestExerciseActivity;
+    }
     const raw = JSON.stringify(state.data);
     localStorage.setItem(key, raw);
     state.raw = raw;
@@ -252,7 +260,10 @@ window.addEventListener('storage', event => {
       refreshDraftStatus(state);
     } else learnerRecords.delete(id);
   }
-  if (!tutorialState && get('moduleList')) renderModules();
+  if (!tutorialState) {
+    if (get('moduleList')) renderModules();
+    if (typeof refreshCourseResumeLinks === 'function') refreshCourseResumeLinks();
+  }
 });
 
 function status(item) {
@@ -260,6 +271,30 @@ function status(item) {
   if (r?.score?.passed === r?.score?.total && r?.score?.total && r.score.requirement !== false &&
       r.score.total === casesFor(item).length) return 'Complete';
   return r?.files || r?.history?.length ? 'In progress' : 'Not started';
+}
+
+function exerciseResumeOrigin(id) {
+  const origin = record(id).lessonOrigin;
+  if (Number.isInteger(origin) && studyLessons[origin]?.practice?.includes(id)) return origin;
+  const origins = courseLessonOrder.filter(index => studyLessons[index].practice?.includes(id));
+  return origins.length === 1 ? origins[0] : null;
+}
+
+function exerciseResumeHref(item) {
+  return lessonExerciseHref(item, exerciseResumeOrigin(item.id));
+}
+
+function exerciseDraftRecency(item) {
+  const state = recordState(item.id);
+  if (state.ephemeral || !state.raw) return 0;
+  try {
+    const saved = JSON.parse(state.raw);
+    if (Number.isFinite(saved.lastActivityAt) && saved.lastActivityAt > 0) return saved.lastActivityAt;
+    // Old drafts did not record edit times. A saved run/check history is a useful
+    // legacy approximation; if none exists, the course uses its existing fallback.
+    return (Array.isArray(saved.history) ? saved.history : []).reduce(
+      (latest, entry) => Math.max(latest, Date.parse(entry?.date) || 0), 0);
+  } catch { return 0; }
 }
 
 function difficulty(item) {
@@ -393,6 +428,13 @@ function inlineCode(text) {
     ? '<code>' + escape(part) + '</code>' : escape(part)).join('');
 }
 
+function exampleTranscript(item, test) {
+  const transcript = formatCaseTranscript(item, test, test.expected);
+  return normalizeOutput(transcript) !== normalizeOutput(test.expected) ?
+    '<details class="example-transcript"><summary>Example session with typed input</summary>' +
+    codeBlock(transcript) + '</details>' : '';
+}
+
 function renderQuestion(item, cases) {
   const authored = item.custom && !item.bundled && !item.track;
   const samples = authored ? cases : cases.slice(0, 3);
@@ -401,11 +443,10 @@ function renderQuestion(item, cases) {
     'break': 'Break statement', 'continue': 'Continue statement', 'switch': 'Switch statement'
   }[item.required]) || item.required || (item.pattern ? 'Nested loops' : '');
   const examples = samples.map((test, i) => {
-    const transcript = test.transcript || formatCaseTranscript(item, test, test.expected);
     return '<figure class="sample-run"><figcaption>Sample run ' + (i + 1) + '</figcaption>' +
       '<p class="muted sample-input-label">Input</p>' + codeBlock(test.input || '(No input)') +
-      '<p class="muted sample-input-label">Console example (prompts, typed values, and output)</p>' +
-      codeBlock(transcript) + '</figure>';
+      '<p class="muted sample-input-label">Expected program output</p>' +
+      codeBlock(test.expected) + exampleTranscript(item, test) + '</figure>';
   }).join('');
   const heading = '<h1>' + escape(item.title) + '</h1><p class="question-task">' + escape(item.question) + '</p>';
   const required = technique ? '<h3>Required technique</h3><p>' + escape(technique) + '</p>' : '';
@@ -433,7 +474,7 @@ function renderQuestion(item, cases) {
     '<ul class="prompt-lines">' + prompts.map(prompt => '<li><code>' + escape(prompt.trimEnd()) + '</code></li>').join('') +
     '</ul><p>Include one space after the colon in each prompt. Match the result text, capitalization, spaces, and line breaks in the examples.</p><ul>' +
     rules.map(rule => '<li>' + inlineCode(rule) + '</li>').join('') + '</ul></section>' +
-    '<section class="question-examples"><h3>Sample runs</h3><p>The input is supplied to your program. The console example shows what the interaction looks like, including what the user types.</p>' +
+    '<section class="question-examples"><h3>Sample runs</h3><p>The checker supplies the input and compares only what your program prints, including prompts.</p>' +
     examples + '</section>';
 }
 
@@ -469,7 +510,7 @@ function divider(name) {
 }
 
 function codeBlock(text) {
-  return '<pre class="transcript">' + escape(text) + '</pre>';
+  return '<pre class="transcript"><span>' + escape(text) + '</span></pre>';
 }
 
 function renderWorkspace(item, battle = false, lessonOrigin = null) {
@@ -481,7 +522,10 @@ function renderWorkspace(item, battle = false, lessonOrigin = null) {
   const state = recordState(id);
   const { data, ephemeral } = state;
   const files = { ...(data.files || { 'main.c': starter }) };
+  const previousRun=data.history.find(entry=>String(entry.label).startsWith('Terminal run')&&typeof entry.output==='string');
   const w = workspace = {
+    consoleOutput:plainTerminalText(previousRun?.output||''),
+    outputSource:previousRun?.selectedFile&&previousRun.files?{file:previousRun.selectedFile,files:previousRun.files}:null,
     item, battle, lessonOrigin:inLesson?lessonOrigin:null, id, data, ephemeral, recordState: state, files, file: Object.hasOwn(files, data.file) ? data.file : 'main.c',
     input: data.input ?? item?.input ?? '', cases: item ? casesFor(item) : [],
     results: (data.resultsFile || 'main.c') === (Object.hasOwn(files, data.file) ? data.file : 'main.c') ? { ...data.results } : {},
@@ -492,6 +536,9 @@ function renderWorkspace(item, battle = false, lessonOrigin = null) {
   };
   const moduleItems = inLesson ? lessonExerciseItems(lessonOrigin) : item ? allItems.filter(x => item.track === '122' ? x.track === '122' : x.module === item.module && (x.track||'121')==='121') : [];
   const position = moduleItems.findIndex(x => x.id === id);
+  const nextItem = !battle && position >= 0 ? moduleItems[position + 1] : null;
+  const nextHref = nextItem ? lessonExerciseHref(nextItem, w.lessonOrigin) : '';
+  w.nextHref = nextHref;
   view.innerHTML =
     '<section class="workbench' + (isLab ? ' stand-alone' : '') + (battle ? ' battle-workspace' : '') + '" aria-label="C workspace">' +
     '<div class="work-top">' +
@@ -526,7 +573,7 @@ function renderWorkspace(item, battle = false, lessonOrigin = null) {
       '<div id="fileTabs" class="file-tabs"></div>' + button('New tab', 'addFile', 'small quiet')) +
     '<div class="editor-tools">' + button('Settings', 'settings', 'small quiet') +
     button('Download', 'download', 'small quiet') + '</div></header>' +
-    '<div id="editor" class="code-surface"></div><footer class="pane-actions editor-actions">' +
+    '<div id="editor" class="code-surface"></div>' + editorShortcut('editorRunHint') + '<footer class="pane-actions editor-actions">' +
     '<span class="editor-meta">C <span id="draftStatus">' + escape(draftLabel(w)) + '</span></span>' +
     button('Run code', 'run', isLab ? 'primary' : 'quiet') + (item ? button('Check code', 'check', 'primary') : '') + '</footer></section>' +
     divider('results-width') +
@@ -549,13 +596,13 @@ function renderWorkspace(item, battle = false, lessonOrigin = null) {
     (item ? '<footer class="work-bottom"><span>' + (battle ? 'Random practice · ' + difficulty(item) :
       'Exercise ' + (position + 1) + ' of ' + moduleItems.length) + '</span><div>' +
       button('Finish practice', 'finish', 'primary') + (!battle && position > 0 ? '<a class="quiet" href="' + escape(lessonExerciseHref(moduleItems[position - 1],inLesson?lessonOrigin:null)) + '">Previous</a>' : '') +
-      (!battle && position + 1 < moduleItems.length ? '<a class="quiet" href="' + escape(lessonExerciseHref(moduleItems[position + 1],inLesson?lessonOrigin:null)) + '">Next</a>' : '') +
+      (nextHref ? '<a class="quiet" id="nextExercise" href="' + escape(nextHref) + '">Next exercise</a>' : '') +
       '</div></footer>' : '') + '</section>';
 
   w.installEditor = makeEditor(get('editor'), files[w.file], false, () => {
     w.files[w.file] = w.installEditor.value();
     draftChanged(w);
-  });
+  }, 'run', 'editorRunHint');
   get('run').onclick = () => startTerminal(w);
   get('addFile').onclick = () => addFile(w);
   get('settings').onclick = () => settings(w);
@@ -649,7 +696,28 @@ function bindWorkspaceSidebar(w) {
   show(sidebarState.open);
 }
 
-function makeEditor(element, code, readOnly, changed) {
+function editorShortcut(id) {
+  return '<p class="muted editor-keyboard-hint" id="' + id + '"' +
+    (matchMedia('(any-pointer: fine)').matches ? '' : ' hidden') + '>' + (window.CodeZarioTour?.active?'Press Esc or F6 to return to tutorial controls.':'Press Esc or F6 to move focus to the Run button.') + '</p>';
+}
+
+function makeEditor(element, code, readOnly, changed, runId, hintId) {
+  const bindEscapeToRun = input => {
+    if (!runId) return;
+    if (!get(hintId).hidden) input.setAttribute('aria-describedby', hintId);
+    input.addEventListener('keydown', event => {
+      if (window.CodeZarioTour?.active || event.altKey || event.ctrlKey || event.metaKey ||
+          !['Escape', 'F6'].includes(event.key)) return;
+      const run = get(runId);
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (run.disabled) {
+        const actions = run.closest('footer');
+        actions.tabIndex = -1;
+        actions.focus();
+      } else run.focus();
+    }, true);
+  };
   if (!window.ace) {
     const area = document.createElement('textarea');
     area.value = code;
@@ -658,13 +726,17 @@ function makeEditor(element, code, readOnly, changed) {
     area.setAttribute('aria-label', readOnly ? 'Worked C solution' : 'C code editor');
     element.append(area);
     area.oninput = changed;
-    return { value: () => area.value, set: value => { area.value = value; }, resize() {}, apply() {}, destroy() {} };
+    bindEscapeToRun(area);
+    return { value: () => area.value, set: value => { area.value = value; }, resize() {}, apply() {}, destroy() {},
+      focus: () => area.focus() };
   }
   const editor = ace.edit(element);
   editor.session.setMode('ace/mode/c_cpp');
   editor.session.setUseWorker(false);
   editor.setOptions({ readOnly, showPrintMargin: false, highlightActiveLine: !readOnly, useSoftTabs: true });
-  editor.textInput.getElement().setAttribute('aria-label', readOnly ? 'Worked C solution' : 'C code editor');
+  const input = editor.textInput.getElement();
+  input.setAttribute('aria-label', readOnly ? 'Worked C solution' : 'C code editor');
+  bindEscapeToRun(input);
   editor.setValue(code, -1);
   let updating = false;
   if (changed) editor.on('change', () => { if (!updating) changed(); });
@@ -679,6 +751,10 @@ function makeEditor(element, code, readOnly, changed) {
     value: () => editor.getValue(),
     set(value) { updating = true; editor.setValue(value, -1); updating = false; },
     resize: () => editor.resize(),
+    focus: (line, column) => {
+      editor.focus();
+      if (line) editor.gotoLine(line, column - 1, true);
+    },
     apply, destroy: () => editor.destroy()
   };
 }
@@ -693,11 +769,13 @@ function saveDraft(w) {
   w.data.files = { ...w.files };
   w.data.file = w.file;
   w.data.input = w.input;
+  if (Number.isInteger(w.lessonOrigin)) w.data.lessonOrigin = w.lessonOrigin;
   persistRecord(w.recordState);
   refreshDraftStatus(w.recordState);
 }
 
 function clearResults(w) {
+  w.lastCheck = null;
   w.requirement = undefined;
   w.results = {};
   w.data.results = {};
@@ -708,7 +786,7 @@ function clearResults(w) {
 function draftChanged(w) {
   if (w.item && !w.owner) clearResults(w);
   saveDraft(w);
-  if (w.item && !w.owner) renderResults(w);
+  if (!w.owner) renderResults(w);
 }
 
 function finishPractice(w) {
@@ -740,6 +818,7 @@ function renderFiles(w) {
       }
       renderFiles(w);
       if (w.dirty || w.owner) saveDraft(w);
+      if (!w.item && !w.owner) renderResults(w);
     };
     row.append(tab);
     if (name !== 'main.c' && name === w.file) {
@@ -835,9 +914,10 @@ function renderScratchPane(lessonMode = false) {
     button('Close', 'scratchClose', 'small quiet') + '</header>' +
     '<div class="scratch-file-row"><div class="file-tabs" id="scratchFileTabs" aria-label="Practice files"></div>'+button('New tab','scratchAddFile','quiet small')+'</div>' +
     '<div class="scratch-body" id="scratchBody"><div class="scratch-editor-area">' +
-    '<div id="scratchEditor" class="code-surface"></div></div>' +
+    '<div id="scratchEditor" class="code-surface"></div>' + editorShortcut('scratchRunHint') +
+    (lessonMode ? '<p id="lessonExampleStatus" class="muted" role="status" hidden></p>' : '') + '</div>' +
     divider('output-height') +
-    '<aside class="scratch-notes" id="scratchNotes"><h3>Practice output</h3><pre class="transcript" id="scratchOutput" role="log" data-empty>'+(lessonMode?'Run code to see your program’s output here.':'Run scratch to see output here.')+'</pre>' +
+    '<aside class="scratch-notes" id="scratchNotes"><h3>Practice output</h3><p id="scratchOutputContext" class="muted scratch-output-context" role="status" hidden></p><pre class="transcript" id="scratchOutput" role="log" data-empty>'+(lessonMode?'Run code to see what your program prints. To start with an example, use the load button beside the lesson code.':'Run scratch to see output here.')+'</pre>' +
     (lessonMode?'<div class="scratch-inline-entry" id="scratchInlineEntry" hidden><label class="sr-only" for="scratchInput">Program input</label><input id="scratchInput" type="text" placeholder="Type input and press Enter" autocomplete="off" autocapitalize="off" spellcheck="false" disabled><button type="button" id="scratchSend" class="quiet small" disabled>Enter</button></div>':'<button type="button" id="scratchReopen" class="quiet small" hidden>Reopen terminal</button>') +
     '</aside></div>' +
     '<footer class="pane-actions scratch-actions">' +
@@ -853,16 +933,18 @@ function initScratch(w) {
   const { data, ephemeral } = state;
   const files = { ...(data.files || { 'main.c': temporary ? '' : starter }) };
   if (!Object.hasOwn(files, 'main.c')) files['main.c'] = temporary ? '' : starter;
+  const previousRun=data.history.find(entry=>!String(entry.label).startsWith('Scratch sample')&&typeof entry.output==='string');
   const scratch = w.scratch = {
     owner: w, id, data, item: w.item, files, ephemeral, recordState: state, inline:Boolean(w.lessonPractice), inlineRun:null,
     file: Object.hasOwn(files,data.file)?data.file:'main.c', input: data.input ?? w.cases[0]?.input ?? '',
-    consoleOutput: plainTerminalText(data.history.find(entry => !String(entry.label).startsWith('Scratch sample'))?.output || ''),
+    consoleOutput: plainTerminalText(previousRun?.output || ''),
+    outputSource: previousRun?.selectedFile&&previousRun.files?{file:previousRun.selectedFile,files:previousRun.files}:null,
     job: null, terminal: null
   };
   scratch.installEditor = makeEditor(get('scratchEditor'), scratch.files[scratch.file], false, () => {
     scratch.files[scratch.file] = scratch.installEditor.value();
     saveDraft(scratch);
-  });
+  }, 'scratchRun', 'scratchRunHint');
   renderFiles(scratch);
   get('scratchAddFile').onclick=()=>addFile(scratch);
   get('scratchRun').onclick = () => scratch.inline ? runLessonPractice(scratch) : startTerminal(scratch);
@@ -885,12 +967,72 @@ function initScratch(w) {
   refreshRunView(scratch);
 }
 
+async function loadLessonPracticeExample(owner, { code }) {
+  if (owner !== workspace || !owner?.lessonPractice || get('scratchPane').hidden || typeof code !== 'string') {
+    return { error: 'Open lesson Practice before loading this example.' };
+  }
+  const w = owner.scratch;
+  if (w.recordState.conflict) return { error: 'Practice changed in another tab. Reload before loading an example.' };
+  const existing = Object.keys(w.files).find(name => /^example(?:-\d+)?\.c$/.test(name) && w.files[name] === code);
+  if (!existing && Object.keys(w.files).length >= 10) {
+    return { error: 'All ten tabs are in use. Copy this example or remove a tab you no longer need.' };
+  }
+
+  let name = existing || 'example.c';
+  if (!existing) {
+    for (let suffix = 2; Object.hasOwn(w.files, name); suffix++) name = 'example-' + suffix + '.c';
+    w.files[name] = code;
+  }
+  if (w.file !== name) {
+    w.file = name;
+    w.installEditor.set(code);
+    saveDraft(w);
+    renderFiles(w);
+    await w.recordState.saving;
+  }
+  if (w.recordState.conflict || w.recordState.error) {
+    return { error: name + ' is open in this tab. Copy it before reloading because it could not be saved.' };
+  }
+  return { filename: name };
+}
+
+// The explicit load button in the updated lesson view owns its own feedback.
+view.addEventListener('click', async event => {
+  const button = event.target.closest('[data-try-lesson-example]');
+  const owner = workspace;
+  if (!button || !owner?.lessonPractice || view.querySelector('[data-load-lesson-example]')) return;
+  const index = Number(owner.id.slice('lesson:'.length));
+  const code = studyLessons[index]?.topics[Number(button.dataset.tryLessonExample)]?.code;
+  const result = await loadLessonPracticeExample(owner, { code });
+  if (workspace !== owner) return;
+  const status = get('lessonExampleStatus');
+  status.hidden = false;
+  status.textContent = result.error || result.filename + ' is ready. Select Run code to try the example.';
+});
+
 function isActiveRun(w) {
   return workspace === (w.owner || w);
 }
 
+function outputContextText(w) {
+  if(!w.consoleOutput)return '';
+  const source=w.outputSource;
+  if(!source)return 'Previous output. Run the current file to see its result.';
+  const stale=source.file!==w.file||
+    JSON.stringify(filesForRun({file:source.file,files:source.files}))!==JSON.stringify(filesForRun(w));
+  return stale?'Previous run: '+source.file+'. '+(source.file!==w.file?'You are editing '+w.file+'.':'The code has changed.')+' Run code to refresh.':
+    (w.job?'Running '+source.file:'Last run: '+source.file);
+}
+function syncTerminalContext(w) {
+  const label=terminalOwner===w&&dialog.open?get('terminalRunContext'):null;
+  if(!label)return;
+  const text=outputContextText(w);
+  label.hidden=!text;
+  if(label.textContent!==text)label.textContent=text;
+}
 function refreshRunView(w) {
   if (!isActiveRun(w)) return;
+  syncTerminalContext(w);
   if (!w.owner) { renderResults(w); return; }
   get('scratchRun').disabled = Boolean(w.job);
   if(w.inline){
@@ -904,7 +1046,11 @@ function refreshRunView(w) {
   const status = get('scratchStatus');
   const currentStatus = w.job || (w.data.files || w.recordState.unsaved || w.recordState.conflict || w.ephemeral ? draftLabel(w) : '');
   const output = get('scratchOutput');
-  const text = w.consoleOutput || (w.inline?'Run code to see your program’s output here.':'Run scratch to see output here.');
+  const context=get('scratchOutputContext');
+  const outputLabel=outputContextText(w);
+  context.hidden=!outputLabel;
+  if(context.textContent!==outputLabel)context.textContent=outputLabel;
+  const text = w.consoleOutput || (w.inline?'Run code to see what your program prints. To start with an example, use the load button beside the lesson code.':'Run scratch to see output here.');
   status.hidden = !currentStatus;
   if (status.textContent !== currentStatus) status.textContent = currentStatus;
   output.toggleAttribute('data-empty', !w.consoleOutput);
@@ -1045,7 +1191,7 @@ function settings(w) {
 
 function download(w) {
   const filename=w.file;
-  showDialog('Download code?', '<p>Download <strong>'+escape(filename)+'</strong> to your device?</p><p class="muted">Your saved draft will stay in CodeZario.</p>', 'Download file', () => {
+  showDialog('Download code?', '<p>Download <strong>'+escape(filename)+'</strong> to your device?</p><p class="muted">'+(w.ephemeral?'This is a temporary tutorial file. The download stays on your device; the demo itself is not saved.':'Your saved draft will stay in CodeZario.')+'</p>', 'Download file', () => {
     if(workspace!==w || !Object.hasOwn(w.files,filename))return 'The selected file is no longer available.';
     const url = URL.createObjectURL(new Blob([w.files[filename]], { type: 'text/plain' }));
     const link = document.createElement('a');
@@ -1145,6 +1291,49 @@ function enableResizing(w) {
   };
 }
 
+function diagnosticLocation(text) {
+  const match = String(text || '').match(/^([^:\n]+\.[ch]):(\d+):(\d+): (?:fatal )?error: (.*)$/m);
+  if (!match) return null;
+  const [, file, line, column, message] = match;
+  return { file: file.replace(/^\.?(?:\/)+/, ''), line: Number(line), column: Number(column), message };
+}
+
+function diagnosticHelp(result) {
+  if (result.outcome === 'compile') {
+    const location = diagnosticLocation(result.diagnostic);
+    const where = location ? ' Check ' + location.file + ', line ' + location.line + '.' : '';
+    if (location?.message.includes("expected ';'")) return 'The compiler expects a semicolon.' + where + ' Look at the end of that line and the line above it.';
+    if (/undeclared|implicit declaration|unknown type|undefined symbol/i.test(location?.message || result.diagnostic)) return 'The compiler does not recognize a name.' + where + ' Check the spelling and whether you included its header or declared it.';
+    return 'The compiler could not build this program.' + where + ' Start with the first diagnostic below.';
+  }
+  if (result.outcome === 'runtime') return result.exit === 124 ?
+    'The program ran out of time. Check whether it is waiting for input or a loop never ends.' :
+    'The program started and then ended with an error. Review its output and diagnostics.';
+  if (result.outcome === 'unavailable') {
+    if (/compiler download did not finish/i.test(result.diagnostic || '')) return 'The compiler could not finish downloading. Check your internet connection and try again. The first run may take longer on a slow connection.';
+    if (/compiler preparation timed out/i.test(result.diagnostic || '')) return 'The compiler itself took too long to prepare the program. This is not an infinite loop in your C code. Try again.';
+    return 'The runner could not finish. Read the details and try again.';
+  }
+  return '';
+}
+
+function checkFeedback(w) {
+  const check = w.lastCheck;
+  if (!check || check.outputMatched && check.outcome !== 'technique') return '';
+  const first = w.results[check.firstFailure];
+  const printedNothing=check.outcome==='mismatch'&&first?.output===''&&String(w.cases[check.firstFailure]?.expected||'').length>0;
+  const advice = check.outcome === 'mismatch' ? (printedNothing
+    ? 'Your program printed nothing. Add a print instruction such as printf inside main, or open Help for a hint.'
+    : 'Compare what your program printed with the expected output, including punctuation and spaces.') :
+    check.outcome === 'technique' ? 'The output matched. The automatic source check did not find the required construct.' :
+    diagnosticHelp(first || check);
+  const title = ({ compile: 'Fix a compiler error', runtime: 'Review the program error',
+    mismatch: 'Review the output differences', technique: 'Review the required technique', unavailable: 'Check could not finish' })[check.outcome];
+  return '<section class="check-feedback" id="checkFeedback" tabindex="-1" role="region" aria-label="Check results">' +
+    '<h3>' + title + '</h3><p>' + escape(advice) + '</p>' +
+    button('Review code', 'reviewCheckCode', 'quiet small') + ' ' + button('Open help', 'reviewCheckHelp', 'quiet small') + '</section>';
+}
+
 function renderResults(w) {
   if (workspace !== w) return;
   for (const tab of view.querySelectorAll('[data-result]')) {
@@ -1163,9 +1352,17 @@ function renderResults(w) {
       escape(requiredName) + '</span>' + (w.requirement == null ? '<small>' + (w.requirement === null ? 'Review manually' : 'Not checked') + '</small>' :
         '<small>' + (w.requirement ? 'Found' : 'Missing') + '</small>') + '</div></section>' : '';
     const passed = Object.values(w.results).filter(testResult => testResult.passed).length;
-    body.innerHTML = requirement + '<div class="test-heading"><h3>Test cases</h3><span class="muted">' +
+    body.innerHTML = checkFeedback(w) + requirement + '<div class="test-heading"><h3>Test cases</h3><span class="muted">' +
       passed + ' / ' + w.cases.length + ' passed</span></div>' +
       w.cases.map((test, i) => renderTestCase(w, test, i)).join('');
+    const review = get('reviewCheckCode');
+    if (review) review.onclick = () => {
+      const detail = diagnosticLocation(w.results[w.lastCheck.firstFailure]?.diagnostic);
+      switchMobile(w, 'code');
+      w.installEditor.focus(detail?.file === w.file ? detail.line : undefined, detail?.column);
+    };
+    const help=get('reviewCheckHelp');
+    if(help)help.onclick=()=>{w.subtab='help';renderResults(w);get('resultsBody').scrollTop=0;};
     for (const control of body.querySelectorAll('[data-case]')) {
       control.querySelector('summary').onclick = () => {
         const index = Number(control.dataset.case);
@@ -1201,16 +1398,17 @@ function renderResults(w) {
       'Break the question into small steps. Identify the values, decide what calculation or decision is required, then print the result in the format requested.';
     const hints=Array.isArray(w.item.hints)?w.item.hints.filter(Boolean):[];
     body.innerHTML='<section class="practice-help"><h3>How to approach this exercise</h3><ol><li><strong>Read the question.</strong> Identify exactly what the program must do.</li><li><strong>Plan the inputs.</strong> '+(needsInput?'Use the Input example to see the values the program receives. Read them in the order shown.':'This exercise has no input, so do not add scanf or input prompts unless the question asks for them.')+'</li><li><strong>Work out the steps.</strong> '+escape(topicHint)+'</li><li><strong>Compare your output.</strong> Match the requested words, case, punctuation, spaces and line breaks. The checker accepts one optional final newline.</li><li><strong>Run, then check.</strong> Try the sample yourself, fix any errors, then use Check code to run the complete tests.</li></ol>'+
-      (sample?'<section class="help-sample"><h3>Walk through the first test</h3><p><strong>Input:</strong> '+(String(sample.input||'').trim()?'These are the values the test supplies.':'No input is entered for this test.')+'</p>'+codeBlock(sample.input||'(No input)')+'<p><strong>Expected console:</strong> This is the console result your program should match.</p>'+codeBlock(formatCaseTranscript(w.item,sample,sample.expected))+'<p>Predict the result on paper, then run your program and compare the two.</p></section>':'')+
+      (sample?'<section class="help-sample"><h3>Walk through the first test</h3><p><strong>Input:</strong> '+(String(sample.input||'').trim()?'These are the values the test supplies.':'No input is entered for this test.')+'</p>'+codeBlock(sample.input||'(No input)')+'<p><strong>Expected program output:</strong> This is what your program should print.</p>'+codeBlock(sample.expected)+exampleTranscript(w.item,sample)+'<p>Predict the result on paper, then run your program and compare the two.</p></section>':'')+
       (hints.length?'<h3>Hints specific to this exercise</h3>'+hints.map((hint,i)=>'<details class="test-case"><summary>Reveal hint '+(i+1)+'</summary><p class="test-content">'+escape(hint)+'</p></details>').join(''):'')+
-      '<h3>If you see an error</h3><p>Read the first error message. For example, <code>main.c:5:12: error: expected ;</code> refers to the file, line 5 and column 12. Look at that line and the one before it. Fix the missing semicolon or other problem, then run again. If the program runs but a test fails, compare Your output with Expected console instead.</p><p class="muted">Still stuck? Read the worked solution after trying the exercise yourself.</p>'+
+      '<h3>If you see an error</h3><p>Read the first error message. For example, <code>main.c:5:12: error: expected ;</code> refers to the file, line 5 and column 12. Look at that line and the one before it. Fix the missing semicolon or other problem, then run again. If the program runs but a test fails, compare Your program output with Expected program output.</p><p class="muted">Still stuck? Read the worked solution after trying the exercise yourself.</p>'+
       (w.item.code?'<button type="button" class="quiet full" id="helpSolution">Open worked solution</button>':'')+'</section>';
     if (get('helpSolution')) get('helpSolution').onclick = () => {
       switchMobile(w, 'details');
       get('solutionOpen').click();
     };
   } else {
-    body.innerHTML = '<h3>Latest run</h3>' + codeBlock(w.consoleOutput || 'Run code to open the terminal.') +
+    const context=outputContextText(w);
+    body.innerHTML = '<h3>Program output</h3>' + (context?'<p class="muted" id="consoleOutputContext" role="status">'+escape(context)+'</p>':'') + codeBlock(w.consoleOutput || 'Run code to open the terminal.') +
       (w.consoleOutput ? '<button type="button" class="quiet full" id="reopenTerminal">Open terminal</button>' : '');
     if (get('reopenTerminal')) get('reopenTerminal').onclick = () => openTerminal(w, true);
   }
@@ -1220,27 +1418,34 @@ function renderResults(w) {
       (w.data.score.requirement === false ? ' · construct missing' : '') : 'No full check yet';
   get('run').disabled = Boolean(w.job);
   if (get('check')) get('check').disabled = Boolean(w.job);
+  const next = get('nextExercise');
+  if (next) next.className = status(w.item) === 'Complete' ? 'primary' : 'quiet';
 }
+
 
 function renderTestCase(w, test, index) {
   const result = w.results[index];
-  const actual = result?.output ? formatCaseTranscript(w.item, test, result.output) : '';
-  const expected = formatCaseTranscript(w.item, test, test.expected);
   const title = test.label || 'Test case ' + (index + 1);
-  const label = result ? result.passed ? 'Passed' : result.error ? 'Error' : 'Mismatch' : 'Ready';
+  const label = !result ? 'Ready' : result.passed ? 'Passed' : ({
+    compile: 'Compiler error', runtime: 'Program error', unavailable: 'Unavailable'
+  })[result.outcome] || (result.error ? 'Error' : 'Mismatch');
+  const guidance = result ? diagnosticHelp(result) : '';
+  const output = !result ? 'Run this test to see what your program prints.' :
+    result.outcome === 'compile' ? 'The program could not run.' : 'Your program printed nothing.';
   return '<article class="case-card"><details data-case="' + index + '"' + (w.openCases.has(index) ? ' open' : '') +
-    '><summary><span>' + title + '</span><small class="' + (result ? result.passed ? 'passed' : 'failed' : 'muted') +
+    '><summary><span>' + escape(title) + '</span><small class="' + (result ? result.passed ? 'passed' : 'failed' : 'muted') +
     '">' + label + '</small></summary><div class="case-inspector">' +
-    '<h3>Input</h3>' + codeBlock(test.input || '(No input)') +
-    '<h3>Your output</h3>' + (actual ? codeBlock(actual) : '<p class="muted">No output</p>') +
-    '<h3>Expected console</h3>' + codeBlock(expected) +
-    (result?.diagnostic ? '<h3>Diagnostics</h3>' + codeBlock(result.diagnostic) : '') +
+    '<h3>Input supplied to the program</h3>' + codeBlock(test.input || '(No input)') +
+    '<h3>Your program output</h3>' + (result?.output ? codeBlock(result.output) : '<p class="muted">' + output + '</p>') +
+    '<h3>Expected program output</h3>' + codeBlock(test.expected) + exampleTranscript(w.item, test) +
+    (guidance ? '<p class="case-tip">' + escape(guidance) + '</p>' : '') +
+    (result?.diagnostic ? '<details><summary>Diagnostics</summary>' + codeBlock(result.diagnostic) + '</details>' : '') +
     (result && !result.passed && !result.error && test.tip ? '<p class="case-tip">' + escape(test.tip) + '</p>' : '') +
     (result && !result.passed && !result.error ? '<details class="difference"><summary>See output differences</summary>' +
       outputDiff(test.expected, result.output) + '</details>' : '') +
     '</div></details>' +
     '<button class="quiet small case-run" type="button" data-run-case="' + index + '" aria-label="Run ' +
-    title.toLowerCase() + '"' + (w.job ? ' disabled' : '') + '>Run</button></article>';
+    escape(title.toLowerCase()) + '"' + (w.job ? ' disabled' : '') + '>Run</button></article>';
 }
 
 function normalizeOutput(value) {
@@ -1276,6 +1481,7 @@ function outputDiff(expected, actual) {
 function addHistory(w, entry) {
   w.data.history.unshift({ date: new Date().toISOString(), ...entry, output: plainTerminalText(entry.output ?? '') });
   w.data.history = w.data.history.slice(0, 12);
+  if (Number.isInteger(w.lessonOrigin)) w.data.lessonOrigin = w.lessonOrigin;
   persistRecord(w.recordState);
 }
 
@@ -1320,6 +1526,7 @@ function checkCode(w, indexes, full) {
   approveOnline(w, () => runCheck(w, indexes, full));
 }
 
+
 async function runCheck(w, indexes, full) {
   const selected = w.file;
   const files = filesForRun(w);
@@ -1332,8 +1539,8 @@ async function runCheck(w, indexes, full) {
   const unchangedRun = () => w.file === selected && source === JSON.stringify(filesForRun(w));
   const controller = w.checkController = new AbortController();
   const { signal } = controller;
-  const requirement = w.item.required || w.item.skill ? studyTechniqueCheck(files, w.item) ?? null : undefined;
-  w.requirement = requirement;
+  w.lastCheck = null;
+  if (full) w.requirement = undefined;
   w.subtab = 'tests';
   w.job = 'Checking ' + indexes.length + (indexes.length === 1 ? ' case…' : ' cases…');
   renderResults(w);
@@ -1348,68 +1555,100 @@ async function runCheck(w, indexes, full) {
         const result = await batch(files, selected, test.input, signal);
         if (signal.aborted || !isActiveRun(w)) return;
         const matches = result.exit === 0 && normalizeOutput(result.output) === normalizeOutput(test.expected);
-        checked[index] = { ...result, output: plainTerminalText(result.output), error: result.exit !== 0, passed: matches };
+        if (result.outcome === 'unavailable') errors++;
+        checked[index] = { ...result, output: plainTerminalText(result.output), error: result.exit !== 0,
+          passed: matches, outcome: result.exit === 0 ? (matches ? 'passed' : 'mismatch') : result.outcome || 'runtime' };
         if (matches) passed++;
       } catch (error) {
         if (signal.aborted || !isActiveRun(w)) return;
         errors++;
-        checked[index] = { passed: false, error: true, output: '', diagnostic: plainTerminalText(error.message) };
+        checked[index] = { passed: false, error: true, outcome: 'unavailable', output: '', diagnostic: plainTerminalText(error.message) };
       }
-      if (unchangedRun()) {
-        w.requirement = requirement;
-        Object.assign(w.results, checked);
-      }
+      if (unchangedRun()) Object.assign(w.results, checked);
       renderResults(w);
     }
     const summary = passed + ' / ' + indexes.length + ' passed' + (errors ? ' · ' + errors + ' unavailable' : '');
     const unchanged = unchangedRun();
-    if (full && !errors && unchanged) {
-      w.data.score = { passed, total: indexes.length, requirement, file: selected };
-    }
+    const outputMatched = passed === indexes.length && indexes.length > 0;
+    const hasTechnique = Boolean(w.item.required || w.item.skill);
+    const manual = techniqueSelfCheck(w.item);
+    const requirement = full && outputMatched && hasTechnique ? studyTechniqueCheck(files, w.item) ?? null : undefined;
+    const firstFailure = indexes.find(index => !checked[index].passed);
+    const outcome = checked[firstFailure]?.outcome || (requirement === false ? 'technique' :
+      (requirement === null || manual) ? 'manual' : 'passed');
+    const check = { outcome, passed, total: indexes.length, outputMatched,
+      complete: full && outputMatched && requirement !== false, firstFailure };
     if (unchanged) {
+      if (full) {
+        w.lastCheck = check;
+        w.requirement = requirement;
+        w.data.resultsRequirement = requirement;
+        if (!errors) w.data.score = { passed, total: indexes.length, requirement, file: selected };
+        if (firstFailure !== undefined) w.openCases.add(firstFailure);
+      }
       w.data.results = { ...w.results };
       w.data.resultsFile = selected;
-      w.data.resultsRequirement = requirement;
     }
-    addHistory(w, { label: (full ? 'Full check' : 'Case ' + (indexes[0] + 1)) + ' · ' + selected, summary, files: snapshot, selectedFile: selected,
+    addHistory(w, { label: (full ? 'Full check' : 'Case ' + (indexes[0] + 1)) + ' · ' + selected, summary,
+      check, files: snapshot, selectedFile: selected,
       output: indexes.map(i => 'Case ' + (i + 1) + '\n' + ([checked[i].output, checked[i].diagnostic].filter(Boolean).join('\n') || '(empty)')).join('\n\n') });
-    if (full && unchanged && !dialog.open) showCheckSummary(w, passed, errors);
   } finally {
     w.checkController = null;
     w.job = null;
     renderResults(w);
   }
+  if (!full || !w.lastCheck || dialog.open || !isActiveRun(w)) return;
+  if (w.lastCheck.complete) showCheckSummary(w);
+  else get('checkFeedback')?.focus();
 }
 
-function showCheckSummary(w, passed, errors) {
-  const total = w.cases.length;
-  const hasTechnique = Boolean(w.item.required || w.item.skill);
-  const techniqueStatus = w.requirement === true ? 'Passed' : w.requirement === false ? 'Missing' : 'Review manually';
-  const allPassed = !errors && passed === total && w.requirement !== false;
-  const needsManual = allPassed && hasTechnique && w.requirement !== true;
-  const title = errors ? 'Check incomplete' : allPassed ? (needsManual ? 'All test cases passed' : 'All checks passed') : 'Review your results';
-  const state = allPassed ? 'success' : errors ? 'warning' : 'retry';
-  const percentage = total ? Math.round(passed / total * 100) : 0;
-  const failed = Math.max(0, total - passed - errors);
-  const techniqueClass = w.requirement === true ? 'success' : w.requirement === false ? 'retry' : 'warning';
-  const message = allPassed ? (needsManual ? 'Your output matches every test. Review the required technique before moving on.' : 'Your program passed every test and automatic check.') :
-    errors ? 'Some checks could not run. Review the diagnostics and try again.' :
-    'You’re making progress. Review the remaining tests and required technique, then check your code again.';
-  const content = '<section class="check-result-card ' + state + '"><div class="check-result-hero">' +
-    '<span class="check-result-icon" aria-hidden="true">' + (allPassed ? '✓' : errors ? '!' : '↻') + '</span>' +
-    '<div><p class="check-result-topic">' + escape(w.item.title) + '</p><p class="check-result-message">' + escape(message) + '</p></div></div>' +
-    '<div class="check-result-score"><span><strong>' + passed + '</strong><span class="check-result-total"> / ' + total + '</span></span><span class="muted">Tests passed</span></div>' +
-    '<div class="check-result-meter" role="progressbar" aria-label="Test cases passed" aria-valuemin="0" aria-valuemax="' + total + '" aria-valuenow="' + passed + '"><span style="width:' + percentage + '%"></span></div>' +
-    '<div class="check-result-counts"><span class="passed">✓ ' + passed + ' passed</span>' +
-    (failed ? '<span class="failed">' + failed + ' not passed</span>' : '') +
-    (errors ? '<span class="muted">' + errors + ' unavailable</span>' : '') + '</div>' +
-    (hasTechnique ? '<div class="check-result-technique"><span>Required technique</span><span class="check-result-pill ' + techniqueClass + '">' + escape(techniqueStatus) + '</span></div>' : '') +
-    '</section>';
-  showDialog(title, content, '', null);
+function techniqueSelfCheck(item) {
+  return item.selfCheck || item.question.match(/(?:^|\n)Self-check:\s*([^\n]+)/i)?.[1] ||
+    (item.pattern ? 'Check that one loop builds each row and a nested loop fills its positions.' : '');
+}
+
+function showCheckSummary(w) {
+  const { passed, total, outcome } = w.lastCheck;
+  const manual = techniqueSelfCheck(w.item);
+  const content = '<section class="check-result-card success"><div class="check-result-hero">' +
+    '<span class="check-result-icon" aria-hidden="true">✓</span>' +
+    '<div><p class="check-result-topic">' + escape(w.item.title) + '</p>' +
+    '<p class="check-result-message">Your program produced the expected output for every test.</p></div></div>' +
+    '<div class="check-result-score"><span><strong>' + passed + '</strong><span class="check-result-total"> / ' + total +
+    '</span></span><span class="muted">Tests passed</span></div>' +
+    '<div class="check-result-meter" role="progressbar" aria-label="Test cases passed" aria-valuemin="0" aria-valuemax="' +
+    total + '" aria-valuenow="' + passed + '"><span style="width:100%"></span></div>' +
+    '<div class="check-result-counts"><span class="passed">✓ ' + passed + ' passed</span></div>' +
+    (w.requirement === true ? '<p>The automatic source check found the required construct.</p>' : '') +
+    (outcome === 'manual' ? '<p><strong>Self-check the method.</strong> ' +
+      escape(manual || 'Review how your code uses the technique named in the question.') +
+      ' Verify the method by reading your code.</p>' : '') + '</section>';
+  showDialog('All test outputs match', content, '', null);
   const close = get('cancelDialog');
-  close.textContent = allPassed ? 'Continue practice' : 'Review code';
-  close.classList.remove('quiet');
-  close.classList.add('primary');
+  close.textContent = 'Review results';
+  const actions = close.parentElement;
+  if (window.CodeZarioTour?.active) {
+    close.className = 'primary';
+    close.onclick=()=>{dialog.close();requestAnimationFrame(()=>window.CodeZarioTour?.restoreActionFocus?.());};
+    return;
+  }
+  close.onclick=()=>{
+    dialog.close();
+    requestAnimationFrame(()=>{
+      if(!isActiveRun(w)||dialog.open)return;
+      const heading=view.querySelector('.test-heading h3');
+      if(heading){heading.tabIndex=-1;heading.focus();}
+      else view.querySelector('[data-result="tests"]')?.focus();
+    });
+  };
+  if (w.nextHref) {
+    actions.insertAdjacentHTML('beforeend', '<a class="primary" id="checkNext" href="' + escape(w.nextHref) + '">Next exercise</a>');
+    get('checkNext').onclick = () => dialog.close();
+    actions.insertAdjacentHTML('beforeend', button('Finish practice', 'checkFinish', 'quiet'));
+  } else {
+    actions.insertAdjacentHTML('beforeend', button('Finish practice', 'checkFinish', 'primary'));
+  }
+  get('checkFinish').onclick = () => {dialog.close(); finishPractice(w);};
 }
 
 function openTerminal(w, runWhenReady = false) {
@@ -1422,11 +1661,13 @@ function openTerminal(w, runWhenReady = false) {
     '<div id="runnerUnavailable" class="terminal-console terminal-unavailable"><p>Live terminal unavailable.</p>' +
       '<p>The browser C runner needs an isolated page. Use an up-to-date desktop browser and reload this tab.</p>' +
       button('Check runner', 'runnerRetry', 'primary') + '</div>' :
-    '<div class="terminal-console"><pre id="terminalOutput" class="terminal-output" aria-live="polite">' +
+    '<div class="terminal-console terminal-console-context"><p id="terminalRunContext" class="muted terminal-run-context" hidden></p><pre id="terminalOutput" class="terminal-output" aria-live="polite">' +
       '<span id="terminalTranscript">' + escape(w.consoleOutput || 'Ready to run.') + '</span>' +
       '<span id="terminalEntry" class="terminal-entry" hidden><input id="terminalInput" type="text" aria-label="Type input in the terminal"' +
       ' autocomplete="off" autocapitalize="off" spellcheck="false" disabled></span></pre></div>';
   showDialog(w.owner ? 'Scratch Playground terminal' : 'C terminal', content, '', null);
+  get('cancelDialog')?.focus({preventScroll:true});
+  syncTerminalContext(w);
   if (unavailable) {
     get('runnerRetry').onclick = async () => {
       get('runnerRetry').disabled = true;
@@ -1499,7 +1740,8 @@ function stopLessonPractice(w){
 async function runLessonPractice(w){
   if(w.job||!isActiveRun(w))return;
   const files=filesForRun(w),selected=w.file,snapshot={...w.files};
-  if(!files){paintTerminal(w,'This is a header file. Select a .c program tab, then run it.');return;}
+  if(!files){w.outputSource=null;paintTerminal(w,'This is a header file. Select a .c program tab, then run it.');return;}
+  w.outputSource={file:selected,files:snapshot};
   const run=w.inlineRun={id:null,ready:false,sending:false,stopRequested:false,focused:false};
   w.job='Preparing compiler…';paintTerminal(w,'Preparing the C compiler…');refreshRunView(w);
   const input=get('scratchInput');input.value='';
@@ -1514,9 +1756,9 @@ async function runLessonPractice(w){
       const state=await request('/api/run/'+handle.id);
       if(!isActiveRun(w)||w.inlineRun!==run)return;
       run.ready=!state.done&&!run.stopRequested&&(state.phase==='running'||!state.phase);
-      const phase=({loading:'Loading the C compiler…',compiling:'Compiling the selected C file…',linking:'Preparing your program…',running:'Program running. Type input below if it asks for any.'})[state.phase]||'Running…';
+      const phase=({loading:'Loading the C compiler… First run may take a few minutes on a slow connection.',compiling:'Compiling the selected C file…',linking:'Preparing your program…',running:'Program running. Type input below if it asks for any.'})[state.phase]||'Running…';
       w.job=run.stopRequested?'Stopping…':phase;
-      paintTerminal(w,state.done?state.transcript+'\n[Program exited: '+state.exit+']':state.transcript||phase);
+      paintTerminal(w,state.done?completedRunText(state):state.transcript||phase);
       if(run.ready&&!run.focused&&!get('scratchPane').hidden){run.focused=true;input.focus({preventScroll:true});}
       if(state.done){
         addHistory(w,{label:'Practice run · '+selected,summary:'Exit status '+state.exit,output:w.consoleOutput,files:snapshot,selectedFile:selected});
@@ -1529,14 +1771,31 @@ async function runLessonPractice(w){
     if(w.inlineRun===run){
       if(run.stopRequested&&isActiveRun(w)&&!w.consoleOutput.includes('[Program exited:'))paintTerminal(w,'Program stopped.');
       w.terminal=null;w.job=null;w.inlineRun=null;
-      if(isActiveRun(w)){input.value='';refreshRunView(w);}
+      if(isActiveRun(w)){
+        const focused=document.activeElement;
+        const restore=focused===document.body||focused===input||focused===get('scratchSend')||focused===get('scratchStop');
+        input.value='';refreshRunView(w);
+        // Hiding the completed run's input should not strand keyboard focus on BODY.
+        // Never move a learner who has already deliberately focused another control.
+        if(restore&&!get('scratchPane').hidden){if(window.CodeZarioTour?.active)window.CodeZarioTour.restoreActionFocus?.();else get('scratchRun')?.focus({preventScroll:true});}
+      }
     }
   }
+}
+
+function completedRunText(state) {
+  const guidance = state.outcome === 'exit' && !state.output ?
+    'Your program finished successfully. It did not print anything. Add a printf statement if you want to display a message.' :
+    state.outcome === 'exit' && !state.output.trim() ? 'Your program finished successfully. It printed only whitespace.' :
+    state.outcome === 'exit' ? 'Your program finished successfully.' :
+    state.outcome === 'stopped' ? 'Program stopped.' : diagnosticHelp(state);
+  return [guidance, state.transcript, '[Program exited: ' + state.exit + ']'].filter(Boolean).join('\n');
 }
 
 function paintTerminal(w, text) {
   text=plainTerminalText(text);
   w.consoleOutput = text;
+  syncTerminalContext(w);
   const out = get('terminalOutput');
   const transcript = get('terminalTranscript');
   if (w.owner && isActiveRun(w)) refreshRunView(w);
@@ -1566,9 +1825,11 @@ async function interactiveRun(w) {
   const files = filesForRun(w);
   const snapshot = { ...w.files };
   if (!files) {
+    w.outputSource=null;
     paintTerminal(w, 'Header files cannot run by themselves. Select a .c tab to run that source file.');
     return;
   }
+  w.outputSource={file:selected,files:snapshot};
   const input = terminalOwner === w && dialog.open ? get('terminalInput') : null;
   const entry = terminalOwner === w && dialog.open ? get('terminalEntry') : null;
   if (input) {
@@ -1599,8 +1860,8 @@ async function interactiveRun(w) {
       if (line) line.disabled = !running;
       if (entry) entry.hidden = !running;
       if (line && !entered && running) { line.focus(); entered = true; }
-      const phase = ({loading:'Loading the C compiler…', compiling:'Compiling the selected C file…', linking:'Linking your program…', running:'Program running. Type input here if needed.\n'})[state.phase] || 'Running…';
-      paintTerminal(w, state.done ? state.transcript + '\n[Program exited: ' + state.exit + ']' : state.transcript || phase);
+      const phase = ({loading:'Loading the C compiler… First run may take a few minutes on a slow connection.', compiling:'Compiling the selected C file…', linking:'Linking your program…', running:'Program running. Type input here if needed.\n'})[state.phase] || 'Running…';
+      paintTerminal(w, state.done ? completedRunText(state) : state.transcript || phase);
       if (state.done) {
         addHistory(w, { label: 'Terminal run · ' + selected, summary: 'Exit status ' + state.exit, output: w.consoleOutput, files: snapshot, selectedFile: selected });
         break;
@@ -1614,9 +1875,11 @@ async function interactiveRun(w) {
     w.job = null;
     const input = terminalOwner === w && dialog.open ? get('terminalInput') : null;
     const entry = terminalOwner === w && dialog.open ? get('terminalEntry') : null;
+    const restore=dialog.open&&terminalOwner===w&&(document.activeElement===document.body||document.activeElement===input);
     if (input && isActiveRun(w)) input.disabled = true;
     if (entry) entry.hidden = true;
     refreshRunView(w);
+    if(restore&&dialog.open&&terminalOwner===w)get('cancelDialog')?.focus({preventScroll:true});
   }
 }
 
@@ -1819,7 +2082,6 @@ function showFirstThemePicker(){
    try{localStorage.setItem(accountStorageKey('csit121-theme'),chosen);}catch {}
    window.studyLabNeedsThemePicker=false;modal.close();modal.remove();
    get('studyLink')?.focus({preventScroll:true});
-   window.CodeZarioTour?.start({automatic:true});
   }catch(e){error.textContent=e.message||'Could not save theme. Please retry.';saving=false;done.disabled=false;close.disabled=false;done.textContent='Done';inputs.forEach(input=>input.disabled=false);}
  };
  done.onclick=save;close.onclick=save;

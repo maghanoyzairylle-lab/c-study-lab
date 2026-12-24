@@ -58,7 +58,7 @@
 #view .tour-panel-space{min-height:0;max-height:var(--tour-panel-height);scroll-margin-top:12px}
 @media(max-width:850px){
  /* Keep the last panel scrollable above the fixed tutorial card. */
- #view:has(.tour-panel-space)::after{content:"";display:block;height:min(calc(36dvh + 26px),346px)}
+ #view:has(.tour-panel-space)::after{content:"";display:block;height:var(--tour-scroll-room,0px)}
 }
 #workspaceSidebar:not([hidden]){z-index:90;isolation:isolate}
 
@@ -74,3 +74,54 @@
  .tour-step-option{font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){.tour-step-toggle svg{transition:none}}
+
+/* Keep the instructions scrollable while holding room for the heading and actions. */
+.tour-panel-dock .tour-card{max-height:min(max(224px,calc(var(--tour-viewport-height,100dvh)*.43)),calc(var(--tour-viewport-height,100dvh) - 24px),320px)}
+.tour-panel-dock .tour-card.tour-menu-open{max-height:min(60dvh,360px)}
+.tour-content:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.tour-course-offer{flex:none}
+.tour-card [data-tour-retry]{margin-left:auto}
+.tour-editor-return{flex:none;white-space:nowrap}
+.scratch-title:has(.tour-editor-return){display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}
+@media(max-height:560px){
+ .tour-card{padding:12px}
+ .tour-card h2{font-size:19px;margin-bottom:5px}
+ .tour-card p{font-size:14px;line-height:1.4}
+ .tour-progress{margin:5px 0 6px}
+ .tour-card footer{margin-top:5px;padding-top:5px}
+ .tour-card footer button{min-height:34px}
+ .tour-panel-dock .tour-card,.tour-sidebar-dock .tour-card{padding:10px}
+}
+@media(max-width:360px){
+ .tour-card footer button{padding-inline:7px}
+ .tour-card [data-tour-next]{white-space:normal}
+}
+
+.tour-content{scrollbar-width:thin;scrollbar-color:var(--line) var(--surface)}
+.tour-more{flex:none;align-self:flex-end;font-size:12px;min-height:24px;padding:2px 7px;color:var(--blue)}
+.tour-guide-toggle{font-size:12px;white-space:nowrap;min-height:34px}
+.tour-diff{display:grid;gap:3px;margin:8px 0;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--raised)}
+.tour-diff pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font-size:13px}
+.tour-card.tour-guide-collapsed{padding:8px 12px;width:auto;max-width:calc(100vw - 24px)}
+.tour-card.tour-guide-collapsed :is(.tour-content,.tour-progress,.tour-step-menu,footer,[data-tour-toggle],[data-tour-more]){display:none!important}
+.tour-card.tour-guide-collapsed header{gap:8px;flex-wrap:nowrap}
+@media(max-height:560px){
+ .tour-panel-dock .tour-card:not(.tour-guide-collapsed):not(.tour-menu-open){max-height:min(max(250px,calc(var(--tour-viewport-height,100dvh)*.52)),calc(var(--tour-viewport-height,100dvh) - 24px),320px)}
+}
+@media(max-width:600px){
+ .tour-card header{flex-wrap:wrap;gap:4px}
+ .tour-card [data-tour-collapse]{order:3}
+ .tour-card.tour-guide-collapsed [data-tour-collapse]{order:0}
+ .tour-card :is(.tour-step-toggle,.tour-skip,.tour-guide-toggle){font-size:11px;min-height:30px;padding-inline:6px}
+}
+
+/* The reference stays in the guide while the real editor is highlighted. */
+.tour-reference{margin:9px 0 4px;border:1px solid var(--line);border-radius:7px;background:var(--raised);padding:7px 9px;font-size:14px}
+.tour-reference summary{cursor:pointer;color:var(--blue);font-weight:650}
+.tour-reference pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.4;margin:8px 0 0;padding:8px;max-height:none}
+
+.tour-card .tour-step-chapter{color:var(--muted);font-size:12px;font-weight:750;margin:7px 4px 2px;line-height:1.3}
+.lounge-heading > div:first-child > .tour-course-offer{margin-top:12px}
+
+.tour-step-menu [data-tour-pause]{flex:none;align-self:start;margin-top:5px}
+.item-row{scroll-margin-top:16px}
