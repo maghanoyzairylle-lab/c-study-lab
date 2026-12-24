@@ -2,6 +2,12 @@
 
 All times below are Philippine time (UTC+8). The history is in newest-first order. A tag is an immutable point-in-time source snapshot, not a claim that every browser or learner scenario was tested. The current site before the multi-review rebuild was deployed successfully.
 
+## 2026-12-24: Directional tutorial pointers
+
+- Added theme-matched arrows to highlighted controls and reading areas, including the exact New tab button, language choice and exercise title. The pointer tracks scroll, resize and the active step, avoids nearby controls and never intercepts clicks.
+- On compact layouts, arrows use the reserved gap between the guide and highlighted panel. Centered introduction and explanation cards without a target do not display a pointer.
+- Kept the full 69-step self-paced tutorial and previous verified learner-data behavior unchanged.
+
 ## 2026-12-24: Self-paced website tutorial and visual spotlight correction
 
 - Removed the rushed 11-step Quick Start. The optional full 69-step Website tutorial remains, with chapter navigation, pause/resume, and learner-paced reading and practice.
