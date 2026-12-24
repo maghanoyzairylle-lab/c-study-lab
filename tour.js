@@ -88,7 +88,6 @@
       {path:playgroundPath,selector:'#addFile',allow:'#addFile',title:"New tab",body:"Open another file to try a different program without replacing the code in the first tab. Select the tab you want to edit and run."},
       {path:playgroundPath,selector:'#settings',allow:'#settings',title:"Playground settings",body:"Change how your editor looks, like the text size, colors and spacing."},
       {path:playgroundPath,selector:'#download',allow:'#download',title:"Save your code",body:"Click Download if you want a copy of the selected file on your computer. Select **Download** to see the confirmation, or select **Next** to continue the tour."},
-      {path:playgroundPath,selector:'#run',allow:'#run,#editor',optionalAction:'terminal-run',reference:'input',loadExample:'playground-input',title:"Run a program",body:"To try entering input, select **Load input example** (or type the example below). Select **Run code**, enter 18 when asked and press Enter. Look for Age: 18, then close the terminal. You will learn scanf in the input lesson; you do not need to understand every line yet. You can skip this optional run."},
       {path:playgroundPath,selector:'#resultsPane',result:'console',title:"Playground console",body:"Look here for the last program’s messages and its file. If the code changed, the Console marks its output as previous. Enter input only while the program is running; once it has finished, run it again to enter new input."},
       {path:playgroundPath,selector:'#resultsPane',result:'history',title:"Playground history",body:"See earlier runs and the code you used. These are separate from your lesson exercise results."},
       {path:playgroundPath,selector:'#resetLayout',allow:'#resetLayout',title:"Reset the Playground layout",body:"Reset layout puts the editor and output panels back to their original sizes. Your code stays saved."},
@@ -148,87 +147,6 @@
     dockedPanel=null;
     layer?.classList.remove('tour-panel-dock');
   }
-  // A short, noninteractive pointer stays close to the real control, not the guide.
-  // Choose an unobstructed side and keep the arrowhead outside the target.
-  function paintPointer(haloRect,guideRect,vw,visibleTop,visibleBottom){
-    const pointer=layer?.querySelector('.tour-pointer');
-    if(!pointer)return;
-    pointer.setAttribute('hidden','');
-    if(!haloRect||!target?.isConnected||menuOpen)return;
-    const step=steps[index];
-    const precise=step.choice?document.querySelector('#view .language-card-active a.language-open'):step.clickArea&&step.click?document.querySelector(step.click):target;
-    let r=precise?.getBoundingClientRect();
-    // An exercise title's link can span a whole column. Point to its actual text.
-    if(step.clickArea&&precise){
-      const name=[...precise.childNodes].find(n=>n.nodeType===Node.TEXT_NODE&&n.textContent.trim());
-      if(name){const range=document.createRange();range.selectNodeContents(name);const label=range.getBoundingClientRect();if(label.width&&label.height)r=label;}
-    }
-    // A precise control is used only if it is visible inside the current highlight.
-    const inside=r&&r.width>0&&r.height>0&&r.left>=haloRect.left-2&&r.right<=haloRect.right+2&&r.top>=haloRect.top-2&&r.bottom<=haloRect.bottom+2;
-    const box=inside?{left:r.left,right:r.right,top:r.top,bottom:r.bottom}:haloRect;
-    const cx=(box.left+box.right)/2,cy=(box.top+box.bottom)/2;
-    const gx=(guideRect.left+guideRect.right)/2,gy=(guideRect.top+guideRect.bottom)/2;
-    const inset=4;
-    const sides=[
-      {name:'left',x:box.left-inset,y:cy,dx:1,dy:0,space:box.left-inset-3},
-      {name:'right',x:box.right+inset,y:cy,dx:-1,dy:0,space:vw-box.right-inset-3},
-      {name:'top',x:cx,y:box.top-inset,dx:0,dy:1,space:box.top-visibleTop-inset-3},
-      {name:'bottom',x:cx,y:box.bottom+inset,dx:0,dy:-1,space:visibleBottom-box.bottom-inset-3}
-    ];
-    const contains=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
-    // Don't draw the tail across a neighboring clickable control, especially on
-    // the language cards where the adjacent "View roadmap" buttons are close.
-    const others=[...document.querySelectorAll('#view button,#view a[href],#view input,#view select,#view summary,#protectedLab > .header button,#protectedLab > .header a[href],#protectedLab > .header summary')]
-      .filter(e=>e!==precise&&!e.contains(precise)&&!precise?.contains(e)&&e.getClientRects().length&&!e.closest('[hidden]')&&getComputedStyle(e).visibility==='visible'&&(!e.closest('details:not([open])')||e.matches('details > summary')))
-      .map(e=>e.getBoundingClientRect()).filter(b=>b.width&&b.height&&b.bottom>visibleTop&&b.top<visibleBottom);
-    let best=null;
-    for(const side of sides){
-      const ideal=Math.min(52,side.space);
-      for(let len=ideal;len>=7;len-=3){
-        const head=Math.min(13,Math.max(5,len*.35)),half=Math.min(9,head*.72);
-        const tailX=side.x-side.dx*len,tailY=side.y-side.dy*len;
-        const pad=half+2;
-        const pxPad=side.dx?4:pad,pyPad=side.dy?4:pad;
-        const bounds={left:Math.min(tailX,side.x)-pxPad,right:Math.max(tailX,side.x)+pxPad,top:Math.min(tailY,side.y)-pyPad,bottom:Math.max(tailY,side.y)+pyPad};
-        if(contains(bounds,guideRect)||others.some(b=>contains(bounds,b))||bounds.left<0||bounds.right>vw||bounds.top<visibleTop||bounds.bottom>visibleBottom)continue;
-        const vx=gx-cx,vy=gy-cy,dist=Math.hypot(vx,vy)||1;
-        const facing=((-side.dx*vx)+(-side.dy*vy))/dist;
-        const score=len*2+facing*26;
-        if(!best||score>best.score)best={...side,len,head,half,tailX,tailY,score};
-        break;
-      }
-    }
-    if(!best){
-      // A docked reading/editor panel may occupy the entire width, leaving only
-      // the deliberate gap between it and the guide. Use that gap like a callout
-      // pointer; the guide hides the tail, and its tip never enters the panel.
-      const h=haloRect, g=guideRect, clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
-      const options=[
-        {name:'bottom',gap:g.top-h.bottom,x:clamp((g.left+g.right)/2,h.left+8,h.right-8),y:h.bottom+2,dx:0,dy:-1},
-        {name:'top',gap:h.top-g.bottom,x:clamp((g.left+g.right)/2,h.left+8,h.right-8),y:h.top-2,dx:0,dy:1},
-        {name:'right',gap:g.left-h.right,x:h.right+2,y:clamp((g.top+g.bottom)/2,h.top+8,h.bottom-8),dx:-1,dy:0},
-        {name:'left',gap:h.left-g.right,x:h.left-2,y:clamp((g.top+g.bottom)/2,h.top+8,h.bottom-8),dx:1,dy:0}
-      ].filter(o=>o.gap>=5).sort((a,b)=>b.gap-a.gap);
-      const candidate=options[0];
-      if(candidate){
-        const len=Math.min(24,candidate.gap+2),head=Math.min(11,Math.max(4,candidate.gap-4)),half=Math.min(8,head*.72);
-        best={...candidate,len,head,half,tailX:candidate.x-candidate.dx*len,tailY:candidate.y-candidate.dy*len,fallback:true};
-      }
-    }
-    if(!best)return;
-    const {x,y,dx,dy,head,half,tailX,tailY}=best;
-    const bx=x-dx*head,by=y-dy*head;
-    const px=-dy*half,py=dx*half;
-    const stem='M '+tailX+' '+tailY+' L '+bx+' '+by;
-    const tip='M '+x+' '+y+' L '+(bx+px)+' '+(by+py)+' L '+(bx-px)+' '+(by-py)+' Z';
-    pointer.querySelector('.tour-arrow-outline').setAttribute('d',stem);
-    pointer.querySelector('.tour-arrow-stem').setAttribute('d',stem);
-    pointer.querySelector('.tour-arrow-head').setAttribute('d',tip);
-    pointer.dataset.direction=best.name;
-    pointer.dataset.target=inside&&!best.fallback?(precise.id||precise.tagName.toLowerCase()):'highlight';
-    pointer.dataset.tipX=String(x);pointer.dataset.tipY=String(y);
-    pointer.removeAttribute('hidden');
-  }
   function place() {
     frame=0;
     if(!card)return;
@@ -256,7 +174,7 @@
     const visibleTop=visual?.offsetTop||0;
     const visibleHeight=visual?.height||window.innerHeight;
     const visibleBottom=visibleTop+visibleHeight;
-    const margin=12, gap=22;
+    const margin=12, gap=12;
     const minTop=visibleTop+margin, maxBottom=visibleBottom-margin;
     layer.style.setProperty('--tour-viewport-height',visibleHeight+'px');
     const compact=vw<=600||visibleHeight<=560;
@@ -346,7 +264,6 @@
     layer.classList.toggle('tour-no-spotlight',!rect);
     if(rect)Object.assign(halo.style,{left:rect.left+'px',top:rect.top+'px',width:(rect.right-rect.left)+'px',height:(rect.bottom-rect.top)+'px'});
     Object.assign(card.style,{top:top+'px',left:left+'px'});
-    paintPointer(rect,card.getBoundingClientRect(),vw,visibleTop,visibleBottom);
     const cue=card.querySelector('[data-tour-more]');
     const overflow=!guideCollapsed&&!menuOpen&&content.clientHeight>0&&content.scrollHeight>content.clientHeight+2;
     cue.hidden=!overflow;
@@ -389,7 +306,7 @@
     for(const [i,step] of steps.entries()){
       if(filter&&!('step '+(i+1)+' '+step.title).toLowerCase().includes(filter))continue;
       const chapters={0:'Getting started',15:'Lesson Practice',25:'Lesson exercises',33:'Exercise library',45:'Code, tests and tools',55:'Battle Royal',59:'Playground and finish'};
-      if(mode==='full'&&!filter&&chapters[i]&&steps.length>=69){
+      if(mode==='full'&&!filter&&chapters[i]&&steps.length>=68){
         const group=document.createElement('p');group.className='tour-step-chapter';group.textContent=chapters[i];list.append(group);
       }
       const option=document.createElement('button');
@@ -794,7 +711,16 @@
   }
   function pausedCheckpoint(){
     const saved=read(pauseKey,null),fullSteps=listSteps();
-    return saved&&saved.count===fullSteps.length&&Number.isInteger(saved.index)&&fullSteps[saved.index]?.title===saved.title?saved:null;
+    if(!saved||!Number.isInteger(saved.index))return null;
+    if(saved.count===fullSteps.length&&fullSteps[saved.index]?.title===saved.title)return saved;
+    // The duplicate Playground run step was removed. Preserve older paused tours by title.
+    if(saved.count===69&&fullSteps.length===68){
+      const next=saved.index>64?saved.index-1:saved.index;
+      const removed=saved.index===64&&saved.title==='Run a program';
+      if(fullSteps[next]&&(removed||fullSteps[next].title===saved.title))
+        return {index:next,count:fullSteps.length,title:fullSteps[next].title};
+    }
+    return null;
   }
   function syncOffer(){
     if(card||!['#study','#language/c'].includes(location.hash))return;
@@ -820,11 +746,6 @@
     layer.innerHTML=`
       <div class="tour-blocker" aria-hidden="true"></div>
       <div class="tour-halo" aria-hidden="true" hidden></div>
-      <svg class="tour-pointer" aria-hidden="true" focusable="false" hidden>
-        <path class="tour-arrow-outline"></path>
-        <path class="tour-arrow-stem"></path>
-        <path class="tour-arrow-head"></path>
-      </svg>
       <section class="tour-card tour-chooser" role="dialog" aria-modal="true" aria-labelledby="codezarioTourTitle" aria-describedby="codezarioTourText">
         <header>
           <button type="button" class="tour-step-toggle quiet" data-tour-toggle aria-expanded="false" aria-controls="tourStepMenu" hidden>
@@ -843,7 +764,7 @@
         <div class="tour-progress" hidden><progress aria-label="Tutorial progress"></progress><span data-tour-percent aria-hidden="true">0%</span></div>
         <div class="tour-content" id="tourGuideContent" data-tour-content>
           <h2 id="codezarioTourTitle" tabindex="-1">Website tutorial</h2>
-          <p id="codezarioTourText" data-tour-text>New here? The website tutorial introduces the platform in 69 steps. Use the step menu to find a chapter, pause and resume, or skip an optional activity. Your practice in the tour is temporary.</p>
+          <p id="codezarioTourText" data-tour-text>New here? The website tutorial introduces the platform in 68 steps. Use the step menu to find a chapter, pause and resume, or skip an optional activity. Your practice in the tour is temporary.</p>
           <details class="tour-reference" data-tour-reference hidden><summary>Example to type</summary><pre></pre></details>
           <div class="tour-diff" data-tour-diff hidden><p><strong>Your result:</strong></p><pre data-tour-actual></pre><p><strong>Target result:</strong></p><pre data-tour-expected></pre></div>
           <p class="tour-editor-help" data-tour-editor-help hidden></p>

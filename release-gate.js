@@ -61,10 +61,10 @@
     document.body.dataset.theme=selectedTheme;
     hold.textContent='Loading your workspace…';
     await window.studyLabIsolation;
-    window.studyLabBrowserRunner=import('./study-c-runner.mjs?v=tutorial-pointers-v1');
+    window.studyLabBrowserRunner=import('./study-c-runner.mjs?v=tutorial-simple-v1');
     await window.studyLabBrowserRunner;
     const app=document.createElement('script');
-    app.src='app.js?v=tutorial-pointers-v1';
+    app.src='app.js?v=tutorial-simple-v1';
     app.onerror=()=>{hold.hidden=false;fail('CodeZario could not load. Please reload.');};
     // The workspace needs a visible editor container before Ace measures it.
     content.hidden=false;
