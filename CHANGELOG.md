@@ -2,6 +2,14 @@
 
 All times below are Philippine time (UTC+8). The history is in newest-first order. A tag is an immutable point-in-time source snapshot, not a claim that every browser or learner scenario was tested. The current site before the multi-review rebuild was deployed successfully.
 
+## 2026-12-24: Self-paced website tutorial and visual spotlight correction
+
+- Removed the rushed 11-step Quick Start. The optional full 69-step Website tutorial remains, with chapter navigation, pause/resume, and learner-paced reading and practice.
+- Corrected language-selection step 3: the guide occupies its own side column on wider screens, with all language-card titles and actions clear; compact screens reserve a separately scrollable language area.
+- Corrected clipped exercise/lesson rows, reading and code-example spotlights, and search controls. Reading panels remain separate from the guide instead of being covered by it.
+- Reverified all 69 tutorial steps in actual light-theme Chromium sessions at representative desktop, phone and compact sizes, inspected screenshot captures, and retested real C execution, grading, resume and saved-record safety.
+- Previous verified restore point: [codezario-2026-12-24-beginner-verified](https://github.com/maghanoyzairylle-lab/c-study-lab/tree/codezario-2026-12-24-beginner-verified).
+
 ## 2026-12-24: Beginner-first navigation and five independent review loops
 
 - Entry: language-neutral account creation, language choice before any C demo, optional Website tutorial and Quick Start, real Lesson 1-first path and contextual Continue learning. Only the most recently edited unfinished workspace is resumed; legacy drafts remain intact.

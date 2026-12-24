@@ -125,3 +125,29 @@
 
 .tour-step-menu [data-tour-pause]{flex:none;align-self:start;margin-top:5px}
 .item-row{scroll-margin-top:16px}
+
+/* The language selection tour reserves a real column rather than cutting through card titles. */
+.lounge-grid.tour-language-side{width:calc(100% - var(--tour-language-reserve,489px));grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr));align-items:stretch}
+.lounge-grid.tour-panel-space{overflow-y:auto;overscroll-behavior:contain;padding:4px;box-sizing:border-box}
+
+#view:has(.lounge-grid.tour-panel-space)::after{content:"";display:block;height:var(--tour-scroll-room,0px)}
+@media(max-height:620px){
+ .lounge-grid.tour-panel-space .language-card{gap:6px;padding:10px}
+ .lounge-grid.tour-panel-space .language-mark{width:32px;height:32px;font-size:16px}
+ .lounge-grid.tour-panel-space .language-card h2{font-size:18px;line-height:1.25}
+ .lounge-grid.tour-panel-space .language-card p{font-size:12px;line-height:1.35}
+ .lounge-grid.tour-panel-space .language-open{padding:6px 10px;min-height:34px}
+ .lounge-grid.tour-panel-space .language-progress-label{margin-bottom:3px}
+}
+
+/* For long reading sections, reserve a scrollable space beneath or beside the guide:
+   never position the guide over the code/caption/first visible row. */
+:where(.lesson-example,.lesson-line-guide,.lesson-reading-body,.lesson-matched,.stage-list,.unified-catalog).tour-panel-space{
+ overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) var(--surface);box-sizing:border-box
+}
+#view:has(:where(.lounge-grid,.lesson-example,.lesson-line-guide,.lesson-reading-body,.lesson-matched,.stage-list,.unified-catalog).tour-panel-space)::after{
+ content:"";display:block;height:var(--tour-scroll-room,0px)
+}
+.stage-lesson-link,.lesson-matched-list a{scroll-margin-top:16px}
+
+.lounge-grid.tour-language-side{scroll-margin-top:16px}

@@ -2,7 +2,7 @@
 'use strict';
 (() => {
   let active = false, index = 0, origin = '', layer, card, halo, target = null, frame = 0, steps = [];
-  let mode = null, pendingAction = null, dockedPanel = null, quickReached = 0, opener = null, guideCollapsed = false;
+  let mode = null, pendingAction = null, dockedPanel = null, opener = null, guideCollapsed = false;
   const pauseKey='codezario.tour.paused.v1';
   const demoNotice = 'Demo code and check results are temporary. Only work in your own workspace updates saved drafts and progress.';
   const demoExample = '#lesson-topic-2 .lesson-example code';
@@ -10,8 +10,9 @@
   const editorHelp = 'Press F6 or Escape in the editor to return to tutorial controls.';
   const editors = '#editor,#scratchEditor,.solution-code';
   const focusable = 'a[href],button,input,select,textarea,summary,[contenteditable="true"],[tabindex]';
+  let dockedLanguage=null;
   let catalogSnapshot=null, preparing=false, tutorialDraft=null, tracker=null, copyTarget=null, menuOpen=false, sidebarShowing=null, dockedSidebar=null, sidebarMaxHeight='';
-  function listSteps(courseId='c', selectedMode='full') {
+  function listSteps(courseId='c') {
     const intro=courseLessonOrder[0], practiceLesson=courseLessonOrder[1];
     const introPath='#lesson/'+intro, lessonPath='#lesson/'+practiceLesson;
     const sample=lessonExerciseItems(practiceLesson)[0];
@@ -21,23 +22,10 @@
     const coursePath='#language/c', libraryPath='#language/c/exercises', playgroundPath='#playground/c';
     const courseTab=(href)=>'#view .c-course-tabs a[href="'+href+'"]';
     const lessonLink=(i)=>'#view .stage-topics a[href="#lesson/'+i+'"]';
-    if(selectedMode==='quick')return [
-      {path:introPath,selector:'#view .lesson-focus .lounge-heading',whole:true,next:'Read Lesson 1',title:'Start with Lesson 1',body:'Begin with what a program is and how it follows instructions. '+demoNotice},
-      {path:introPath,selector:'#view .lesson-reading-body',whole:true,allow:'#view [data-lesson-jump],#view .lesson-reading-body summary',next:'Next: Lesson 2',title:'Read the introduction',body:'Read the lesson at your pace. Scroll down to see the remaining sections. When ready, select **Next: Lesson 2** in this guide.'},
-      {path:lessonPath,selector:'#lessonPracticeToggle',click:'#lessonPracticeToggle',opensPractice:true,title:'Open C Practice',body:'Select **Practice** to open the editor. On a phone, it opens below the lesson heading.'},
-      {path:lessonPath,selector:'#scratchEditor',prepare:true,allow:'#scratchEditor',loadExample:'lesson',title:'Enter your first program',body:'Select **Use example** to put the lesson’s C program into Practice. You can also type it yourself. **main** starts the program, **printf** displays the message, and **\\n** moves to a new line.'},
-      {path:lessonPath,selector:'#scratchRun',prepare:true,allow:'#scratchRun,#scratchStop,#scratchEditor,#scratchInput,#scratchSend',awaits:'run',title:'Run your C program',body:'Select **Run code**. The C runner compiles your program and runs it. If you changed the example, fix any errors and try again.'},
-      {path:lessonPath,selector:'#scratchNotes',prepare:true,title:'Read your first output',next:'Next: first exercise',body:'Look for **CodeZario ready!** above **Program exited: 0**. An exit of 0 means the program finished. It can finish without printing if there is no printf. Select **Next: first exercise** when ready.'},
-      {path:lessonPath+'/practice',selector:'.lesson-matched-list a[href="'+lessonExercise+'"]',click:'.lesson-matched-list a[href="'+lessonExercise+'"]',title:'Open the first exercise',body:'Select **'+sample.title+'** to try a short question based on the program you just ran.'},
-      {path:lessonExercise,selector:'#detailsPane',whole:true,title:'Read what to print',body:'Read the exact output in the question. This exercise needs no input. Match the words and punctuation.'},
-      {path:lessonExercise,selector:'#editor',allow:'#editor',loadExample:'exercise',title:'Write your exercise answer',body:'Use the same printf instruction with the words from the question. Select **Use practice code** if you want to start with the program you ran. Change its message and predict whether it will print **Hello, C!** before you check.'},
-      {path:lessonExercise,selector:'#check',allow:'#check,#editor',awaits:'check',title:'Check your answer',body:'Select **Check code**. CodeZario runs the exercise tests and compares your output with the expected result. Read the results. If a test fails, revise your demo code and check again.'},
-      {path:lessonExercise,selector:'#resultsPane',result:'tests',allow:'#resultsBody summary',title:'Your demo passed',next:'Try the exercise',body:'Your demo passed the tests. '+demoNotice+' Select **Try the exercise** to open your own workspace.'}
-    ];
     const full=[
       {path:'#study',selector:null,next:'Start tour →',title:"Welcome to CodeZario",body:"Explore lessons, editors, and small challenges at your own pace. No coding experience is needed. Practise suggested actions or skip one deliberately. Open the step menu to find a chapter or pause the tour. "+demoNotice},
       {path:'#study',selector:'#studyLink',title:"Study area",body:"This is where you learn. Pick a language, read its lessons, and see which exercises you have finished."},
-      {path:'#study',selector:'#view > .catalog.lounge .lounge-grid',whole:true,choice:true,title:"Choose a language",body:"Select **Choose C** on the course marked Available now. Other languages are planned, not ready yet. You choose where to start."},
+      {path:'#study',selector:'#view > .catalog.lounge .lounge-grid',whole:true,choice:true,title:"Choose a language",body:"Select **Choose C** on the course marked Available now. Other languages are planned. You choose where to start."},
       {path:coursePath,selector:null,title:"Welcome to the C course",body:"C is a language for giving the computer instructions. Here you can learn one small idea at a time, try programs, and practise solving problems."},
       {path:coursePath,selector:courseTab(coursePath),title:"Lesson",body:"Start here if you are new. The lessons explain each idea in order, from your first line of code to harder programs."},
       {path:coursePath,selector:courseTab(libraryPath),title:"Lesson exercises",body:"Here are the coding questions for every lesson. Pick a question, write your answer, and check whether it works."},
@@ -72,7 +60,7 @@
       {path:lessonPath+'/practice',selector:'#view .lesson-backbar a',click:'#view .lesson-backbar a',title:"Return to the C course",body:"Click **C course** at the top to return to the course menu."},
       {path:coursePath,selector:courseTab(libraryPath),click:courseTab(libraryPath),title:"Open the exercise library",body:"Click **Lesson exercises** to see all C questions, not just the ones in your current lesson."},
       {path:libraryPath,selector:'#view .unified-catalog',whole:true,catalog:true,title:"Browse the exercise library",body:"Questions are sorted into Beginner, Easy, Medium and Hard. You can see which ones you have completed."},
-      {path:libraryPath,selector:'#view .cz-select[data-select-id="topicFilter"]',allow:'#view .cz-select[data-select-id="topicFilter"],#search',title:"All topics",body:"Choose the topic you want to practise, like loops or arrays. Or type a question's name in the search box."},
+      {path:libraryPath,selector:'#view .catalog-tools',allow:'#view .cz-select[data-select-id="topicFilter"],#search',title:"All topics and search",body:"Choose the topic you want to practise, like loops or arrays. Or type a question's name in the search box."},
       {path:libraryPath,selector:'#addProblem',allow:'#addProblem',title:"Create an exercise",body:"Make your own question. Add what the program must do, a difficulty, and inputs with the correct outputs. You can try the form with a temporary exercise during the tutorial."},
       {path:libraryPath,selector:'#view #moduleList .item-row:has(a[href="'+catalogExercise+'"])',click:'#view #moduleList a[href="'+catalogExercise+'"]',clickArea:true,title:"Choose a coding challenge",body:"This row shows the exercise name, its progress and the number of tests passed. Click it to open the question. When studying alone, you can choose any exercise in the library.",catalog:true},
       {path:catalogExercise,selector:null,title:"Welcome to the exercise workspace",body:"This looks like the lesson exercise. You have a question, an editor, and results. Because you came from the whole library, you can choose a different question here."},
@@ -150,6 +138,9 @@
     sidebar.style.maxHeight=Math.floor(available)+'px';
     return 'dock';
   }
+  function clearLanguageDock(){
+    if(dockedLanguage){dockedLanguage.classList.remove('tour-language-side');dockedLanguage.style.removeProperty('--tour-language-reserve');dockedLanguage=null;}
+  }
   function clearPanelDock(){
     dockedPanel?.classList.remove('tour-panel-space');
     dockedPanel?.style.removeProperty('--tour-panel-height');
@@ -166,7 +157,7 @@
       if(pendingAction?.kind==='check')pendingAction.dialogSeen=true;
       return;
     }
-    if(completeQuickAction())return;
+    if(completeTourAction())return;
     const next=card.querySelector('[data-tour-next]');
     const current=steps[index];
     if(mode==='full'&&current?.optionalAction==='write'){
@@ -174,8 +165,7 @@
       const code=w?.installEditor?.value()?.trim();
       next.textContent=code&&code!==starter.trim()?'Next':'Skip action';
     }
-    if(mode==='full'&&pendingAction)next.disabled=Boolean(pendingAction.w?.job);
-    next.disabled=mode==='full'&&Boolean(pendingAction?.w?.job)||mode==='quick'&&steps[index]?.loadExample==='lesson'&&!workspace?.scratch?.installEditor.value().trim();
+    next.disabled=Boolean(pendingAction?.w?.job);
     const content=card.querySelector('[data-tour-content]');
     if(content.scrollHeight>content.clientHeight+2&&content.clientHeight)content.tabIndex=0;
     else content.removeAttribute('tabindex');
@@ -201,7 +191,13 @@
     const inHeader=Boolean(header?.contains(target));
     const topLimit=headerVisible&&!inHeader?Math.max(visibleTop+8,hr.bottom+6):visibleTop+4;
     const bottomLimit=headerVisible&&inHeader?Math.min(visibleBottom-4,hr.bottom-2):visibleBottom-4;
-    const panel=target?.matches('#resultsPane,#detailsPane,#codePane,#scratchPane,#scratchNotes,#scratchEditor,#editor')?target:null;
+    const languageGrid=steps[index]?.choice&&target?.matches('.lounge-grid')?target:null;
+    const languageSide=Boolean(languageGrid&&vw>=1060&&visibleHeight>=580&&!guideCollapsed&&!menuOpen);
+    if(languageSide){
+      if(dockedLanguage!==languageGrid){clearLanguageDock();dockedLanguage=languageGrid;dockedLanguage.classList.add('tour-language-side');}
+      languageGrid.style.setProperty('--tour-language-reserve',Math.ceil(card.offsetWidth+gap+margin)+'px');
+    }else clearLanguageDock();
+    const panel=target?.matches('#resultsPane,#detailsPane,#codePane,#scratchPane,#scratchNotes,#scratchEditor,#editor,.lounge-grid,.lesson-example,.lesson-line-guide,.lesson-reading-body,.lesson-matched,.stage-list,.unified-catalog')?target:null;
     let r=target?.isConnected?target.getBoundingClientRect():null;
     const naturalWidth=Math.min(465,vw-24);
     const hasSideSpace=r&&(r.left-gap-naturalWidth>=margin||r.right+gap+naturalWidth<=vw-margin);
@@ -239,7 +235,9 @@
       }:rect;
       const scratch=target?.closest('#scratchPane')?.getBoundingClientRect();
       left=boundLeft((avoid.left+avoid.right-w)/2);
-      if(sidebar==='side'){left=boundLeft(rect.right+gap);top=boundTop(rect.top);}
+      if(languageSide){left=boundLeft(rect.right+gap);top=boundTop(rect.top);}
+      else if(dock&&!hasSideSpace){top=boundTop(maxBottom-h);left=boundLeft((vw-w)/2);}
+      else if(sidebar==='side'){left=boundLeft(rect.right+gap);top=boundTop(rect.top);}
       else if(sidebar==='dock'){top=boundTop(maxBottom-h);}
       else if(scratch&&scratch.left-gap-w>=margin){left=boundLeft(scratch.left-gap-w);top=boundTop(rect.top);}
       else if(scratch&&scratch.right+gap+w<=vw-margin){left=boundLeft(scratch.right+gap);top=boundTop(rect.top);}
@@ -315,7 +313,7 @@
       const option=document.createElement('button');
       option.type='button';option.className='tour-step-option';
       option.setAttribute('data-tour-step',String(i));
-      option.disabled=mode==='quick'&&(i>quickReached||i===steps.length-1&&i!==index&&!checkPassed(workspace));
+      option.disabled=false;
       if(i===index)option.setAttribute('aria-current','step');
       const number=document.createElement('span');number.className='tour-step-number';number.textContent=String(i+1).padStart(2,'0');
       const title=document.createElement('span');title.textContent=step.title;
@@ -361,7 +359,7 @@
     const reference=card.querySelector('[data-tour-reference]');
     reference.hidden=true;reference.open=false;
     document.querySelector('[data-tour-return]')?.remove();
-    clearSidebarDock();clearPanelDock();sidebarShowing=null;pendingAction=null;
+    clearSidebarDock();clearPanelDock();clearLanguageDock();sidebarShowing=null;pendingAction=null;
     const step = steps[index];
     preparing=true;
     if(!rebuildWorkspace&&!step.sidebarPreview)closeDemoSidebar();
@@ -400,7 +398,7 @@
     if(step.extra){copyTarget=document.querySelector(step.extra);copyTarget?.classList.add('tour-copy-target');}
     const interactive=Boolean(step.choice||step.click||step.allow);
     card.setAttribute('aria-modal',String(!target&&!interactive));
-    card.querySelector('[data-tour-count]').textContent=(mode==='quick'?'QUICK START · ':'STEP ')+(index+1)+' OF '+steps.length;
+    card.querySelector('[data-tour-count]').textContent='STEP '+(index+1)+' OF '+steps.length;
     card.querySelector('h2').textContent=step.title;
     const compactReading=(window.innerWidth<=600||window.innerHeight<=560)&&(step.whole||step.choice||step.clickArea||target?.matches('#resultsPane,#detailsPane,.lesson-example,.lesson-line-guide'));
     setTourText(step.body+(compactReading?'\n\nOn a small screen, choose **Hide guide** to see more of the page. Choose **Show guide** to continue.':''));
@@ -431,11 +429,11 @@
     card.querySelector('[data-tour-content]').scrollTop=0;
 
     place();
-    target?.scrollIntoView({block:step.whole||dockedPanel||step.clickArea&&window.innerHeight<620?'start':'center',inline:'nearest',behavior:'instant'});
+    target?.scrollIntoView({block:step.whole||dockedPanel||step.clickArea||target?.matches('.stage-lesson-link,.lesson-matched-list a')?'start':'center',inline:'nearest',behavior:'instant'});
     place();schedulePlace();
     const focus=step.choice?document.querySelector('#view .language-card-active a.language-open')
       :step.click&&!alreadyOpen?document.querySelector(step.click)
-      :(step.awaits||step.optionalAction&&target?.matches('button'))?target:step.selector==='#scratchNotes'&&mode==='quick'?null:next.disabled?load:next;
+      :(step.awaits||step.optionalAction&&target?.matches('button'))?target:next.disabled?load:next;
     (focus||card.querySelector('h2')).focus({preventScroll:true});
   }
   function loadExample(){
@@ -476,7 +474,7 @@
     const score=w?.data?.score;
     return Boolean(score?.total&&score.passed===score.total&&score.requirement!==false&&score.file===w.file);
   }
-  function completeQuickAction(){
+  function completeTourAction(){
     if(!pendingAction)return false;
     const {kind,w,history,previousOutput,previousCheck,dialogSeen}=pendingAction;
     const practiceRun=kind==='run'||kind==='practice-run';
@@ -513,28 +511,6 @@
       if(document.activeElement===document.body)restoreActionFocus();
       return false;
     }
-    if(worked){advance();return true;}
-    if(kind==='run'){
-      setTourText('The program did not finish successfully. Read the message in **Practice output**, revise your demo program, then select **Run code** again.');
-    }else{
-      const unavailable=!checked||w.lastCheck?.outcome==='unavailable'||latest?.summary.includes('unavailable');
-      setTourText(unavailable
-        ?'The check could not finish. Choose **Retry** to return to your code, or **Skip demo** to continue on your own.'
-        :'The demo did not pass every test. Choose **Retry** to revise your code, or **Skip demo** to continue on your own.');
-      const diff=card.querySelector('[data-tour-diff]');
-      const first=w.results?.[w.lastCheck?.firstFailure];
-      const expected=w.cases?.[w.lastCheck?.firstFailure]?.expected;
-      if(w.lastCheck?.outcome==='mismatch'&&first&&typeof expected==='string'){
-        const summary=value=>String(value??'').length>160?String(value).slice(0,160)+'…':String(value??'')||'(nothing printed)';
-        diff.querySelector('[data-tour-actual]').textContent=summary(first.output);
-        diff.querySelector('[data-tour-expected]').textContent=summary(expected);
-        diff.hidden=false;
-      }else diff.hidden=true;
-      if(guideCollapsed)toggleGuide(true);
-      const retry=card.querySelector('[data-tour-retry]');
-      retry.hidden=false;
-      retry.focus({preventScroll:true});
-    }
     return false;
   }
   function placeEditorReturn(editor){
@@ -554,7 +530,7 @@
   }
   function restoreActionFocus(){
     if(!active||!card||document.querySelector('dialog[open]'))return;
-    if(mode!=='full')return; // Quick Start manages its own next-step focus.
+    if(mode!=='full')return;
     layer.classList.remove('tour-native-dialog');
     if(guideCollapsed)toggleGuide(true);
     const next=card.querySelector('[data-tour-next]');
@@ -564,15 +540,14 @@
   function advance(){
     if(index===steps.length-1){end(true);return;}
     index++;
-    if(mode==='quick')quickReached=Math.max(quickReached,index);
     display();
   }
   function end(completed=false,external=false) {
     if(!card)return;
     const wasActive=active;
-    const destination=external||mode==='quick'?location.hash:completed?'#study':origin;
+    const destination=external?location.hash:completed?'#study':origin;
     active=false;pendingAction=null;
-    clearSidebarDock();clearPanelDock();sidebarShowing=null;
+    clearSidebarDock();clearPanelDock();clearLanguageDock();sidebarShowing=null;
     clearInterval(tracker);tracker=null;
     copyTarget?.classList.remove('tour-copy-target');copyTarget=null;
     cancelAnimationFrame(frame);frame=0;
@@ -648,7 +623,6 @@
       if(kind&&kind!=='write'&&event.target.closest(step.selector)){
         const w=kind==='run'||kind==='practice-run'?workspace?.scratch:workspace;
         if(w&&!w.job){
-          if(mode==='quick'&&kind==='check')quickReached=index;
           pendingAction={kind,w,history:w.data.history[0],previousOutput:w.consoleOutput,previousCheck:w.lastCheck};
         }
       }
@@ -720,27 +694,21 @@
     syncOffer();
   }
   function beginTour(choice,resumeIndex=0){
-    if(active&&mode!=='quick')return;
+    if(active)return;
     if(!active&&choice==='full'){try{localStorage.removeItem(accountStorageKey(pauseKey));}catch{}}
     if(!active){
       catalogSnapshot={...catalog,expanded:new Set(catalog.expanded)};
       tutorialDraft={score:null,history:[],files:{'main.c':''},file:'main.c'};
       active=true;
     }
-    mode=choice;steps=listSteps('c',choice);index=choice==='full'?Math.max(0,Math.min(steps.length-1,resumeIndex)):0;quickReached=0;
+    mode='full';steps=listSteps('c');index=Math.max(0,Math.min(steps.length-1,resumeIndex));
     card.classList.remove('tour-chooser');
     card.querySelector('[data-tour-choices]').hidden=true;
     card.querySelector('[data-tour-toggle]').hidden=false;
     card.querySelector('.tour-progress').hidden=false;
     card.querySelector('footer').hidden=false;
-    card.querySelector('[data-tour-skip]').textContent=choice==='quick'?'Skip demo':'Skip tour';
+    card.querySelector('[data-tour-skip]').textContent='Skip tour';
     display(true);
-  }
-  function isCPath(){
-    const path=location.hash;
-    return /^#language\/c(?:\/|$)/.test(path)
-      || /^#lesson\/\d/.test(path)&&Boolean(document.querySelector('#view .lesson-focus'))
-      || /^#(?:exercise\/|battle\/|playground\/c$)/.test(path)&&Boolean(document.querySelector('#view .workbench'));
   }
   function pausedCheckpoint(){
     const saved=read(pauseKey,null),fullSteps=listSteps();
@@ -757,8 +725,8 @@
       (room?heading.firstElementChild:heading).append(button);
     }
     const paused=pausedCheckpoint();
-    button.textContent=paused?'Resume website tutorial · step '+(paused.index+1):room?'Website tutorial':'Quick Start demo';
-    button.onclick=()=>start({choice:paused?'resume':room?undefined:'quick',source:button});
+    button.textContent=paused?'Resume website tutorial · step '+(paused.index+1):'Website tutorial';
+    button.onclick=()=>start({choice:paused?'resume':'full',source:button});
   }
   function start({automatic=false,choice,source=document.activeElement}={}) {
     if(automatic||card||document.querySelector('dialog[open]'))return false;
@@ -783,19 +751,17 @@
           <label class="sr-only" for="tourStepSearch">Find a tutorial step</label>
           <input type="search" id="tourStepSearch" placeholder="Find a tutorial step" autocomplete="off" data-tour-search>
           <div class="tour-step-list" data-tour-list></div>
-          <button type="button" class="quiet small" data-tour-full>Open full tutorial</button>
           <button type="button" class="quiet small" data-tour-pause hidden>Pause and resume later</button>
         </div>
         <div class="tour-progress" hidden><progress aria-label="Tutorial progress"></progress><span data-tour-percent aria-hidden="true">0%</span></div>
         <div class="tour-content" id="tourGuideContent" data-tour-content>
           <h2 id="codezarioTourTitle" tabindex="-1">Website tutorial</h2>
-          <p id="codezarioTourText" data-tour-text>New here? The full tutorial introduces the website in 69 short, optional steps. Use the step menu to jump to a topic. Choose C in Study area whenever you want the shorter 11-step Quick Start demo.</p>
+          <p id="codezarioTourText" data-tour-text>New here? The website tutorial introduces the platform in 69 steps. Use the step menu to find a chapter, pause and resume, or skip an optional activity. Your practice in the tour is temporary.</p>
           <details class="tour-reference" data-tour-reference hidden><summary>Example to type</summary><pre></pre></details>
           <div class="tour-diff" data-tour-diff hidden><p><strong>Your result:</strong></p><pre data-tour-actual></pre><p><strong>Target result:</strong></p><pre data-tour-expected></pre></div>
           <p class="tour-editor-help" data-tour-editor-help hidden></p>
           <div class="tour-choices" data-tour-choices>
-            <button type="button" class="primary" data-tour-mode="quick">Quick Start</button>
-            <button type="button" class="quiet" data-tour-mode="full">Full tutorial</button>
+            <button type="button" class="primary" data-tour-mode="full">Start tutorial</button>
             <button type="button" class="primary" data-tour-resume hidden></button>
           </div>
         </div>
@@ -820,7 +786,6 @@
     };
     card.querySelector('[data-tour-editor-help]').textContent=editorHelp;
     card.querySelector('[data-tour-toggle]').onclick=()=>{
-      card.querySelector('[data-tour-full]').hidden=mode!=='quick';
       card.querySelector('[data-tour-pause]').hidden=mode!=='full';
       toggleStepMenu();
     };
@@ -836,7 +801,6 @@
       }
       index--;display();document.querySelector('#editor textarea')?.focus({preventScroll:true});
     };
-    card.querySelector('[data-tour-full]').onclick=()=>beginTour('full');
     card.querySelector('[data-tour-pause]').onclick=pauseTour;
     const resume=card.querySelector('[data-tour-resume]');
     if(paused){
@@ -853,12 +817,9 @@
     window.addEventListener('hashchange',onExternalNavigation);
     tracker=setInterval(schedulePlace,120);
     if(choice==='resume'&&paused){beginTour('full',paused.index);return true;}
-    if(choice==='quick'&&isCPath()){beginTour('quick');return true;}
-    const quick=card.querySelector('[data-tour-mode="quick"]');
-    quick.hidden=!isCPath();
-    if(!quick.hidden)setTourText('Quick Start takes you through your first lesson and exercise (11 steps). The full website tutorial (69 steps) explains all the tools; use the step menu to jump into any chapter. '+demoNotice);
+    if(choice==='full'&&!paused){beginTour('full');return true;}
     if(paused)setTourText(card.querySelector('[data-tour-text]').textContent+'\n\nYou paused at step '+(paused.index+1)+'. The tour will return there with fresh demo code; your saved work stays unchanged.');
-    place();(paused?resume:quick.hidden?card.querySelector('[data-tour-mode="full"]'):quick).focus({preventScroll:true});
+    place();(paused?resume:card.querySelector('[data-tour-mode="full"]')).focus({preventScroll:true});
     return true;
   }
   const courseView=document.getElementById('view');
