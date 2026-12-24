@@ -2,6 +2,10 @@
 
 All times below are Philippine time (UTC+8). The history is in newest-first order. A tag is an immutable point-in-time source snapshot, not a claim that every browser or learner scenario was tested. The current site before the multi-review rebuild was deployed successfully.
 
+## 2026-12-24: Remember lesson Practice visibility
+
+- Practice stays open for that lesson when returning from an exercise or reloading. Explicitly hiding it is remembered, and tutorial previews never alter the learner’s preference or saved code.
+
 ## 2026-12-24: Simplify the website tutorial
 
 - Removed directional arrows and restored the previous unobstructed highlight layout.

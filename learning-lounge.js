@@ -451,7 +451,9 @@ function renderIndividualLesson(index, focusPractice = false) {
    target.focus({preventScroll:true});
    anchor.scrollIntoView({block:compact.matches?'start':'nearest'});
   }
-  function setPractice(open){
+  const visibilityKey='codezario.lesson.practice-open.v1:'+index;
+  function setPractice(open,{remember=true,focus=true}={}){
+   if(remember&&!window.CodeZarioTour?.active)write(visibilityKey,open);
    toggle.textContent=open?'Hide practice':'Practice';
    toggle.setAttribute('aria-expanded',String(open));
    if(!open&&owner.scratch?.inlineRun)stopLessonPractice(owner.scratch);
@@ -460,7 +462,7 @@ function renderIndividualLesson(index, focusPractice = false) {
    dock();
    if(!owner.scratch){request('/api/prewarm').catch(()=>{});initScratch(owner);}
    requestAnimationFrame(refresh);
-   focusDestination(heading,pane);
+   if(focus)focusDestination(heading,pane);
   }
 
   toggle.onclick=()=>{
@@ -519,6 +521,8 @@ function renderIndividualLesson(index, focusPractice = false) {
    if(pane.contains(active))active.focus({preventScroll:true});
   });
   owner.sizeObserver.observe(layout);
+  // Restore the learner’s own panel preference without moving reading focus or changing the tour.
+  if(!window.CodeZarioTour?.active&&read(visibilityKey,false)===true)setPractice(true,{remember:false,focus:false});
  }
  const nextLink=view.querySelector('[data-lesson-next]');
  if(nextLink&&!linked.length)nextLink.addEventListener('click',()=>{
