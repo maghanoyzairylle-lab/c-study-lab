@@ -2,6 +2,12 @@
 
 All times below are Philippine time (UTC+8). The history is in newest-first order. A tag is an immutable point-in-time source snapshot, not a claim that every browser or learner scenario was tested. The current site before the multi-review rebuild was deployed successfully.
 
+## 2026-12-26: Show the interactive console in examples
+
+- Exercise sample runs, Tests and Help now show typed input and actual printed results on separate terminal lines where applicable; raw grader output remains available on request. Checked all 630 input cases.
+- Added verified terminal transcripts to 67 lesson examples with input. The C runner, saved learner records and stdout grading are unchanged.
+- Restore point: previous main commit `b59f5d61cf77d366e969501e335959ff185753cb`.
+
 ## 2026-12-24: Quick lesson navigation
 
 - Previous and Next lesson controls now appear alongside Practice at the top; the bottom links remain for learners finishing a reading. The tutorial points directly to the header Next lesson control.

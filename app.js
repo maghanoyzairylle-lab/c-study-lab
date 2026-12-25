@@ -428,11 +428,33 @@ function inlineCode(text) {
     ? '<code>' + escape(part) + '</code>' : escape(part)).join('');
 }
 
-function exampleTranscript(item, test) {
-  const transcript = formatCaseTranscript(item, test, test.expected);
-  return normalizeOutput(transcript) !== normalizeOutput(test.expected) ?
-    '<details class="example-transcript"><summary>Example session with typed input</summary>' +
-    codeBlock(transcript) + '</details>' : '';
+function caseDisplay(item, test, printed) {
+  const raw = String(printed ?? '');
+  const transcript = formatCaseTranscript(item, test, raw);
+  return { raw, text: transcript, includesInput: normalizeOutput(transcript) !== normalizeOutput(raw) };
+}
+
+// The terminal includes typed input; the checker compares only what C prints.
+function checkerOutput(display) {
+  return display.includesInput
+    ? '<details class="example-transcript"><summary>Printed output only (used by the checker)</summary>' +
+      '<p class="muted">The values typed into the console are not extra printf statements.</p>' + codeBlock(display.raw) + '</details>'
+    : '';
+}
+
+function expectedCaseOutput(item, test, sample = false) {
+  const display = caseDisplay(item, test, test.expected);
+  const label = display.includesInput ? 'Expected console output (with typed input)' : 'Expected program output';
+  const heading = sample ? '<p class="muted sample-input-label">' + label + '</p>' : '<h3>' + label + '</h3>';
+  const note = display.includesInput ? '<p class="muted console-input-note">Typed input is shown here as it appears in the terminal. You do not need to print it yourself.</p>' : '';
+  return heading + codeBlock(display.text) + note + checkerOutput(display);
+}
+
+function actualCaseOutput(item, test, result, emptyMessage) {
+  if (!result?.output) return '<h3>Your program output</h3><p class="muted">' + emptyMessage + '</p>';
+  const display = caseDisplay(item, test, result.output);
+  return '<h3>' + (display.includesInput ? 'Your console output (with typed input)' : 'Your program output') + '</h3>' +
+    codeBlock(display.text) + checkerOutput(display);
 }
 
 function renderQuestion(item, cases) {
@@ -445,8 +467,7 @@ function renderQuestion(item, cases) {
   const examples = samples.map((test, i) => {
     return '<figure class="sample-run"><figcaption>Sample run ' + (i + 1) + '</figcaption>' +
       '<p class="muted sample-input-label">Input</p>' + codeBlock(test.input || '(No input)') +
-      '<p class="muted sample-input-label">Expected program output</p>' +
-      codeBlock(test.expected) + exampleTranscript(item, test) + '</figure>';
+      expectedCaseOutput(item, test, true) + '</figure>';
   }).join('');
   const heading = '<h1>' + escape(item.title) + '</h1><p class="question-task">' + escape(item.question) + '</p>';
   const required = technique ? '<h3>Required technique</h3><p>' + escape(technique) + '</p>' : '';
@@ -472,7 +493,7 @@ function renderQuestion(item, cases) {
     '<section class="question-format"><h3>Input</h3><p>' + escape(input) + '</p>' +
     '<h3>Output instructions</h3><p>' + promptText + '</p>' +
     '<ul class="prompt-lines">' + prompts.map(prompt => '<li><code>' + escape(prompt.trimEnd()) + '</code></li>').join('') +
-    '</ul><p>Include one space after the colon in each prompt. Match the result text, capitalization, spaces, and line breaks in the examples.</p><ul>' +
+    '</ul><p>Include one space after the colon in each prompt. Match what the program prints: the prompts, result text, capitalization, spaces, and line breaks. The console also shows the input you type; do not print that input just to copy the sample display.</p><ul>' +
     rules.map(rule => '<li>' + inlineCode(rule) + '</li>').join('') + '</ul></section>' +
     '<section class="question-examples"><h3>Sample runs</h3><p>The checker supplies the input and compares only what your program prints, including prompts.</p>' +
     examples + '</section>';
@@ -1398,9 +1419,9 @@ function renderResults(w) {
       'Break the question into small steps. Identify the values, decide what calculation or decision is required, then print the result in the format requested.';
     const hints=Array.isArray(w.item.hints)?w.item.hints.filter(Boolean):[];
     body.innerHTML='<section class="practice-help"><h3>How to approach this exercise</h3><ol><li><strong>Read the question.</strong> Identify exactly what the program must do.</li><li><strong>Plan the inputs.</strong> '+(needsInput?'Use the Input example to see the values the program receives. Read them in the order shown.':'This exercise has no input, so do not add scanf or input prompts unless the question asks for them.')+'</li><li><strong>Work out the steps.</strong> '+escape(topicHint)+'</li><li><strong>Compare your output.</strong> Match the requested words, case, punctuation, spaces and line breaks. The checker accepts one optional final newline.</li><li><strong>Run, then check.</strong> Try the sample yourself, fix any errors, then use Check code to run the complete tests.</li></ol>'+
-      (sample?'<section class="help-sample"><h3>Walk through the first test</h3><p><strong>Input:</strong> '+(String(sample.input||'').trim()?'These are the values the test supplies.':'No input is entered for this test.')+'</p>'+codeBlock(sample.input||'(No input)')+'<p><strong>Expected program output:</strong> This is what your program should print.</p>'+codeBlock(sample.expected)+exampleTranscript(w.item,sample)+'<p>Predict the result on paper, then run your program and compare the two.</p></section>':'')+
+      (sample?'<section class="help-sample"><h3>Walk through the first test</h3><p><strong>Input:</strong> '+(String(sample.input||'').trim()?'These are the values the test supplies.':'No input is entered for this test.')+'</p>'+codeBlock(sample.input||'(No input)')+expectedCaseOutput(w.item,sample,true)+'<p>Predict the result on paper, then run your program and compare the two.</p></section>':'')+
       (hints.length?'<h3>Hints specific to this exercise</h3>'+hints.map((hint,i)=>'<details class="test-case"><summary>Reveal hint '+(i+1)+'</summary><p class="test-content">'+escape(hint)+'</p></details>').join(''):'')+
-      '<h3>If you see an error</h3><p>Read the first error message. For example, <code>main.c:5:12: error: expected ;</code> refers to the file, line 5 and column 12. Look at that line and the one before it. Fix the missing semicolon or other problem, then run again. If the program runs but a test fails, compare Your program output with Expected program output.</p><p class="muted">Still stuck? Read the worked solution after trying the exercise yourself.</p>'+
+      '<h3>If you see an error</h3><p>Read the first error message. For example, <code>main.c:5:12: error: expected ;</code> refers to the file, line 5 and column 12. Look at that line and the one before it. Fix the missing semicolon or other problem, then run again. If the program runs but a test fails, compare Your console output with Expected console output. If the printed text differs, expand Printed output only to see what the checker compares.</p><p class="muted">Still stuck? Read the worked solution after trying the exercise yourself.</p>'+
       (w.item.code?'<button type="button" class="quiet full" id="helpSolution">Open worked solution</button>':'')+'</section>';
     if (get('helpSolution')) get('helpSolution').onclick = () => {
       switchMobile(w, 'details');
@@ -1436,8 +1457,8 @@ function renderTestCase(w, test, index) {
     '><summary><span>' + escape(title) + '</span><small class="' + (result ? result.passed ? 'passed' : 'failed' : 'muted') +
     '">' + label + '</small></summary><div class="case-inspector">' +
     '<h3>Input supplied to the program</h3>' + codeBlock(test.input || '(No input)') +
-    '<h3>Your program output</h3>' + (result?.output ? codeBlock(result.output) : '<p class="muted">' + output + '</p>') +
-    '<h3>Expected program output</h3>' + codeBlock(test.expected) + exampleTranscript(w.item, test) +
+    actualCaseOutput(w.item, test, result, output) +
+    expectedCaseOutput(w.item, test) +
     (guidance ? '<p class="case-tip">' + escape(guidance) + '</p>' : '') +
     (result?.diagnostic ? '<details><summary>Diagnostics</summary>' + codeBlock(result.diagnostic) + '</details>' : '') +
     (result && !result.passed && !result.error && test.tip ? '<p class="case-tip">' + escape(test.tip) + '</p>' : '') +

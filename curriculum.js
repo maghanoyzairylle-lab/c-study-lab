@@ -23,6 +23,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "code": "#include <stdio.h>\n\nint main(void) {\n    int a, b, c, total = 0;\n    printf(\"Enter three integers:\\n\");\n    if (scanf(\"%d %d %d\", &a, &b, &c) != 3)\n        return 1;\n    total += a;\n    printf(\"After first: %d\\n\", total);\n    total += b;\n    printf(\"After second: %d\\n\", total);\n    total += c;\n    printf(\"After third: %d\\n\", total);\n    return 0;\n}",
         "input": "2 4 6\n",
         "output": "Enter three integers:\nAfter first: 2\nAfter second: 6\nAfter third: 12\n",
+        "transcript": "Enter three integers:\n2 4 6\nAfter first: 2\nAfter second: 6\nAfter third: 12\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
           "Leave a blank line to separate the sections.",
@@ -203,6 +204,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "coreSteps": ["Create: `int age;` makes a place for a whole number.", "Read: `scanf(\"%d\", &age)` reads a whole number. `&age` tells C where to save it.", "Print: `printf(\"Age: %d\\n\", age);` displays the saved number."],
         "code": "#include <stdio.h>\n\nint main(void) {\n    int age;\n    printf(\"Enter age: \");\n    int readCount = scanf(\"%d\", &age);\n\n    /* Safety check for a failed read */\n    if (readCount != 1) {\n        printf(\"Invalid input\\n\");\n        return 1;\n    }\n\n    printf(\"Age: %d\\n\", age);\n    return 0;\n}",
         "output": "Enter age: Age: 18\n",
+        "transcript": "Enter age: 18\nAge: 18\n",
         "input": "18\n",
         "lineNotes": [
           "Make `printf` and `scanf` available.",
@@ -229,6 +231,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "The small codes that begin with `%` tell C what kind of value to read or print. They’re called **format specifiers**. A number such as 12.346 can go in a `double`. Read it with `%lf`. Print it with `%.2f` to get two digits after the decimal point. Here the output is 12.35.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    double price;\n    printf(\"Enter price:\\n\");\n    if (scanf(\"%lf\", &price) != 1)\n        return 1;\n    printf(\"Price: %.2f\\n\", price);\n    return 0;\n}",
         "output": "Enter price:\nPrice: 12.35\n",
+        "transcript": "Enter price:\n12.346\nPrice: 12.35\n",
         "input": "12.346\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -249,6 +252,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "code": "#include <stdio.h>\n\nint main(void) {\n    char initial;\n    printf(\"Enter one letter:\\n\");\n    if (scanf(\" %c\", &initial) != 1)\n        return 1;\n    printf(\"Initial: %c\\n\", initial);\n    return 0;\n}",
         "input": "Z\n",
         "output": "Enter one letter:\nInitial: Z\n",
+        "transcript": "Enter one letter:\nZ\nInitial: Z\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
           "Leave a blank line to separate the sections.",
@@ -272,6 +276,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "code": "#include <stdio.h>\n\nint main(void) {\n    int a, b;\n    if (scanf(\"%d %d\", &a, &b) != 2)\n        return 1;\n    printf(\"%d %d\\n\", a, b);\n    return 0;\n}",
         "input": "12 5\n",
         "output": "12 5\n",
+        "transcript": "12 5\n12 5\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
           "Leave a blank line to separate the sections.",
@@ -328,6 +333,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "An **operator** such as `+` combines values or works on one value. `+`, `-`, `*` and `/` perform arithmetic, and `%` finds the integer remainder. With 17 and 5, the quotient is 3 and the remainder is 2. Casting 17 to `double` before division gives 3.4. Try a from -100 to 100 and b from -100 to 100. The example exits early for zero as the divisor.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    int a, b;\n    printf(\"Enter two integers (second nonzero):\\n\");\n    if (scanf(\"%d %d\", &a, &b) != 2)\n        return 1;\n    if (b == 0) {\n        puts(\"Cannot divide by zero\");\n        return 1;\n    }\n    printf(\"Sum: %d\\n\", a + b);\n    printf(\"Quotient: %d\\n\", a / b);\n    printf(\"Remainder: %d\\n\", a % b);\n    printf(\"Decimal: %.1f\\n\", (double)a / b);\n    return 0;\n}",
         "output": "Enter two integers (second nonzero):\nSum: 22\nQuotient: 3\nRemainder: 2\nDecimal: 3.4\n",
+        "transcript": "Enter two integers (second nonzero):\n17 5\nSum: 22\nQuotient: 3\nRemainder: 2\nDecimal: 3.4\n",
         "input": "17 5\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -354,6 +360,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "The **remainder** is what is left after dividing. For nonnegative 472, `472 % 10` gives the last digit 2 and `472 / 10` gives 47. The rule for removing the final digit is useful in digit loops. Try 50 and 0 and predict both lines.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    int n;\n    printf(\"Enter a nonnegative integer:\\n\");\n    if (scanf(\"%d\", &n) != 1)\n        return 1;\n    printf(\"Last: %d\\n\", n % 10);\n    printf(\"Remaining: %d\\n\", n / 10);\n    return 0;\n}",
         "output": "Enter a nonnegative integer:\nLast: 2\nRemaining: 47\n",
+        "transcript": "Enter a nonnegative integer:\n472\nLast: 2\nRemaining: 47\n",
         "input": "472\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -374,6 +381,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "`=` stores a value. `total += 5` adds five to total and stores the new answer. `total *= 2` doubles it. `i++` increases i by one, but gives the old value if used inside a larger instruction. `++i` increases it first. At the beginning, prefer using `i++` by itself on a separate line.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    int total;\n    printf(\"Enter starting total:\\n\");\n    if (scanf(\"%d\", &total) != 1)\n        return 1;\n    total += 5;\n    total *= 2;\n    printf(\"%d\\n\", total);\n    int i = 3;\n    printf(\"%d\\n\", i++);\n    printf(\"%d\\n\", i);\n    return 0;\n}",
         "output": "Enter starting total:\n30\n3\n4\n",
+        "transcript": "Enter starting total:\n10\n30\n3\n4\n",
         "input": "10\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -398,6 +406,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "**Comparison:** Ask a yes-or-no question. `==` means equal, `!=` means not equal, and `<` or `>` compare sizes. A true comparison gives 1; false gives 0. `&&` means both conditions are true; `||` means at least one is true; `!` reverses true and false. To check a grade is between 0 and 100, use both comparisons linked by `&&`.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    int grade;\n    printf(\"Enter grade:\\n\");\n    if (scanf(\"%d\", &grade) != 1)\n        return 1;\n    printf(\"Valid: %d\\n\", grade >= 0 && grade <= 100);\n    printf(\"Invalid: %d\\n\", grade < 0 || grade > 100);\n    return 0;\n}",
         "output": "Enter grade:\nValid: 1\nInvalid: 0\n",
+        "transcript": "Enter grade:\n85\nValid: 1\nInvalid: 0\n",
         "input": "85\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -418,6 +427,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "**Precedence** groups operators in an expression. Multiplication groups before addition, so `2 + 3 * 4` gives 14. Parentheses change the grouping, so `(2 + 3) * 4` gives 20. **Short-circuiting** means C can skip the second operand of `&&` once the first is false, and skip the second operand of `||` once the first is true. With `12 0`, `b != 0` is false, so `a / b` is skipped. Use small integers; the example is about the zero check.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    int a, b;\n    printf(\"Enter two integers:\\n\");\n    if (scanf(\"%d %d\", &a, &b) != 2)\n        return 1;\n    printf(\"%d\\n\", 2 + 3 * 4);\n    printf(\"%d\\n\", (2 + 3) * 4);\n    if (b != 0 && a / b > 1)\n        printf(\"Yes\\n\");\n    else\n        printf(\"Safe check\\n\");\n    return 0;\n}",
         "output": "Enter two integers:\n14\n20\nSafe check\n",
+        "transcript": "Enter two integers:\n12 0\n14\n20\nSafe check\n",
         "input": "12 0\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -442,6 +452,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "The `? :` operator picks one of two values. Read `a > b ? a : b` as: if a is bigger than b, choose a; otherwise choose b. It is handy for a small choice. For longer choices, use if and else, which you will learn in Conditions.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    int a, b;\n    printf(\"Enter two integers:\\n\");\n    if (scanf(\"%d %d\", &a, &b) != 2)\n        return 1;\n    int larger = a > b ? a : b;\n    printf(\"%d\\n\", larger);\n    return 0;\n}",
         "output": "Enter two integers:\n12\n",
+        "transcript": "Enter two integers:\n7 12\n12\n",
         "input": "7 12\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -493,6 +504,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "A C **string** is a sequence of characters that ends with the **null terminator**, written '\\0'. In \"hello\", the five letters occupy indices 0 through 4. The terminator occupies index 5. The array in the example has room for 20 bytes. The field width in `%19s` reads at most 19 bytes before writing the terminator. A longer word can leave unread characters waiting in input. Use a single word up to 19 letters for this example.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    char word[20];\n    printf(\"Enter a word:\\n\");\n    if (scanf(\"%19s\", word) != 1)\n        return 1;\n    printf(\"%s\\n%c\\n\", word, word[0]);\n    return 0;\n}",
         "output": "Enter a word:\nhello\nh\n",
+        "transcript": "Enter a word:\nhello\nhello\nh\n",
         "input": "hello\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -512,6 +524,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "A **buffer** is temporary storage. `fgets(line, sizeof line, stdin)` reads up to 79 characters into this 80-byte buffer and adds '\\0'. stdin is standard input. The example expects a short line that fits. If a newline was read, `strcspn(line, \"\\n\")` finds its position. If the newline is absent, the function gives the index of '\\0'. Debugging shows how to detect a line that did not fit.",
         "code": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char line[80];\n    printf(\"Enter a line of text:\\n\");\n    if (!fgets(line, sizeof line, stdin))\n        return 1;\n    line[strcspn(line, \"\\n\")] = '\\0';\n    printf(\"You typed: %s\\n\", line);\n    return 0;\n}",
         "output": "Enter a line of text:\nYou typed: Code Zario\n",
+        "transcript": "Enter a line of text:\nCode Zario\nYou typed: Code Zario\n",
         "input": "Code Zario\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -533,6 +546,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "A **traversal** visits elements in order. In \"loops\", i starts at 0 (`l`), then sees the second, third, fourth and fifth letters. At index 5, word[i] is '\\0', so the loop stops and prints 5. The count is of bytes before the terminator. For these examples, use ordinary letters so one letter is one byte.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    char word[80];\n    printf(\"Enter a word:\\n\");\n    if (scanf(\"%79s\", word) != 1)\n        return 1;\n    int i = 0;\n    while (word[i] != '\\0')\n        i++;\n    printf(\"Length: %d\\n\", i);\n    return 0;\n}",
         "output": "Enter a word:\nLength: 5\n",
+        "transcript": "Enter a word:\nloops\nLength: 5\n",
         "input": "loops\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -555,6 +569,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "`strlen` counts bytes before the terminator and returns a `size_t`, printed with `%zu`. `strcmp` returns zero for equal strings. `Code` and `code` differ in case, so `strcmp(a, b) == 0` is false and the example prints 0 for Equal. `strcpy` copies through the terminator and requires a destination large enough for the text plus that byte.",
         "code": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char a[20], b[20];\n    printf(\"Enter two words:\\n\");\n    if (scanf(\"%19s %19s\", a, b) != 2)\n        return 1;\n    printf(\"Length: %zu\\n\", strlen(a));\n    printf(\"Equal: %d\\n\", strcmp(a, b) == 0);\n    return 0;\n}",
         "output": "Enter two words:\nLength: 4\nEqual: 0\n",
+        "transcript": "Enter two words:\nCode code\nLength: 4\nEqual: 0\n",
         "input": "Code code\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -576,6 +591,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "Include ctype.h for character helpers such as `tolower` and `isdigit`. `tolower` helps you compare a letter without worrying about uppercase and lowercase. For safety, convert a char to unsigned char before passing it to a ctype function.",
         "code": "#include <stdio.h>\n#include <ctype.h>\n\nint main(void) {\n    char word[80];\n    printf(\"Enter a word:\\n\");\n    if (scanf(\"%79s\", word) != 1)\n        return 1;\n    int count = 0;\n    for (int i = 0; word[i] != '\\0'; i++) {\n        int ch = tolower((unsigned char)word[i]);\n        if (ch == 'a' || ch == 'e' || ch == 'i' || ch == 'o' || ch == 'u')\n            count++;\n    }\n    printf(\"Vowels: %d\\n\", count);\n    return 0;\n}",
         "output": "Enter a word:\nVowels: 5\n",
+        "transcript": "Enter a word:\nEducation\nVowels: 5\n",
         "input": "Education\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -641,6 +657,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "`sqrt` finds a square root and `pow` raises a value to a power. **Absolute value** is distance from zero. `fabs` from `<math.h>` works with `double`, so `fabs(-4.5)` gives 4.5. `abs` from `<stdlib.h>` works with `int`, so `abs(-4)` gives 4. With GCC on many systems, place `-lm` after the source or object files to link math functions.",
         "code": "#include <stdio.h>\n#include <math.h>\n\nint main(void) {\n    double root, value;\n    printf(\"Enter nonnegative root input and any decimal:\\n\");\n    if (scanf(\"%lf %lf\", &root, &value) != 2)\n        return 1;\n    if (root < 0)\n        return 1;\n    printf(\"Root: %.1f\\n\", sqrt(root));\n    printf(\"Absolute: %.1f\\n\", fabs(value));\n    return 0;\n}",
         "output": "Enter nonnegative root input and any decimal:\nRoot: 9.0\nAbsolute: 4.5\n",
+        "transcript": "Enter nonnegative root input and any decimal:\n81 -4.5\nRoot: 9.0\nAbsolute: 4.5\n",
         "input": "81 -4.5\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -664,6 +681,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "`strlen` counts string bytes and `strcmp` compares strings. `strcspn` finds the index of the first byte from a given set. `<ctype.h>` works with one character at a time. `tolower` converts an uppercase letter to lowercase when applicable and `isdigit` returns a nonzero value for a digit. Convert a `char` to `unsigned char` before passing it. `!!` converts the digit-test result to 0 or 1.",
         "code": "#include <stdio.h>\n#include <ctype.h>\n\nint main(void) {\n    char letter;\n    printf(\"Enter a character:\\n\");\n    if (scanf(\" %c\", &letter) != 1)\n        return 1;\n    printf(\"%c\\n\", tolower((unsigned char)letter));\n    printf(\"Digit? %d\\n\", !!isdigit((unsigned char)letter));\n    return 0;\n}",
         "output": "Enter a character:\nq\nDigit? 0\n",
+        "transcript": "Enter a character:\nQ\nq\nDigit? 0\n",
         "input": "Q\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -685,6 +703,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "`rand()` produces numbers that look random. `srand()` chooses the starting point for the number sequence. A fixed starting point helps repeat a test on the same C implementation. `rand() % 6 + 1` makes a simple practice dice roll, though values may not be perfectly evenly distributed. Do not use it for security.",
         "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    unsigned int seed;\n    printf(\"Enter a seed:\\n\");\n    if (scanf(\"%u\", &seed) != 1)\n        return 1;\n    srand(seed);\n    int roll = rand() % 6 + 1;\n    printf(\"Valid roll: %d\\n\", roll >= 1 && roll <= 6);\n    return 0;\n}",
         "output": "Enter a seed:\nValid roll: 1\n",
+        "transcript": "Enter a seed:\n42\nValid roll: 1\n",
         "input": "42\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -759,6 +778,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "Use `double` for a value with a fraction, such as 7.5. Use `char` for one character, such as `'Z'`. For a setting that’s either on or off, `bool` can hold true or false. In the sample, 1 means active and 0 means inactive. Read the three declarations first and trace where `Z`, `7.5` and `1` go.",
         "code": "#include <stdio.h>\n#include <stdbool.h>\n\nint main(void) {\n    double distance;\n    char initial;\n    int activeInput;\n    printf(\"Enter initial, distance and active (0 or 1):\\n\");\n    if (scanf(\"%c %lf %d\", &initial, &distance, &activeInput) != 3)\n        return 1;\n    bool active = activeInput != 0;\n    printf(\"%c %.1f %d\\n\", initial, distance, active);\n    return 0;\n}",
         "output": "Enter initial, distance and active (0 or 1):\nZ 7.5 1\n",
+        "transcript": "Enter initial, distance and active (0 or 1):\nZ 7.5 1\nZ 7.5 1\n",
         "input": "Z 7.5 1\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -783,6 +803,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "`/` means divide. With two whole-number values, `11 / 4` gives 2 because C drops the fraction. Putting that 2 into a `double` afterwards only changes how it’s stored. To keep the fraction, write `(double)sum / count`. This converts the 11 before the division and gives 2.75. A conversion you request with `(double)` is called a **cast**. Try `11 4` before changing the two values.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    int sum, count;\n    printf(\"Enter sum and nonzero count:\\n\");\n    if (scanf(\"%d %d\", &sum, &count) != 2)\n        return 1;\n    if (count == 0)\n        return 1;\n    double wrong = sum / count;\n    double average = (double)sum / count;\n    printf(\"%.2f %.2f\\n\", wrong, average);\n    return 0;\n}",
         "output": "Enter sum and nonzero count:\n2.00 2.75\n",
+        "transcript": "Enter sum and nonzero count:\n11 4\n2.00 2.75\n",
         "input": "11 4\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -807,6 +828,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "A type’s **range** is the set of values it can store. The sample multiplies 100000 by 100000. The answer is 10000000000, which is too large for an `int` on many systems. The example uses `long long` for both inputs and the result so the multiplication has enough room. It also shows `const int limit = 100`, a whole-number value kept fixed.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    const int limit = 100;\n    long long a, b;\n    printf(\"Enter two numbers from -1000000 to 1000000:\\n\");\n    if (scanf(\"%lld %lld\", &a, &b) != 2)\n        return 1;\n    if (a < -1000000 || a > 1000000 || b < -1000000 || b > 1000000)\n        return 1;\n    long long big = a * b;\n    printf(\"%d %lld\\n\", limit, big);\n    return 0;\n}",
         "output": "Enter two numbers from -1000000 to 1000000:\n100 10000000000\n",
+        "transcript": "Enter two numbers from -1000000 to 1000000:\n100000 100000\n100 10000000000\n",
         "input": "100000 100000\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -868,6 +890,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "A **function** is a named block that does a job. The inputs named by its definition are **parameters**. The values supplied by a call are **arguments**. Here `add` takes two `int` parameters. With input 8 and 5, `add(a, b)` sends copies of 8 and 5 and returns 13 to `main`. The following `printf` displays 13.",
         "code": "#include <stdio.h>\nint add(int a, int b) {\n    return a + b;\n}\nint main(void) {\n    int a, b;\n    printf(\"Enter two integers:\\n\");\n    if (scanf(\"%d %d\", &a, &b) != 2)\n        return 1;\n    int total = add(a, b);\n    printf(\"%d\\n\", total);\n    return 0;\n}",
         "output": "Enter two integers:\n13\n",
+        "transcript": "Enter two integers:\n8 5\n13\n",
         "input": "8 5\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -890,6 +913,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "When a normal function receives a variable, it gets a copy of the value. Changing that copy does not change the original variable. Try another score and compare what the helper prints with what main prints. Later, pointers let a function work with the original value.",
         "code": "#include <stdio.h>\nvoid change(int n) {\n    n = 99;\n    printf(\"Inside: %d\\n\", n);\n}\nint main(void) {\n    int score;\n    printf(\"Enter score:\\n\");\n    if (scanf(\"%d\", &score) != 1)\n        return 1;\n    change(score);\n    printf(\"Outside: %d\\n\", score);\n    return 0;\n}",
         "output": "Enter score:\nInside: 99\nOutside: 10\n",
+        "transcript": "Enter score:\n10\nInside: 99\nOutside: 10\n",
         "input": "10\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -913,6 +937,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "`return` ends the current function and can send a value back to its caller. `printf` writes text to stdout. With input 7, `isEven(7)` returns the integer 0 to `printRemark`. That helper chooses `Odd` and prints it. `void` means the helper returns no result value. A `void` function can use `return;` when it needs to stop early.",
         "code": "#include <stdio.h>\nint isEven(int n) {\n    return n % 2 == 0;\n}\nvoid printRemark(int n) {\n    printf(\"%s\\n\", isEven(n) ? \"Even\" : \"Odd\");\n}\nint main(void) {\n    int n;\n    printf(\"Enter an integer:\\n\");\n    if (scanf(\"%d\", &n) != 1)\n        return 1;\n    printRemark(n);\n    return 0;\n}",
         "output": "Enter an integer:\nOdd\n",
+        "transcript": "Enter an integer:\n7\nOdd\n",
         "input": "7\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -937,6 +962,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "A **prototype** declares a function's name, result type and parameter types before the call. Its **definition** adds the body. **Scope** is the part of the source where a name can be used. The `n` declared in `main` and the parameter `n` in `square` have separate scopes. A file-level name can be visible outside a single function.",
         "code": "#include <stdio.h>\nint square(int n);\nint main(void) {\n    int n;\n    printf(\"Enter a small integer:\\n\");\n    if (scanf(\"%d\", &n) != 1)\n        return 1;\n    printf(\"%d\\n\", square(n));\n    return 0;\n}\nint square(int n) {\n    return n * n;\n}",
         "output": "Enter a small integer:\n36\n",
+        "transcript": "Enter a small integer:\n6\n36\n",
         "input": "6\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -994,6 +1020,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "A **condition** is an expression C can treat as true or false. Zero is false and any nonzero value is true. An `if` runs its body when the condition is true. With -4, the program prints Negative and then Done. With 0 or 4, it skips Negative and still prints Done.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    int number;\n    printf(\"Enter a number:\\n\");\n    if (scanf(\"%d\", &number) != 1)\n        return 1;\n    if (number < 0) {\n        printf(\"Negative\\n\");\n    }\n    printf(\"Done.\\n\");\n    return 0;\n}",
         "output": "Enter a number:\nNegative\nDone.\n",
+        "transcript": "Enter a number:\n-4\nNegative\nDone.\n",
         "input": "-4\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -1016,6 +1043,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "An `else` runs when its `if` condition is false. In an `else if` chain, only the first matching branch runs. Trace 86 in order. It is in range, below 90 and at least 75, so it prints Passed. Compare 74, 75, 89, 90 and 101.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    int grade;\n    printf(\"Enter grade:\\n\");\n    if (scanf(\"%d\", &grade) != 1)\n        return 1;\n    if (grade < 0 || grade > 100)\n        printf(\"Invalid\\n\");\n    else if (grade >= 90)\n        printf(\"Excellent\\n\");\n    else if (grade >= 75)\n        printf(\"Passed\\n\");\n    else\n        printf(\"Failed\\n\");\n    return 0;\n}",
         "output": "Enter grade:\nPassed\n",
+        "transcript": "Enter grade:\n86\nPassed\n",
         "input": "86\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -1042,6 +1070,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "Two conditions can work together. `&&` requires both to be true, `||` requires at least one, and `!` reverses a result. For the sample, age 19 meets the age rule and ID status 1 is true. Compare `19 0` and `17 1`. The example expects ID status 0 or 1. A nested `if` could check the age first and only ask about ID inside that branch.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    int age, hasId;\n    printf(\"Enter age and ID status (1=yes, 0=no):\\n\");\n    if (scanf(\"%d %d\", &age, &hasId) != 2)\n        return 1;\n    if (age >= 18 && hasId)\n        printf(\"Allowed\\n\");\n    else\n        printf(\"Not allowed\\n\");\n    return 0;\n}",
         "output": "Enter age and ID status (1=yes, 0=no):\nAllowed\n",
+        "transcript": "Enter age and ID status (1=yes, 0=no):\n19 1\nAllowed\n",
         "input": "19 1\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -1064,6 +1093,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "A `switch` selects a branch by comparing an integer expression such as `choice` with its `case` labels. `break` ends that switch branch by leaving the switch. Without `break`, execution can continue into the next case. The `default` branch handles a value without a matching case. Submit 1, 2 and then 3 in separate runs.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    int choice;\n    printf(\"Enter choice (1=Start, 2=Practice):\\n\");\n    if (scanf(\"%d\", &choice) != 1)\n        return 1;\n    switch (choice) {\n        case 1:\n            printf(\"Start\\n\");\n            break;\n        case 2:\n            printf(\"Practice\\n\");\n            break;\n        default:\n            printf(\"Invalid\\n\");\n            break;\n    }\n    return 0;\n}",
         "output": "Enter choice (1=Start, 2=Practice):\nPractice\n",
+        "transcript": "Enter choice (1=Start, 2=Practice):\n2\nPractice\n",
         "input": "2\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -1129,6 +1159,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "A **loop** repeats a body of code. One pass is an **iteration**. A `for` loop gives the starting statement, the test before each iteration and the update after it. In the example, `i` starts at 1, the fifth iteration prints 5 plus a newline, and `i` then becomes 6. The test `6 <= 5` is false, so the loop ends.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    int n;\n    printf(\"Enter a limit from 1 to 100:\\n\");\n    if (scanf(\"%d\", &n) != 1)\n        return 1;\n    if (n < 1 || n > 100)\n        return 1;\n    for (int i = 1; i <= n; i++)\n        printf(\"%d%s\", i, i == n ? \"\\n\" : \" \");\n    return 0;\n}",
         "output": "Enter a limit from 1 to 100:\n1 2 3 4 5\n",
+        "transcript": "Enter a limit from 1 to 100:\n5\n1 2 3 4 5\n",
         "input": "5\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -1151,6 +1182,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "A `while` loop checks its condition before each iteration, so a false first test means zero iterations. For the input 5072, record `n` as `5072 → 507 → 50 → 5 → 0`. The digit counter increases once for each division. This example expects a positive integer and stops before the loop for 0.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    int n, digits = 0;\n    printf(\"Enter a positive integer:\\n\");\n    if (scanf(\"%d\", &n) != 1)\n        return 1;\n    if (n <= 0)\n        return 1;\n    while (n > 0) {\n        digits++;\n        n /= 10;\n    }\n    printf(\"Digits: %d\\n\", digits);\n    return 0;\n}",
         "output": "Enter a positive integer:\nDigits: 4\n",
+        "transcript": "Enter a positive integer:\n5072\nDigits: 4\n",
         "input": "5072\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -1176,6 +1208,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "A `do-while` loop runs its body at least once because its test comes at the end. With inputs 120 and 85, the first value is out of range, so the prompt appears a second time. The second value passes. The check inside the body exits if the input fails to match an integer. The final `while` line ends with a semicolon.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    int grade;\n    do {\n        printf(\"Enter a grade: \");\n        if (scanf(\"%d\", &grade) != 1)\n            return 1;\n    } while (grade < 0 || grade > 100);\n    printf(\"Grade: %d\\n\", grade);\n    return 0;\n}",
         "output": "Enter a grade: Enter a grade: Grade: 85\n",
+        "transcript": "Enter a grade: 120\nEnter a grade: 85\nGrade: 85\n",
         "input": "120\n85\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -1197,6 +1230,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "`break` stops the nearest loop or switch. `continue` skips the rest of this repetition and goes to the next one. A for loop then performs its update; a while loop needs you to make sure its counting value changes.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    int stop;\n    printf(\"Enter a stopping value (1 to 11):\\n\");\n    if (scanf(\"%d\", &stop) != 1)\n        return 1;\n    if (stop < 1 || stop > 11)\n        return 1;\n    for (int i = 1; i <= 10; i++) {\n        if (i == stop)\n            break;\n        if (i % 2 != 0)\n            continue;\n        printf(\"%d\\n\", i);\n    }\n    return 0;\n}",
         "output": "Enter a stopping value (1 to 11):\n2\n4\n6\n",
+        "transcript": "Enter a stopping value (1 to 11):\n8\n2\n4\n6\n",
         "input": "8\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -1224,6 +1258,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "A **nested loop** is a loop inside another loop. The outer loop selects a row. Each time it starts an iteration, the inner loop begins again with `col = 1`. On row 3, the inner loop prints at columns 1, 2 and 3. Then the outer body prints one newline, and the next row begins.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    int rows;\n    printf(\"Enter rows (1 to 20):\\n\");\n    if (scanf(\"%d\", &rows) != 1)\n        return 1;\n    if (rows < 1 || rows > 20)\n        return 1;\n    for (int row = 1; row <= rows; row++) {\n        for (int col = 1; col <= row; col++)\n            printf(\"*\");\n        printf(\"\\n\");\n    }\n    return 0;\n}",
         "output": "Enter rows (1 to 20):\n*\n**\n***\n****\n",
+        "transcript": "Enter rows (1 to 20):\n4\n*\n**\n***\n****\n",
         "input": "4\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -1318,6 +1353,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "The **mean** is the total divided by the number of items. Start `sum` at 0 and `max` at the first actual element. For -7, -2, -9 and -4, the sum becomes -7, -9, -18, -22. The maximum changes from -7 to -2 and stays there. Cast before dividing to get -5.50. Use four integers from -100 to 100 in this exercise in tracing.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    int a[4];\n    printf(\"Enter four integers:\\n\");\n    if (scanf(\"%d %d %d %d\", &a[0], &a[1], &a[2], &a[3]) != 4)\n        return 1;\n    int sum = 0, max = a[0];\n    for (int i = 0; i < 4; i++) {\n        sum += a[i];\n        if (a[i] > max)\n            max = a[i];\n    }\n    printf(\"Max: %d\\nAverage: %.2f\\n\", max, (double)sum / 4);\n    return 0;\n}",
         "output": "Enter four integers:\nMax: -2\nAverage: -5.50\n",
+        "transcript": "Enter four integers:\n-7 -2 -9 -4\nMax: -2\nAverage: -5.50\n",
         "input": "-7 -2 -9 -4\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -1343,6 +1379,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "A two-dimensional array is like a table. `int grid[2][3]` has two rows and three columns. A nested loop visits each row and column. Use `grid[row][col]` to get a value. A table of words can use one row per word and leave room for each ending marker.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    int grid[2][3];\n    printf(\"Enter six integers:\\n\");\n    for (int row = 0; row < 2; row++) {\n        for (int col = 0; col < 3; col++) {\n            if (scanf(\"%d\", &grid[row][col]) != 1)\n                return 1;\n        }\n    }\n    for (int row = 0; row < 2; row++) {\n        for (int col = 0; col < 3; col++)\n            printf(\"%d%s\", grid[row][col], col == 2 ? \"\\n\" : \" \");\n    }\n    return 0;\n}",
         "output": "Enter six integers:\n1 2 3\n4 5 6\n",
+        "transcript": "Enter six integers:\n1 2 3 4 5 6\n1 2 3\n4 5 6\n",
         "input": "1 2 3 4 5 6\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -1369,6 +1406,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "A parameter declared as `const int a[]` receives a pointer to the first element. The pointer is an address, introduced fully in the Pointers lesson. Pass the element count separately. The helper here receives 3 and reads only indices 0 through 2. `const` prevents the helper from writing through this parameter.",
         "code": "#include <stdio.h>\nint sum(const int a[], int n) {\n    int result = 0;\n    for (int i = 0; i < n; i++)\n        result += a[i];\n    return result;\n}\nint main(void) {\n    int points[3];\n    printf(\"Enter three integers:\\n\");\n    if (scanf(\"%d %d %d\", &points[0], &points[1], &points[2]) != 3)\n        return 1;\n    printf(\"%d\\n\", sum(points, 3));\n    return 0;\n}",
         "output": "Enter three integers:\n15\n",
+        "transcript": "Enter three integers:\n3 5 7\n15\n",
         "input": "3 5 7\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -1424,6 +1462,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "An **address** identifies where an object is stored. A **pointer** holds an address. In `int *p = &grade`, the `*` in the declaration says p points to an int, and `&grade` gets grade's address. In `*p`, the `*` follows that address to the object. This is called **dereferencing**. For input 85, both ways of reading the object produce 85.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    int grade;\n    printf(\"Enter grade:\\n\");\n    if (scanf(\"%d\", &grade) != 1)\n        return 1;\n    int *p = &grade;\n    printf(\"Value: %d\\n\", grade);\n    printf(\"Via pointer: %d\\n\", *p);\n    printf(\"Same address: %d\\n\", p == &grade);\n    return 0;\n}",
         "output": "Enter grade:\nValue: 85\nVia pointer: 85\nSame address: 1\n",
+        "transcript": "Enter grade:\n85\nValue: 85\nVia pointer: 85\nSame address: 1\n",
         "input": "85\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -1446,6 +1485,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "Two expressions that refer to the same object are **aliases** here. Follow the arrow and the value separately. Start `p → a (8)`, with `b = 20`. After `*p = 12`, `p → a (12)` and `b = 20`. After `p = &b`, `p → b (20)` and `a = 12`. After `*p = 30`, `p → b (30)` and `a = 12`.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    int a, b;\n    printf(\"Enter two integers:\\n\");\n    if (scanf(\"%d %d\", &a, &b) != 2)\n        return 1;\n    int *p = &a;\n    *p = 12;\n    p = &b;\n    *p = 30;\n    printf(\"%d %d\\n\", a, b);\n    return 0;\n}",
         "output": "Enter two integers:\n12 30\n",
+        "transcript": "Enter two integers:\n8 20\n12 30\n",
         "input": "8 20\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -1469,6 +1509,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "A function parameter receives a copy. When that copy is an address, dereferencing it reaches the caller's object. `swap(&x, &y)` sends the addresses. For 4 and 9, `temp` saves 4, `*a = *b` writes 9 into x and `*b = temp` writes 4 into y.",
         "code": "#include <stdio.h>\nvoid swap(int *a, int *b) {\n    int temp = *a;\n    *a = *b;\n    *b = temp;\n}\nint main(void) {\n    int x, y;\n    printf(\"Enter two integers:\\n\");\n    if (scanf(\"%d %d\", &x, &y) != 2)\n        return 1;\n    swap(&x, &y);\n    printf(\"%d %d\\n\", x, y);\n    return 0;\n}",
         "output": "Enter two integers:\n9 4\n",
+        "transcript": "Enter two integers:\n4 9\n9 4\n",
         "input": "4 9\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -1493,6 +1534,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "In most expressions, the name of an array becomes a pointer to its first element. Adding 1 to an `int *` moves by one int element. With `p = a`, `p + 2` points to `a[2]`. A pointer may be formed one position past the array as an endpoint. Reading or writing through that endpoint is out of bounds.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    int a[3];\n    printf(\"Enter three integers:\\n\");\n    if (scanf(\"%d %d %d\", &a[0], &a[1], &a[2]) != 3)\n        return 1;\n    int *p = a;\n    printf(\"%d %d\\n\", *p, *(p + 2));\n    return 0;\n}",
         "output": "Enter three integers:\n3 9\n",
+        "transcript": "Enter three integers:\n3 6 9\n3 9\n",
         "input": "3 6 9\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -1513,6 +1555,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "A **null pointer** points to no object. Test a pointer before dereferencing it when it may be null. `const int *p` prevents changes through `*p`. `int *const p` prevents the address in p from being replaced. Follow `pp → p → n` in this example. The first `*` gets p and the second gets n's value.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    int n;\n    printf(\"Enter an integer:\\n\");\n    if (scanf(\"%d\", &n) != 1)\n        return 1;\n    int *p = &n;\n    int **pp = &p;\n    if (p != NULL)\n        printf(\"%d %d\\n\", *p, **pp);\n    return 0;\n}",
         "output": "Enter an integer:\n42 42\n",
+        "transcript": "Enter an integer:\n42\n42 42\n",
         "input": "42\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -1563,6 +1606,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "A **structure** groups named pieces of data called **fields**. The definition describes the shape of a record. `struct Student s;` creates a record with that shape. A dot selects a field, so `s.name` reaches the array for the name and `s.score` reaches the integer score. Use a word up to 19 letters followed by a score.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    struct Student {\n        char name[20];\n        int score;\n    };\n    struct Student s;\n    printf(\"Enter student name (one word) and score:\\n\");\n    if (scanf(\"%19s %d\", s.name, &s.score) != 2)\n        return 1;\n    printf(\"%s: %d\\n\", s.name, s.score);\n    return 0;\n}",
         "output": "Enter student name (one word) and score:\nMia: 95\n",
+        "transcript": "Enter student name (one word) and score:\nMia 95\nMia: 95\n",
         "input": "Mia 95\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -1586,6 +1630,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "An array of structures stores several records. The index identifies the record and the dot identifies its field. In the sample, best starts at index 0 for Mia. Noah's 95 replaces Mia's 85 at index 1. Aya's 95 ties, so the comparison `95 > 95` is false and Noah remains best.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    struct Student {\n        char name[20];\n        int score;\n    };\n    struct Student group[3];\n    printf(\"Enter three names and scores:\\n\");\n    for (int i = 0; i < 3; i++) {\n        if (scanf(\"%19s %d\", group[i].name, &group[i].score) != 2)\n            return 1;\n    }\n    int best = 0;\n    for (int i = 1; i < 3; i++)\n        if (group[i].score > group[best].score)\n            best = i;\n    printf(\"%s: %d\\n\", group[best].name, group[best].score);\n    return 0;\n}",
         "output": "Enter three names and scores:\nNoah: 95\n",
+        "transcript": "Enter three names and scores:\nMia 85 Noah 95 Aya 95\nNoah: 95\n",
         "input": "Mia 85 Noah 95 Aya 95\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -1615,6 +1660,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "A structure can contain another structure. The task's `due` field is a date containing `month` and `day`. A pointer can access a field with `p->due`, which means `(*p).due`. From that date use a dot again. The sample fills the fields with ID 7, month 1 and day 13.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    struct Date {\n        int month, day;\n    };\n    struct Task {\n        int id;\n        struct Date due;\n    };\n    struct Task task;\n    printf(\"Enter task ID, month and day:\\n\");\n    if (scanf(\"%d %d %d\", &task.id, &task.due.month, &task.due.day) != 3)\n        return 1;\n    struct Task *p = &task;\n    printf(\"Task %d: %d/%d\\n\", p->id, p->due.month, p->due.day);\n    return 0;\n}",
         "output": "Enter task ID, month and day:\nTask 7: 1/13\n",
+        "transcript": "Enter task ID, month and day:\n7 1 13\nTask 7: 1/13\n",
         "input": "7 1 13\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -1642,6 +1688,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "An **enumeration** gives meaningful names to integer choices. With no explicit values here, READY is 0, RUNNING is 1 and DONE is 2. `typedef` gives this enum type the name `State`. The guard checks that the input is a listed choice before constructing the `State` value.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    typedef enum { READY, RUNNING, DONE } State;\n    int choice;\n    printf(\"Enter state (0=READY, 1=RUNNING, 2=DONE):\\n\");\n    if (scanf(\"%d\", &choice) != 1 || choice < 0 || choice > 2)\n        return 1;\n    State current = (State)choice;\n    printf(\"Done: %d\\n\", current == DONE);\n    return 0;\n}",
         "output": "Enter state (0=READY, 1=RUNNING, 2=DONE):\nDone: 1\n",
+        "transcript": "Enter state (0=READY, 1=RUNNING, 2=DONE):\n2\nDone: 1\n",
         "input": "2\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -1699,6 +1746,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "A **recursive function** calls itself. The **base case** can return immediately. This example returns 1 at 0 or 1. For larger values, the **recursive case** multiplies n by the answer for n - 1. Each call gets closer to the base case. Input is limited to 0 through 20 so the factorial fits in `long long`.",
         "code": "#include <stdio.h>\nlong long factorial(int n) {\n    if (n <= 1)\n        return 1;\n    return n * factorial(n - 1);\n}\nint main(void) {\n    int n;\n    printf(\"Enter an integer from 0 to 20:\\n\");\n    if (scanf(\"%d\", &n) != 1 || n < 0 || n > 20)\n        return 1;\n    printf(\"%lld\\n\", factorial(n));\n    return 0;\n}",
         "output": "Enter an integer from 0 to 20:\n120\n",
+        "transcript": "Enter an integer from 0 to 20:\n5\n120\n",
         "input": "5\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -1726,6 +1774,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "A **function pointer** refers to a function. Read `int (*operation)(int, int)` as a pointer to a function with two int parameters and an int result. In the first call it points to `add`, so 4 and 5 give 9. After reassignment it points to `multiply`, so the same inputs give 20. Use small integers so both results fit.",
         "code": "#include <stdio.h>\nint add(int a, int b) {\n    return a + b;\n}\nint multiply(int a, int b) {\n    return a * b;\n}\nint main(void) {\n    int a, b;\n    printf(\"Enter two small integers:\\n\");\n    if (scanf(\"%d %d\", &a, &b) != 2)\n        return 1;\n    int (*operation)(int, int) = add;\n    printf(\"%d\\n\", operation(a, b));\n    operation = multiply;\n    printf(\"%d\\n\", operation(a, b));\n    return 0;\n}",
         "output": "Enter two small integers:\n9\n20\n",
+        "transcript": "Enter two small integers:\n4 5\n9\n20\n",
         "input": "4 5\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -1788,6 +1837,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "`malloc` accepts a **byte count**. Here n is an **element count**, so `n * sizeof *scores` converts it to the bytes needed for n ints. For n = 4, that means four times the size of one int. `calloc(n, sizeof *scores)` accepts the count and element size separately and clears the allocated bytes to zero. Check the pointer before indexing. The sample fills indices 0 through 3, then prints the first and last values.",
         "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    size_t n;\n    printf(\"Enter count (1 to 100):\\n\");\n    if (scanf(\"%zu\", &n) != 1)\n        return 1;\n    if (n < 1 || n > 100)\n        return 1;\n    int *scores = malloc(n * sizeof *scores);\n    if (!scores)\n        return 1;\n    for (size_t i = 0; i < n; i++)\n        scores[i] = (int)(i + 1);\n    printf(\"%d %d\\n\", scores[0], scores[n - 1]);\n    free(scores);\n    return 0;\n}",
         "output": "Enter count (1 to 100):\n1 4\n",
+        "transcript": "Enter count (1 to 100):\n4\n1 4\n",
         "input": "4\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -1816,6 +1866,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "`realloc` requests a new byte count and may move the allocation. Store its return in a temporary pointer. If it fails for a nonzero new size, the old address still identifies the original allocation and this example frees it before exiting. If it succeeds, use the returned pointer and fill the new slot. The existing two values survive, and the new slot takes 9.",
         "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int first, second, third;\n    printf(\"Enter three integers:\\n\");\n    if (scanf(\"%d %d %d\", &first, &second, &third) != 3)\n        return 1;\n    int *a = malloc(2 * sizeof *a);\n    if (!a)\n        return 1;\n    a[0] = first;\n    a[1] = second;\n    int *b = realloc(a, 3 * sizeof *a);\n    if (!b) {\n        free(a);\n        return 1;\n    }\n    a = b;\n    a[2] = third;\n    printf(\"%d %d %d\\n\", a[0], a[1], a[2]);\n    free(a);\n    return 0;\n}",
         "output": "Enter three integers:\n7 8 9\n",
+        "transcript": "Enter three integers:\n7 8 9\n7 8 9\n",
         "input": "7 8 9\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -1884,6 +1935,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "A **stream** is a channel a program reads from or writes to. `fopen` returns a `FILE *` for that channel, or NULL if opening fails. Mode `r` reads an existing file, `w` creates or replaces a file, and `a` adds at the end. Use `fputs` to write text and `fclose` to finish. Use a short note, up to 78 bytes before Enter, for this example.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    char line[80];\n    printf(\"Enter a short note:\\n\");\n    if (!fgets(line, sizeof line, stdin))\n        return 1;\n    FILE *file = fopen(\"notes.txt\", \"w\");\n    if (!file) {\n        puts(\"Could not open file\");\n        return 1;\n    }\n    fputs(line, file);\n    if (fclose(file) != 0)\n        return 1;\n    puts(\"Saved\");\n    return 0;\n}",
         "output": "Enter a short note:\nSaved\n",
+        "transcript": "Enter a short note:\nHello from C\nSaved\n",
         "input": "Hello from C\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -1911,6 +1963,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "A **buffer** holds what `fgets` reads, including a newline when it fits. The loop writes each returned chunk to stdout. At end-of-file, `fgets` returns NULL and the loop ends. `ferror` reports a read failure. For this example, type a short line up to 78 bytes before Enter.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    char input[80];\n    printf(\"Enter a line to save and read:\\n\");\n    if (!fgets(input, sizeof input, stdin))\n        return 1;\n    FILE *file = fopen(\"notes.txt\", \"w\");\n    if (!file)\n        return 1;\n    fputs(input, file);\n    fclose(file);\n    file = fopen(\"notes.txt\", \"r\");\n    if (!file)\n        return 1;\n    char line[80];\n    while (fgets(line, sizeof line, file))\n        fputs(line, stdout);\n    if (ferror(file)) {\n        fclose(file);\n        return 1;\n    }\n    fclose(file);\n    return 0;\n}",
         "output": "Enter a line to save and read:\nC is useful\n",
+        "transcript": "Enter a line to save and read:\nC is useful\nC is useful\n",
         "input": "C is useful\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -1987,6 +2040,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "`scanf` returns the number of assignments it made, or `EOF` if input ends or fails before the first assignment. The `||` here checks failure first and only reads `age` after a successful assignment. The value 18 can be assigned from `18years`, leaving `years` unread. Also, `%d` cannot safely detect an integer that is too large for `int`: a conversion whose result is unrepresentable has undefined behavior. Use the next example for an entire line of unchecked text.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    int age;\n    printf(\"Enter age: \");\n    if (scanf(\"%d\", &age) != 1 || age < 0) {\n        puts(\"Invalid age\");\n        return 1;\n    }\n    printf(\"Age: %d\\n\", age);\n    return 0;\n}",
         "output": "Enter age: Age: 18\n",
+        "transcript": "Enter age: 18\nAge: 18\n",
         "input": "18\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -2008,6 +2062,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "A full-line check first reads a complete line and rejects input that exceeds the buffer or contains an embedded NUL byte. This example accepts up to 79 bytes before the newline, including surrounding whitespace. Next, the conversion finds a decimal number and leaves an end pointer. Check for digits, the `int` range and trailing text. On a local compiler, `strtol` and `errno` also catch `long` overflow. CodeZario’s browser compiler uses the marked `strtoll` branch because its `long long` range is wider than `int` and its compiler has trouble with `errno`. The lines starting with `#` choose one branch at build time. In Practice, try 42, spaces around -7, a blank line, 12abc, or more than 79 bytes.",
         "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <errno.h>\n#include <ctype.h>\n#include <limits.h>\n\nint main(void) {\n    char line[80];\n    size_t used = 0;\n    int ch, tooLong = 0, hasNul = 0;\n    printf(\"Enter an integer:\\n\");\n    while ((ch = getchar()) != '\\n' && ch != EOF) {\n        if (ch == '\\0')\n            hasNul = 1;\n        if (used < sizeof line - 1)\n            line[used++] = (char)ch;\n        else\n            tooLong = 1;\n    }\n    if (ferror(stdin) || tooLong || hasNul) {\n        puts(\"Invalid line\");\n        return 1;\n    }\n    line[used] = '\\0';\n\n    char *end;\n#if defined(__wasm__)\n    /* The browser toolchain cannot compile a direct errno access. */\n    _Static_assert(LLONG_MIN < INT_MIN && LLONG_MAX > INT_MAX,\n                   \"This branch requires long long wider than int\");\n    long long n = strtoll(line, &end, 10);\n    int invalidRange = n < INT_MIN || n > INT_MAX;\n#else\n    errno = 0;\n    long n = strtol(line, &end, 10);\n    int invalidRange = errno == ERANGE || n < INT_MIN || n > INT_MAX;\n#endif\n    if (end == line || invalidRange) {\n        puts(\"Invalid number\");\n        return 1;\n    }\n    while (isspace((unsigned char)*end))\n        end++;\n    if (*end != '\\0') {\n        puts(\"Extra characters\");\n        return 1;\n    }\n    printf(\"%d\\n\", (int)n);\n    return 0;\n}",
         "output": "Enter an integer:\n42\n",
+        "transcript": "Enter an integer:\n42\n42\n",
         "input": "42\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -2108,6 +2163,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "The **preprocessor** handles directives such as `#include` and `#define` before compilation. A **macro** replaces a name or call with source tokens. `DOUBLE_VALUE(a + b)` expands to `((a + b) + (a + b))`. With 3 and 2, it prints 10. The parameter occurs twice, so put expressions with side effects, such as `a++`, in a statement before using the macro.",
         "code": "#include <stdio.h>\n#define DOUBLE_VALUE(x) ((x) + (x))\nint main(void) {\n    int a, b;\n    printf(\"Enter two small integers:\\n\");\n    if (scanf(\"%d %d\", &a, &b) != 2)\n        return 1;\n    printf(\"%d\\n\", DOUBLE_VALUE(a + b));\n    return 0;\n}",
         "output": "Enter two small integers:\n10\n",
+        "transcript": "Enter two small integers:\n3 2\n10\n",
         "input": "3 2\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -2177,6 +2233,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "**Scope** tells you where a name can be used. **Lifetime** tells you how long its stored value exists. A `static` local keeps its value between calls, while its name is available only inside the block. Here the two calls return 1 and 2. At file level, `static` can limit a name to that file. `extern` can declare a name whose definition is supplied elsewhere.",
         "code": "#include <stdio.h>\nint countCall(void) {\n    static int calls = 0;\n    return ++calls;\n}\nint main(void) {\n    int n;\n    printf(\"Enter number of calls (1 to 10):\\n\");\n    if (scanf(\"%d\", &n) != 1 || n < 1 || n > 10)\n        return 1;\n    for (int i = 0; i < n; i++)\n        printf(\"%d\\n\", countCall());\n    return 0;\n}",
         "output": "Enter number of calls (1 to 10):\n1\n2\n",
+        "transcript": "Enter number of calls (1 to 10):\n2\n1\n2\n",
         "input": "2\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -2256,6 +2313,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "Bits are binary digits. From the right, the first three place values are 1, 2 and 4. Thus 5 is `101` (4 + 1) and 3 is `011` (2 + 1). `&` keeps positions set in both, giving `001` or 1. `|` keeps positions set in at least one, giving `111` or 7. `^` keeps differing positions, giving `110` or 6. `~` flips every bit in the promoted integer type. These examples use unsigned values.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    unsigned int a, b;\n    printf(\"Enter two nonnegative integers:\\n\");\n    if (scanf(\"%u %u\", &a, &b) != 2)\n        return 1;\n    printf(\"AND: %u\\nOR: %u\\nXOR: %u\\n\", a & b, a | b, a ^ b);\n    return 0;\n}",
         "output": "Enter two nonnegative integers:\nAND: 1\nOR: 7\nXOR: 6\n",
+        "transcript": "Enter two nonnegative integers:\n5 3\nAND: 1\nOR: 7\nXOR: 6\n",
         "input": "5 3\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -2275,6 +2333,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "For an unsigned number, left shift moves bits toward larger place values and right shift moves bits toward smaller ones. Starting from `0101` (5), shifting left once gives `1010` (10), and shifting right once gives `0010` (2). The shift count must be nonnegative and less than the width of the promoted left operand. Use small unsigned values as you trace.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    unsigned int x;\n    printf(\"Enter a small nonnegative integer:\\n\");\n    if (scanf(\"%u\", &x) != 1)\n        return 1;\n    printf(\"%u %u\\n\", x << 1, x >> 1);\n    return 0;\n}",
         "output": "Enter a small nonnegative integer:\n10 2\n",
+        "transcript": "Enter a small nonnegative integer:\n5\n10 2\n",
         "input": "5\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -2294,6 +2353,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "A **flag** is one bit used for an on/off state. A **mask** selects positions. For input 3, `flags` starts at `011` (READ and WRITE). `flags &= ~WRITE` clears the middle bit and leaves `001` (READ). Then `flags & READ` gives 1, so the comparison prints 1. To turn on EXECUTE, use `flags |= EXECUTE`, which would give `101`.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    enum { READ = 1u, WRITE = 2u, EXECUTE = 4u };\n    unsigned int flags;\n    printf(\"Enter flags (0 to 7; read=1, write=2, execute=4):\\n\");\n    if (scanf(\"%u\", &flags) != 1 || flags > 7)\n        return 1;\n    flags &= ~(unsigned int)WRITE;\n    printf(\"Can read: %d\\n\", (flags & READ) != 0);\n    return 0;\n}",
         "output": "Enter flags (0 to 7; read=1, write=2, execute=4):\nCan read: 1\n",
+        "transcript": "Enter flags (0 to 7; read=1, write=2, execute=4):\n3\nCan read: 1\n",
         "input": "3\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -2315,6 +2375,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "A **fixed-width type** such as `uint32_t` has exactly the named width where that type is provided. **Hexadecimal** digits represent groups of four bits, so eight digits can represent 32 bits. Enter up to eight hex digits with no prefix here. The `inttypes.h` macros supply format text matching the exact type on the implementation.",
         "code": "#include <stdio.h>\n#include <stdint.h>\n#include <inttypes.h>\n\nint main(void) {\n    uint32_t flags;\n    printf(\"Enter a hexadecimal value (up to 8 digits):\\n\");\n    if (scanf(\"%8\" SCNx32, &flags) != 1)\n        return 1;\n    printf(\"Hex: %08\" PRIx32 \"\\n\", flags);\n    return 0;\n}",
         "output": "Enter a hexadecimal value (up to 8 digits):\nHex: 12345678\n",
+        "transcript": "Enter a hexadecimal value (up to 8 digits):\n12345678\nHex: 12345678\n",
         "input": "12345678\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -2366,6 +2427,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "**Linear search** checks one element at a time. In `[7, 2, 9, 2]`, the target 2 first matches at index 1, so the search returns 1 immediately. Return -1 after the loop if every element fails to match. Test a target in the last position and an absent target.",
         "code": "#include <stdio.h>\nint find(const int a[], int n, int target) {\n    for (int i = 0; i < n; i++)\n        if (a[i] == target)\n            return i;\n    return -1;\n}\nint main(void) {\n    int a[4], target;\n    printf(\"Enter four integers and a target:\\n\");\n    for (int i = 0; i < 4; i++)\n        if (scanf(\"%d\", &a[i]) != 1)\n            return 1;\n    if (scanf(\"%d\", &target) != 1)\n        return 1;\n    printf(\"%d\\n\", find(a, 4, target));\n    return 0;\n}",
         "output": "Enter four integers and a target:\n1\n",
+        "transcript": "Enter four integers and a target:\n7 2 9 2 2\n1\n",
         "input": "7 2 9 2 2\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -2393,6 +2455,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "**Binary search** requires data in sorted order. The candidates lie between `lo` and `hi`, inclusive. For target 7, the first range is 0 through 4. Middle index 2 holds 5, so set lo to 3. The next middle index is 3 and holds 7. If a range becomes empty, return -1. With duplicates, this search can return any matching index.",
         "code": "#include <stdio.h>\nint search(const int a[], int n, int target) {\n    int lo = 0, hi = n - 1;\n    while (lo <= hi) {\n        int mid = lo + (hi - lo) / 2;\n        if (a[mid] == target)\n            return mid;\n        if (a[mid] < target)\n            lo = mid + 1;\n        else\n            hi = mid - 1;\n    }\n    return -1;\n}\nint main(void) {\n    int a[] = {1, 3, 5, 7, 9}, target;\n    printf(\"Enter target to find in 1 3 5 7 9:\\n\");\n    if (scanf(\"%d\", &target) != 1)\n        return 1;\n    printf(\"%d\\n\", search(a, 5, target));\n    return 0;\n}",
         "output": "Enter target to find in 1 3 5 7 9:\n3\n",
+        "transcript": "Enter target to find in 1 3 5 7 9:\n7\n3\n",
         "input": "7\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -2424,6 +2487,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "**Selection sort** fills the next position by picking the smallest value in the remaining suffix. For `[5, 2, 9, 1]`, pass 0 finds 1 at index 3 and swaps to `[1, 2, 9, 5]`. Pass 1 leaves 2 in place. Pass 2 swaps 9 and 5, giving `[1, 2, 5, 9]`. After each pass, the prefix is sorted and contains the smallest values.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    int a[4];\n    printf(\"Enter four integers:\\n\");\n    if (scanf(\"%d %d %d %d\", &a[0], &a[1], &a[2], &a[3]) != 4)\n        return 1;\n    for (int i = 0; i < 3; i++) {\n        int min = i;\n        for (int j = i + 1; j < 4; j++)\n            if (a[j] < a[min])\n                min = j;\n        int temp = a[i];\n        a[i] = a[min];\n        a[min] = temp;\n    }\n    for (int i = 0; i < 4; i++)\n        printf(\"%d%s\", a[i], i == 3 ? \"\\n\" : \" \");\n    return 0;\n}",
         "output": "Enter four integers:\n1 2 5 9\n",
+        "transcript": "Enter four integers:\n5 2 9 1\n1 2 5 9\n",
         "input": "5 2 9 1\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -2497,6 +2561,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "A **stack** removes the newest item first. **Push** adds an item and **pop** removes an item. `size` starts at 0. Pushing 10 writes index 0, and pushing 20 writes index 1. The example decrements size to 1 before popping index 1, leaving 10 still in the stack. A general stack checks capacity before each push and checks size before each pop.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    int stack[5], size = 0;\n    int a, b;\n    printf(\"Enter two integers:\\n\");\n    if (scanf(\"%d %d\", &a, &b) != 2)\n        return 1;\n    stack[size++] = a;\n    stack[size++] = b;\n    if (size > 0)\n        printf(\"Pop: %d\\n\", stack[--size]);\n    printf(\"Remaining: %d\\n\", size);\n    return 0;\n}",
         "output": "Enter two integers:\nPop: 20\nRemaining: 1\n",
+        "transcript": "Enter two integers:\n10 20\nPop: 20\nRemaining: 1\n",
         "input": "10 20\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -2521,6 +2586,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "A **queue** removes the oldest item first. **Enqueue** adds at the tail and **dequeue** removes at the front. This example starts with three loaded values. The front visits indices 0, 1 and 2, then wraps to 0 while size falls to 0. In a queue that also enqueues during use, track the tail and capacity too.",
         "code": "#include <stdio.h>\n\nint main(void) {\n    int queue[3];\n    printf(\"Enter three integers:\\n\");\n    if (scanf(\"%d %d %d\", &queue[0], &queue[1], &queue[2]) != 3)\n        return 1;\n    int front = 0, size = 3;\n    while (size > 0) {\n        printf(\"%d\\n\", queue[front]);\n        front = (front + 1) % 3;\n        size--;\n    }\n    return 0;\n}",
         "output": "Enter three integers:\n10\n20\n30\n",
+        "transcript": "Enter three integers:\n10 20 30\n10\n20\n30\n",
         "input": "10 20 30\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
@@ -2545,6 +2611,7 @@ studyLessons.splice(0, studyLessons.length, ...[
         "body": "A **linked list** is a chain of records called **nodes**. Each node has a value and a link to the next node. `head` points to the first node. Trace the first two insertions. After 1, `head → [1] → NULL`. After 2, `head → [2] → [1] → NULL`. Adding 3 uses the same two assignments. When removing the first node, save its next address before freeing it, then move head forward.",
         "code": "#include <stdio.h>\n#include <stdlib.h>\nstruct Node {\n    int value;\n    struct Node *next;\n};\nint main(void) {\n    struct Node *head = NULL;\n    int values[3];\n    printf(\"Enter three integers:\\n\");\n    for (int i = 0; i < 3; i++)\n        if (scanf(\"%d\", &values[i]) != 1)\n            return 1;\n    for (int i = 0; i < 3; i++) {\n        struct Node *node = malloc(sizeof *node);\n        if (!node) {\n            while (head) {\n                struct Node *next = head->next;\n                free(head);\n                head = next;\n            }\n            return 1;\n        }\n        node->value = values[i];\n        node->next = head;\n        head = node;\n    }\n    while (head) {\n        struct Node *next = head->next;\n        printf(\"%d\\n\", head->value);\n        free(head);\n        head = next;\n    }\n    return 0;\n}",
         "output": "Enter three integers:\n3\n2\n1\n",
+        "transcript": "Enter three integers:\n1 2 3\n3\n2\n1\n",
         "input": "1 2 3\n",
         "lineNotes": [
           "Declare standard input, output and file tools used in this program.",
