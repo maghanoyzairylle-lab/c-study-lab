@@ -262,8 +262,9 @@ html:has(.terminal-fullscreen[open]), body:has(.terminal-fullscreen[open]) { ove
   display: inline; width: 1ch; min-width: 1ch; max-width: 100%; margin: 0 !important; padding: 0 !important;
   border: 0 !important; border-radius: 0 !important; outline: 0; background: transparent !important;
   color: inherit !important; box-shadow: none !important; font: inherit;
-  background: linear-gradient(var(--blue), var(--blue)) no-repeat right center / 2px 1em !important;
-  caret-color: transparent !important;
+  /* Use the browser's real caret, which follows the selection position.
+     The extra input width is just editing room, not a printed space. */
+  caret-color: var(--blue) !important;
 }
 .terminal-entry input:focus-visible { outline: none; }
 .terminal-unavailable { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }

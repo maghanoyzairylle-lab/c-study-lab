@@ -2,6 +2,10 @@
 
 All times below are Philippine time (UTC+8). The history is in newest-first order. A tag is an immutable point-in-time source snapshot, not a claim that every browser or learner scenario was tested. The current site before the multi-review rebuild was deployed successfully.
 
+## 2026-12-26: Fix terminal caret alignment
+
+- Replaced the painted end-of-field cursor with the genuine text caret. Left/right arrows, mid-string edits, backspace and submitting input tested on desktop and mobile; runner and grading are unchanged.
+
 ## 2026-12-26: Show the interactive console in examples
 
 - Exercise sample runs, Tests and Help now show typed input and actual printed results on separate terminal lines where applicable; raw grader output remains available on request. Checked all 630 input cases.
