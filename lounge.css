@@ -94,7 +94,7 @@
 .lesson-goals ul,.lesson-callout ul{padding-left:22px;margin:6px 0 0;color:var(--muted)}
 .lesson-goals li,.lesson-callout li{margin:5px 0;line-height:1.6}
 .lesson-reading-layout{display:grid;grid-template-columns:minmax(180px,255px) minmax(0,1fr);gap:24px;align-items:start}
-.lesson-contents{position:sticky;top:16px;padding:14px;border:1px solid var(--line);border-radius:9px;background:var(--surface);min-width:0}
+.lesson-contents{position:sticky;top:calc(var(--site-header-height) + 16px);padding:14px;border:1px solid var(--line);border-radius:9px;background:var(--surface);min-width:0}
 .lesson-contents button{display:block;width:100%;padding:8px 9px;text-align:left;border:none;background:transparent;border-radius:5px;color:var(--muted);font-size:13px}
 .lesson-contents button:hover{background:var(--raised);color:var(--text)}
 .lesson-reading-body{min-width:0;display:grid;gap:16px}
@@ -161,7 +161,7 @@
 .lesson-practice-layout.practice-open .lesson-contents{position:static;display:flex;flex-wrap:wrap;gap:4px}
 .lesson-practice-layout.practice-open .lesson-contents h2{width:100%}
 .lesson-practice-layout.practice-open .lesson-contents button{width:auto;background:var(--raised)}
-.lesson-practice-layout .scratch-pane:not([hidden]){display:flex;position:sticky;top:12px;scroll-margin-top:12px;height:var(--lesson-pane-height);min-width:0}
+.lesson-practice-layout .scratch-pane:not([hidden]){display:flex;position:sticky;top:calc(var(--site-header-height) + 12px);scroll-margin-top:12px;height:var(--lesson-pane-height);min-width:0}
 .lesson-practice-layout{--lesson-pane-height:clamp(470px,var(--lesson-practice-height,min(78svh,680px)),max(470px,calc(100dvh - 24px)))}
 .lesson-practice-layout .scratch-pane[hidden]{display:none}
 .lesson-practice-layout .scratch-body{grid-template-rows:minmax(56px,1fr) 24px clamp(170px,var(--lesson-practice-output,30%),max(170px,calc(100% - 80px)));min-height:0;overflow:hidden}
@@ -272,7 +272,7 @@
 
 /* Lesson Practice can be sized without affecting the exercise workbench. */
 .lesson-resize-grip{position:relative;display:none;touch-action:none;user-select:none;place-items:center;border-radius:5px;color:var(--muted)}
-.lesson-practice-layout.practice-open>.lesson-resize-width{display:grid;align-self:start;position:sticky;top:12px;height:var(--lesson-pane-height);cursor:col-resize}
+.lesson-practice-layout.practice-open>.lesson-resize-width{display:grid;align-self:start;position:sticky;top:calc(var(--site-header-height) + 12px);height:var(--lesson-pane-height);cursor:col-resize}
 .lesson-practice-layout .scratch-pane:not([hidden])>.lesson-resize-height{display:grid;flex:0 0 24px;cursor:row-resize;background:var(--raised);border-top:1px solid var(--line)}
 .lesson-resize-grip::before{content:"";display:block;background:currentColor;border-radius:3px;opacity:.75}
 .lesson-resize-width::before{width:3px;height:44px}

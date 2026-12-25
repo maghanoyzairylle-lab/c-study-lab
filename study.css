@@ -1,6 +1,7 @@
 :root {
   color-scheme: dark;
   font: 15px/1.5 "Segoe UI", system-ui, sans-serif;
+  --site-header-height: 60px;
   --mono: Consolas, "Liberation Mono", monospace;
   --bg: #0a0c10;
   --surface: #11151b;
@@ -23,6 +24,7 @@
   --blue: #57dbcb; --tint: #183f42; --orange: #ffba7f;
 }
 * { box-sizing: border-box; }
+html { scroll-padding-top: var(--site-header-height); }
 body {
   margin: 0; background: var(--bg); color: var(--text);
   --control-border: color-mix(in srgb, var(--muted) 82%, var(--surface));
@@ -43,7 +45,8 @@ h3 { font-size: 13px; font-weight: 650; }
 .failed { color: var(--fail); }
 
 .header {
-  height: 60px; padding: 0 24px; border-bottom: 1px solid var(--line);
+  position: sticky; top: 0; z-index: 120;
+  height: var(--site-header-height); padding: 0 24px; border-bottom: 1px solid var(--line);
   display: flex; align-items: center; gap: 32px; background: var(--surface);
 }
 .brand { display: flex; align-items: center; gap: 12px; font-weight: 650; white-space: nowrap; }
@@ -301,7 +304,8 @@ html:has(.terminal-fullscreen[open]), body:has(.terminal-fullscreen[open]) { ove
   .terminal-output { font-size: 15px; }
 }
 @media (max-width: 570px) {
-  .header { gap: 9px; height: 56px; padding: 0 8px; }
+  :root { --site-header-height: 56px; }
+  .header { gap: 9px; height: var(--site-header-height); padding: 0 8px; }
   .brand { gap: 6px; font-size: 13px; }
   .brand strong { display: none; }
   .header nav { gap: 9px; }
@@ -524,7 +528,7 @@ html:has(.terminal-fullscreen[open]), body:has(.terminal-fullscreen[open]) { ove
 }
 @media (max-width: 620px) {
   .workbench:has(.with-scratch) { height: auto; }
-  .workbench:has(.with-scratch) .work-top { position: sticky; top: 0; z-index: 5; background: var(--bg); }
+  .workbench:has(.with-scratch) .work-top { position: sticky; top: var(--site-header-height); z-index: 5; background: var(--bg); }
   .with-scratch .pane { scroll-margin-top: 90px; }
   .workspace-panes.with-scratch { flex-direction: column; }
   .with-scratch > .panes {
